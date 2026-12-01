@@ -6680,12 +6680,12 @@ function finPropHtml(p){
 /* ---------- tela ---------- */
 function kpi(l, v, s, alerta){ return `<div class="acard fk ${alerta ? 'alerta' : ''}"><div class="l">${l}</div><div class="v">${v}</div><div class="ft">${esc(s)}</div></div>`; }
 function renderFin(){
-  const sub = ['receber', 'pagar', 'forn', 'fluxo'].includes(ui.finSub) ? ui.finSub : 'receber';
+  const sub = ['receber', 'pagar', 'forn', 'fluxo', 'agente'].includes(ui.finSub) ? ui.finSub : 'receber';
   const nLateR = (S.recs || []).filter(isLate).length, nLateP = (S.pags || []).filter(x => x.tipo !== 'forn' && pagSit(x) === 'atrasado').length, nLateF = (S.pags || []).filter(x => x.tipo === 'forn' && pagSit(x) === 'atrasado').length;
   const b = (k, l, n) => `<button data-finsub="${k}" class="${sub === k ? 'on' : ''}">${l}${n ? ` <span class="n" style="background:#D92D20;color:#fff">${n}</span>` : ''}</button>`;
-  const corpo = sub === 'receber' ? finReceber() : sub === 'fluxo' ? finFluxo() : finPagar(sub === 'forn' ? 'forn' : 'conta');
+  const corpo = sub === 'receber' ? finReceber() : sub === 'fluxo' ? finFluxo() : sub === 'agente' && typeof window.finAgente === 'function' ? window.finAgente() : finPagar(sub === 'forn' ? 'forn' : 'conta');
   $('#view').innerHTML = `<div class="pagehead"><div><h1>Financeiro</h1><p>Contas a receber, contas a pagar, fornecedores e fluxo de caixa da Mannare.</p></div></div>
-    <div class="seg" style="margin-bottom:16px">${b('receber', 'Contas a receber', nLateR)}${b('pagar', 'Contas a pagar', nLateP)}${b('forn', 'Fornecedores', nLateF)}${b('fluxo', 'Fluxo de caixa')}</div>${corpo}`;
+    <div class="seg" style="margin-bottom:16px">${b('receber', 'Contas a receber', nLateR)}${b('pagar', 'Contas a pagar', nLateP)}${b('forn', 'Fornecedores', nLateF)}${b('fluxo', 'Fluxo de caixa')}${typeof window.finAgente === 'function' ? b('agente', 'Agente financeiro') : ''}</div>${corpo}`;
 }
 function finReceber(){
   const f = ui.finR = ui.finR || {st:'abertos', tipo:'', q:'', mes:''}, q = normN(f.q), sum = (a, fn) => a.reduce((x, r) => x + fn(r), 0), RT = S.recs || [];
@@ -10274,6 +10274,365 @@ boot();
     /* 3.1 "Sair" da tela de acesso pausado */
     if(t.closest('[data-sair]')){ e.preventDefault(); if(typeof sair === 'function') sair(); }
   }, true);
+})();
+</script>
+<script id="mannare-agentefin">
+/* ==========================================================================
+   UX-R10: Agente financeiro (regras, sem IA), dentro de Financeiro.
+   - Centro de custo (empreendimento ou "Administrativo/Corporativo") e plano de contas em cada lançamento.
+     A sugestão automática só vale depois de confirmada (campo planoConta); nada é inventado.
+   - Fluxo previsto x realizado por centro de custo e consolidado; alerta de descasamento
+     (saídas que vencem antes das entradas previstas).
+   - Régua de cobrança: a vencer em 7 dias, lembrete (até 3 dias antes), atraso leve (1 a 15 dias), atraso crítico (mais de 15).
+   - Conciliação com extrato OFX ou CSV: valor igual + data compatível + pagador identificado = CONCILIADO;
+     o resto fica PENDENTE DE REVISÃO e só dá baixa com confirmação.
+   Campos novos (todos opcionais, compatíveis com os dados antigos): planoConta, centroCusto, cobrancas[], conciliacao{}
+   nos recebíveis e contas; S.cfg.fin.caixa, multa, juros na configuração.
+   ========================================================================== */
+(function(){
+  'use strict';
+  if(typeof S === 'undefined' || typeof finCfg !== 'function') return;
+
+  var PLANO = [
+    ['Receitas', ['Venda de Unidades', 'Parcelas/Mensais', 'Chaves/Repasse', 'Taxas de Licenciamento', 'Outras Receitas']],
+    ['Custos de Licenciamento & Projetos', ['Taxas de Prefeitura/Cartório', 'Licenças Ambientais', 'Projetos Arquitetônicos/Complementares', 'Topografia/Sondagem']],
+    ['Custos de Obra & Terreno', ['Aquisição de Terreno', 'Terraplanagem', 'Materiais', 'Mão de Obra/Empreiteiros']],
+    ['Despesas Comerciais & Adm', ['Comissões de Corretagem', 'Marketing/Stand', 'Jurídico/Contábil', 'Folha Administrativa', 'Softwares/CRM']]];
+  var GRUPO_DE = {}; PLANO.forEach(function(g){ g[1].forEach(function(c){ GRUPO_DE[c] = g[0]; }); });
+  var ADM = 'Administrativo/Corporativo';
+  var A = window.AGF = {aba:'geral', dias:30, extrato:null, sel:{}};
+  var x = function(s){ return esc(String(s == null ? '' : s)); };
+  var val = function(o, k){ return k === 'rec' ? numBR(o.valorBruto) : numBR(o.valor); };
+  var dataPrev = function(o, k){ return k === 'rec' ? (o.previsao || '') : (o.vencimento || ''); };
+  var aberto = function(o, k){ return k === 'rec' ? recOpen(o) : pagOpen(o); };
+  var br = function(d){ return d ? fmtDateBR(d) : '—'; };
+  var dm = function(d){ return d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '—'; };
+  var difDias = function(a, b){ return Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5); };
+
+  /* ---------- centro de custo e plano de contas ---------- */
+  function centro(o, k){
+    if(o.centroCusto) return o.centroCusto;
+    var e = String(o.empreendimento || '').trim();
+    if(!e && o.propostaId && typeof rawProp === 'function'){ var p = rawProp(o.propostaId); if(p) e = String(p.emp || '').trim(); }
+    return e || ADM;
+  }
+  var REGRAS = [
+    [/topograf|sondag|georref|levantamento planialt/, 'Topografia/Sondagem'],
+    [/semace|ambiental|licen[cç]a amb/, 'Licenças Ambientais'],
+    [/projet|arquitet|estrutural|hidrossanit|el[eé]tric|complementar/, 'Projetos Arquitetônicos/Complementares'],
+    [/\btaxa|\bdam\b|cart[oó]rio|prefeitura|seuma|sefin|emolument|\biptu\b|registro de im/, 'Taxas de Prefeitura/Cartório'],
+    [/terreno/, 'Aquisição de Terreno'], [/terraplan/, 'Terraplanagem'], [/materia(l|is) de constr|cimento|areia|brita/, 'Materiais'],
+    [/empreiteir|m[aã]o de obra|pedreiro/, 'Mão de Obra/Empreiteiros'],
+    [/corretag|comiss[aã]o/, 'Comissões de Corretagem'], [/marketing|\bstand\b|an[uú]ncio|publicidade/, 'Marketing/Stand'],
+    [/jur[ií]dic|advoc|advog|contab|contador/, 'Jurídico/Contábil'],
+    [/sal[aá]rio|\bfolha\b|pr[oó]-?labore|\binss\b|\bfgts\b/, 'Folha Administrativa'],
+    [/plataforma|software|sistema|google|microsoft|\bcrm\b|assinatura mensal/, 'Softwares/CRM']];
+  var CAT = {'SALÁRIO':'Folha Administrativa', 'PLATAFORMAS':'Softwares/CRM', 'CONTABILIDADE':'Jurídico/Contábil', 'COMUNICAÇÃO':'Marketing/Stand'};
+  function sugestao(o, k){
+    if(k === 'rec'){ if(o.tipo === 'reembolso') return 'Outras Receitas'; if(o.serie || /mensal/i.test(o.condicao || '')) return 'Parcelas/Mensais'; return 'Taxas de Licenciamento'; }
+    var t = normN([o.descricao, o.fornecedor, o.obs].join(' '));
+    for(var i = 0; i < REGRAS.length; i++) if(REGRAS[i][0].test(t)) return REGRAS[i][1];
+    return CAT[String(o.categoria || '').toUpperCase()] || '';
+  }
+  var conta = function(o){ return o.planoConta || ''; };
+
+  /* ---------- lançamentos normalizados ---------- */
+  function itens(){
+    var out = [];
+    (S.recs || []).forEach(function(o){ if(o.status !== 'cancelada') out.push({o:o, k:'rec', ent:true, v:val(o, 'rec'), prev:dataPrev(o, 'rec'), real:o.status === 'pago' ? (o.dataPagamento || '') : '', ab:recOpen(o), cc:centro(o, 'rec'), nome:o.cliente || 'Recebível'}); });
+    (S.pags || []).forEach(function(o){ if(o.status !== 'cancelado') out.push({o:o, k:'pag', ent:false, v:val(o, 'pag'), prev:dataPrev(o, 'pag'), real:o.status === 'pago' ? (o.dataPagamento || '') : '', ab:pagOpen(o), cc:centro(o, 'pag'), nome:o.descricao || o.fornecedor || 'Conta'}); });
+    return out;
+  }
+
+  /* ---------- fluxo previsto x realizado ---------- */
+  function fluxo(){
+    var hoje = TODAY, fim = addDays(TODAY, A.dias), mes = TODAY.slice(0, 7), cs = {}, its = itens();
+    var cc = function(n){ return cs[n] = cs[n] || {n:n, rE:0, rS:0, pE:0, pS:0, aE:0, aS:0, ev:[]}; };
+    its.forEach(function(i){ var c = cc(i.cc);
+      if(!i.ab){ if(i.real && i.real.slice(0, 7) === mes && i.real <= hoje){ if(i.ent) c.rE += i.v; else c.rS += i.v; } return; }
+      if(!i.prev) return;
+      if(i.prev < hoje){ if(i.ent) c.aE += i.v; else c.aS += i.v; c.ev.push({d:hoje, v:i.ent ? i.v : -i.v, i:i, atraso:true}); return; }
+      if(i.prev <= fim){ if(i.ent) c.pE += i.v; else c.pS += i.v; c.ev.push({d:i.prev, v:i.ent ? i.v : -i.v, i:i}); }
+    });
+    var lista = Object.keys(cs).map(function(k){ return cs[k]; }).filter(function(c){ return c.rE || c.rS || c.pE || c.pS || c.aE || c.aS; })
+      .sort(function(a, b){ return a.n === ADM ? 1 : b.n === ADM ? -1 : a.n.localeCompare(b.n); });
+    var tot = {n:'Consolidado', rE:0, rS:0, pE:0, pS:0, aE:0, aS:0, ev:[]};
+    lista.forEach(function(c){ ['rE', 'rS', 'pE', 'pS', 'aE', 'aS'].forEach(function(f){ tot[f] += c[f]; }); tot.ev = tot.ev.concat(c.ev); });
+    return {lista:lista, tot:tot};
+  }
+  /* descasamento: andando pelas datas, as saídas previstas passam as entradas previstas (e o caixa informado, no consolidado) */
+  function descasamento(c, inicial){
+    var ev = c.ev.slice().sort(function(a, b){ return a.d === b.d ? b.v - a.v : a.d.localeCompare(b.d); }), s = inicial || 0, ent = 0, sai = 0;
+    for(var j = 0; j < ev.length; j++){ var e = ev[j]; s += e.v; if(e.v > 0) ent += e.v; else sai -= e.v;
+      if(s < -0.004){ var prox = ev.slice(j + 1).find(function(q){ return q.v > 0; });
+        return {d:e.d, falta:-s, ent:ent, sai:sai, item:e.i, prox:prox || null}; } }
+    return null;
+  }
+
+  /* ---------- régua de cobrança ---------- */
+  function estagio(d){ return d === null ? null : d < -15 ? 'critico' : d < 0 ? 'leve' : d <= 3 ? 'lembrete' : d <= 7 ? 'avencer' : null; }
+  var EST = {avencer:['A vencer (7 dias)', '#3D3F5C', '#F1F2F6'], lembrete:['Lembrete', '#1224B8', '#ECEFFF'], leve:['Atraso leve', '#93370D', '#FFFAEB'], critico:['Atraso crítico', '#B42318', '#FEF3F2']};
+  function contato(r){ var p = r.propostaId && typeof rawProp === 'function' ? rawProp(r.propostaId) : null; var c = (S.clis || []).find(function(z){ return normN(z.nome) === normN(r.cliente); }) || {};
+    return {nome:(p && p.contato) || c.contato || r.cliente || '', email:(p && p.email) || c.email || '', tel:(p && p.telefone) || c.telefone || c.whatsapp || ''}; }
+  function mensagem(r, est){
+    var cfg = finCfg(), d = daysTo(r.previsao), ct = contato(r), quem = U[me] ? U[me].nome : '';
+    var ref = (r.servico ? r.servico + ' | ' : '') + (r.empreendimento ? r.empreendimento + ' | ' : '') + (r.tipo === 'reembolso' ? 'reembolso' : 'parcela ' + (r.parcela || 1) + '/' + (r.deTotal || 1));
+    var oi = 'Olá' + (ct.nome ? ', ' + String(ct.nome).split(' ')[0] : '') + '.', v = brl(numBR(r.valorBruto)), vc = br(r.previsao), nf = r.nf ? ' (NF ' + r.nf + ')' : '';
+    var mj = 'multa' + (cfg.multa ? ' de ' + String(cfg.multa).replace('.', ',') + '%' : '') + ' e juros' + (cfg.juros ? ' de ' + String(cfg.juros).replace('.', ',') + '% ao mês' : '') + (cfg.multa || cfg.juros ? '' : ' previstos em contrato');
+    var ass = '\n\nAtenciosamente,\n' + (quem ? quem + '\n' : '') + 'Mannare Consultoria Urbanística';
+    if(est === 'avencer' || est === 'lembrete') return {assunto:'Lembrete de vencimento | ' + v + ' em ' + vc,
+      texto:oi + '\n\nPassando para lembrar que o pagamento de ' + v + nf + ', referente a ' + ref + ', vence em ' + vc + '.\n\nSe precisar do boleto ou dos dados para depósito, é só nos avisar. Caso o pagamento já tenha sido feito, por favor desconsidere esta mensagem.' + ass};
+    if(est === 'leve') return {assunto:'Pagamento em aberto | ' + v + ' vencido em ' + vc,
+      texto:oi + '\n\nNão identificamos o pagamento de ' + v + nf + ', referente a ' + ref + ', com vencimento em ' + vc + ' (' + (-d) + ' dia' + (-d > 1 ? 's' : '') + ' de atraso). Pode ter havido algum problema técnico no pagamento; se for o caso, nos avise que ajudamos a resolver.\n\nLembramos que, conforme o contrato, sobre o valor em atraso incidem ' + mj + '. Se já pagou, por favor nos envie o comprovante.' + ass};
+    return {assunto:'Pendência financeira | ' + v + ' vencido em ' + vc,
+      texto:oi + '\n\nO pagamento de ' + v + nf + ', referente a ' + ref + ', está em aberto desde ' + vc + ' (' + (-d) + ' dias de atraso), com ' + mj + '.\n\nPrecisamos regularizar esta pendência. Propomos conversar ainda esta semana para definir a forma de pagamento. Sem retorno, seremos obrigados a encaminhar o caso ao jurídico e a suspender as próximas etapas dos serviços até a regularização.' + ass};
+  }
+  function regua(){
+    var out = [], semData = [];
+    (S.recs || []).forEach(function(r){ if(!recOpen(r)) return; if(!r.previsao){ semData.push(r); return; } var d = daysTo(r.previsao), e = estagio(d); if(e) out.push({r:r, d:d, e:e}); });
+    out.sort(function(a, b){ return a.d - b.d; });
+    return {lista:out, semData:semData};
+  }
+
+  /* ---------- extrato: OFX e CSV ---------- */
+  function decodifica(buf){ try{ return new TextDecoder('utf-8', {fatal:true}).decode(buf); }catch(_){ return new TextDecoder('windows-1252').decode(buf); } }
+  function numero(s){ s = String(s || '').trim().replace(/R\$\s?/i, '').replace(/\s/g, ''); if(!s) return NaN; var neg = /^\(.*\)$/.test(s) || /-$/.test(s) || /D$/i.test(s); s = s.replace(/[()CD]/gi, '').replace(/-$/, '');
+    if(/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); var n = parseFloat(s); return neg && n > 0 ? -n : n; }
+  function dataISO(s){ s = String(s || '').trim(); var m;
+    if((m = /^(\d{4})-?(\d{2})-?(\d{2})/.exec(s))) return m[1] + '-' + m[2] + '-' + m[3];
+    if((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(s))){ var y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); }
+    return ''; }
+  function lerOFX(t){
+    var out = [], re = /<STMTTRN>([\s\S]*?)(?:<\/STMTTRN>|(?=<STMTTRN>)|<\/BANKTRANLIST>)/gi, m;
+    var tag = function(b, n){ var r = new RegExp('<' + n + '>([^<\\r\\n]*)', 'i').exec(b); return r ? r[1].trim() : ''; };
+    while((m = re.exec(t))){ var b = m[1], v = numero(tag(b, 'TRNAMT').replace(',', '.')), d = dataISO(tag(b, 'DTPOSTED'));
+      if(!isNaN(v) && d) out.push({d:d, v:Math.round(v * 100) / 100, desc:[tag(b, 'NAME'), tag(b, 'MEMO')].filter(Boolean).join(' | '), doc:tag(b, 'CHECKNUM') || tag(b, 'REFNUM'), id:tag(b, 'FITID')}); }
+    return out;
+  }
+  function lerCSV(t){
+    var linhas = t.split(/\r?\n/).filter(function(l){ return l.trim(); }); if(linhas.length < 2) return {erro:'O arquivo está vazio.'};
+    var sep = [';', '\t', ','].map(function(s){ return [s, linhas.slice(0, 5).reduce(function(a, l){ return a + l.split(s).length; }, 0)]; }).sort(function(a, b){ return b[1] - a[1]; })[0][0];
+    var corta = function(l){ var r = [], cur = '', q = false; for(var i = 0; i < l.length; i++){ var ch = l[i]; if(ch === '"'){ if(q && l[i + 1] === '"'){ cur += '"'; i++; } else q = !q; } else if(ch === sep && !q){ r.push(cur); cur = ''; } else cur += ch; } r.push(cur); return r.map(function(z){ return z.trim(); }); };
+    var hi = -1, H = null;
+    for(var i = 0; i < Math.min(linhas.length, 15); i++){ var c = corta(linhas[i]).map(function(z){ return normN(z); }); if(c.some(function(z){ return /^data/.test(z); }) && c.some(function(z){ return /valor|credito|debito|entrada|saida/.test(z); })){ hi = i; H = c; break; } }
+    if(hi < 0) return {erro:'Não reconheci as colunas. O CSV precisa de uma linha de cabeçalho com "Data", uma descrição (Histórico ou Descrição) e "Valor" (ou "Crédito" e "Débito").'};
+    var col = function(re){ return H.findIndex(function(z){ return re.test(z); }); };
+    var cD = col(/^data/), cDesc = col(/hist|descri|lancamento|detalhe|memo/), cV = col(/^valor/), cC = col(/credito|entrada/), cDb = col(/debito|saida/), cDoc = col(/documento|^doc|n[ºo°]? ?doc/);
+    var out = [];
+    linhas.slice(hi + 1).forEach(function(l){ var c = corta(l), d = dataISO(c[cD]); if(!d) return; var v;
+      if(cV >= 0) v = numero(c[cV]); else { var cr = numero(c[cC]), db = numero(c[cDb]); v = (isNaN(cr) ? 0 : Math.abs(cr)) - (isNaN(db) ? 0 : Math.abs(db)); }
+      if(isNaN(v) || !v) return; var desc = cDesc >= 0 ? c[cDesc] : '';
+      if(/saldo/i.test(desc) && !/pix|ted|doc/i.test(desc)) return;
+      out.push({d:d, v:Math.round(v * 100) / 100, desc:desc, doc:cDoc >= 0 ? c[cDoc] : '', id:''}); });
+    if(!out.length) return {erro:'Não encontrei lançamentos com data e valor no arquivo.'};
+    return {linhas:out};
+  }
+  function hashLinha(l){ return l.id ? 'ofx:' + l.id : 'csv:' + l.d + '|' + l.v.toFixed(2) + '|' + normN(l.desc).replace(/\s+/g, ' ').slice(0, 60); }
+
+  /* ---------- conciliação ---------- */
+  var COMUNS = /^(ltda|me|epp|sa|s\/a|spe|eireli|empreendimentos?|imobiliari[ao]s?|construc(ao|oes)|construtora|engenharia|participac(ao|oes)|comercio|servicos|incorporac(ao|oes)|incorporadora|holding|grupo|brasil|do|da|de|dos|das|e|cia|companhia|investimentos|pix|ted|doc|transf|transferencia|recebid[ao]|pagamento|pagto|credito|debito|banco)$/;
+  function fichas(s){ return normN(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length >= 4 && !COMUNS.test(w) && !/^\d+$/.test(w); }); }
+  function identifica(l, o, k){
+    var memo = normN(l.desc).replace(/[^a-z0-9 ]/g, ' '), dig = String(l.desc).replace(/\D/g, '');
+    var nomes = k === 'rec' ? [o.cliente] : [o.fornecedor, o.descricao];
+    if(k === 'rec'){ var c = (S.clis || []).find(function(z){ return normN(z.nome) === normN(o.cliente); }); if(c){ nomes.push(c.razao || ''); var cn = String(c.cnpj || '').replace(/\D/g, ''); if(cn.length >= 11 && dig.indexOf(cn) >= 0) return true; } }
+    return nomes.some(function(n){ var f = fichas(n); return f.length && f.some(function(w){ return (' ' + memo + ' ').indexOf(' ' + w + ' ') >= 0; }); });
+  }
+  function jaUsadas(){ var u = {}; (S.recs || []).concat(S.pags || []).forEach(function(o){ if(o.conciliacao && o.conciliacao.linha) u[o.conciliacao.linha] = o; }); return u; }
+  function concilia(linhas){
+    var usadas = jaUsadas(), abertos = itens().filter(function(i){ return i.ab; }), res = [], porItem = {};
+    linhas.forEach(function(l, n){
+      var h = hashLinha(l), r = {n:n, l:l, h:h, st:'sem', motivo:'', cand:[], alvo:null};
+      if(usadas[h]){ r.st = 'ja'; r.alvo = usadas[h]; r.motivo = 'Já conciliado antes'; res.push(r); return; }
+      var ent = l.v > 0, abs = Math.abs(l.v), lado = abertos.filter(function(i){ return i.ent === ent; });
+      var mesmo = lado.filter(function(i){ return Math.abs(i.v - abs) < 0.01; });
+      var info = function(i){ return {i:i, data:!!i.prev && Math.abs(difDias(l.d, i.prev)) <= 10, quem:identifica(l, i.o, i.k)}; };
+      var cs = mesmo.map(info), bons = cs.filter(function(c){ return c.data && c.quem; });
+      if(bons.length === 1){ r.st = 'ok'; r.alvo = bons[0].i; r.cand = [bons[0].i]; r.motivo = 'Valor, data e pagador conferem'; }
+      else if(cs.length){ r.st = 'rev'; r.cand = cs.map(function(c){ return c.i; });
+        r.motivo = bons.length > 1 ? 'Mais de um lançamento com esse valor, data e pagador' : cs.length > 1 ? 'Mais de um lançamento com esse valor' : !cs[0].quem ? (ent ? 'Pagador não identificado (pode ser terceiro, como cônjuge ou empresa do comprador)' : 'Favorecido não identificado') : !cs[0].i.prev ? 'Lançamento sem data prevista' : 'Data fora da previsão (' + br(cs[0].i.prev) + ')';
+        if(cs.length === 1) r.alvo = cs[0].i; }
+      else { var doMesmo = lado.filter(function(i){ return identifica(l, i.o, i.k); });
+        var liq = ent ? lado.filter(function(i){ return i.k === 'rec' && Math.abs(liquidoDe(i.o) - abs) < 0.01; }) : [];
+        if(liq.length){ r.st = 'rev'; r.cand = liq; r.alvo = liq.length === 1 ? liq[0] : null; r.motivo = 'Valor igual ao líquido (houve retenção de impostos?)'; }
+        else if(doMesmo.length){ r.st = 'rev'; r.cand = doMesmo; var i0 = doMesmo.slice().sort(function(a, b){ return Math.abs(a.v - abs) - Math.abs(b.v - abs); })[0]; r.alvo = doMesmo.length === 1 ? i0 : null;
+          r.motivo = abs < i0.v ? 'Pagamento parcial (' + brl(abs) + ' de ' + brl(i0.v) + ')' : 'Valor com juros/multa não previstos (' + brl(abs) + ' para ' + brl(i0.v) + ')'; } }
+      if(r.st === 'ok'){ var key = r.alvo.k + ':' + r.alvo.o.id; (porItem[key] = porItem[key] || []).push(r); }
+      res.push(r);
+    });
+    Object.keys(porItem).forEach(function(k){ if(porItem[k].length > 1) porItem[k].forEach(function(r){ r.st = 'rev'; r.motivo = 'O mesmo lançamento aparece em mais de uma linha do extrato'; }); });
+    return res;
+  }
+  /* baixa igual à do "Marcar pago hoje" (status, data, registro e conta recorrente) */
+  function baixar(i, l, modo){
+    var o = i.o, ant = o.status;
+    o.status = 'pago'; o.dataPagamento = l.d;
+    o.conciliacao = {em:nowISO(), por:me, modo:modo, linha:hashLinha(l), data:l.d, valor:l.v, desc:String(l.desc || '').slice(0, 160)};
+    var dif = Math.round((Math.abs(l.v) - i.v) * 100) / 100; if(Math.abs(dif) >= 0.01) o.conciliacao.diferenca = dif;
+    finLog(o, 'status: ' + ant + ' → pago (conciliação ' + (modo === 'auto' ? 'automática' : 'confirmada') + ' com o extrato de ' + br(l.d) + (o.conciliacao.diferenca ? ', diferença de ' + brl(dif) : '') + ')');
+    if(i.k === 'pag' && o.recorrente){ var serie = o.serie || o.id, prox = addMonths(o.vencimento || TODAY, 1); o.serie = serie;
+      if(!S.pags.some(function(p){ return (p.serie || p.id) === serie && p.vencimento === prox && p.id !== o.id; }))
+        S.pags.push(Object.assign(JSON.parse(J(o)), {id:uid(), status:'a pagar', dataPagamento:'', vencimento:prox, serie:serie, conciliacao:undefined, log:[{em:nowISO(), por:me, txt:'lançada automaticamente (recorrente)'}]})); }
+  }
+
+  /* ---------- alertas e próximas ações ---------- */
+  function alertas(){
+    var f = fluxo(), rg = regua(), cfg = finCfg(), out = [];
+    var caixa = cfg.caixa && cfg.caixa.valor !== undefined && cfg.caixa.valor !== '' ? numBR(cfg.caixa.valor) : null;
+    var dc = descasamento(f.tot, caixa || 0);
+    if(dc) out.push(['critico', (caixa === null ? 'Consolidado (sem o saldo em caixa informado)' : 'Consolidado') + ': em ' + br(dc.d) + ' faltam ' + brl(dc.falta) + ' (saídas de ' + brl(dc.sai) + ' contra entradas de ' + brl(dc.ent) + (caixa !== null ? ' e caixa de ' + brl(caixa) : '') + ').' + (dc.prox ? ' Próxima entrada prevista: ' + br(dc.prox.d) + ' (' + brl(dc.prox.v) + ').' : ' Nenhuma entrada prevista depois disso.'), 'geral']);
+    f.lista.forEach(function(c){ var d = descasamento(c, 0); if(d && c.n !== ADM) out.push(['alto', c.n + ': ' + x(d.item.nome) + ' (' + brl(Math.abs(d.item.v)) + ') ' + (d.item.prev < TODAY ? 'venceu em ' : 'vence em ') + br(d.item.prev) + ' antes das entradas previstas do empreendimento' + (d.prox ? ' (próxima: ' + br(d.prox.d) + ')' : ' (nenhuma entrada prevista)') + '.', 'geral']); });
+    var cr = rg.lista.filter(function(z){ return z.e === 'critico'; }), lv = rg.lista.filter(function(z){ return z.e === 'leve'; }), lb = rg.lista.filter(function(z){ return z.e === 'lembrete'; });
+    if(cr.length) out.push(['critico', cr.length + ' cobrança(s) em atraso crítico (' + brl(cr.reduce(function(a, z){ return a + numBR(z.r.valorBruto); }, 0)) + '): negociar e avaliar encaminhamento ao jurídico.', 'cobranca']);
+    if(lv.length) out.push(['alto', lv.length + ' parcela(s) em atraso leve: enviar a mensagem informativa.', 'cobranca']);
+    if(lb.length) out.push(['medio', lb.length + ' parcela(s) vencem em até 3 dias: enviar o lembrete.', 'cobranca']);
+    var pagAtr = (S.pags || []).filter(function(o){ return pagSit(o) === 'atrasado'; });
+    if(pagAtr.length) out.push(['alto', pagAtr.length + ' conta(s) a pagar vencida(s) (' + brl(pagAtr.reduce(function(a, o){ return a + numBR(o.valor); }, 0)) + ').', 'geral']);
+    if(A.extrato){ var rv = A.extrato.res.filter(function(r){ return r.st === 'rev'; }), ok = A.extrato.res.filter(function(r){ return r.st === 'ok'; });
+      if(ok.length) out.push(['medio', ok.length + ' linha(s) do extrato conciliada(s): falta dar baixa.', 'conc']);
+      if(rv.length) out.push(['alto', rv.length + ' linha(s) do extrato pendente(s) de revisão: confirmar antes de dar baixa.', 'conc']); }
+    if(rg.semData.length) out.push(['medio', rg.semData.length + ' recebível(is) em aberto sem data de previsão (' + brl(rg.semData.reduce(function(a, r){ return a + numBR(r.valorBruto); }, 0)) + '): informe a data para entrarem no fluxo e na régua.', 'cobranca']);
+    var semConta = itens().filter(function(i){ return !conta(i.o); }).length;
+    if(semConta) out.push(['baixo', semConta + ' lançamento(s) sem plano de contas confirmado.', 'class']);
+    if(caixa === null) out.push(['baixo', 'Informe o saldo em caixa (banco) para o consolidado considerar o dinheiro disponível.', 'geral']);
+    return out;
+  }
+  var COR = {critico:['Crítico', '#B42318', '#FEF3F2'], alto:['Atenção', '#93370D', '#FFFAEB'], medio:['Fazer', '#1224B8', '#ECEFFF'], baixo:['Dado faltando', '#3D3F5C', '#F1F2F6']};
+  function alertasHtml(){
+    var al = alertas();
+    return '<section class="af-sec af-alertas" aria-labelledby="afAlT"><h2 class="af-h" id="afAlT">Alertas e Próximas Ações</h2>' + (al.length ? '<ul class="af-al">' + al.map(function(a){ var c = COR[a[0]];
+        return '<li><span class="af-tag" style="color:' + c[1] + ';background:' + c[2] + '">' + c[0] + '</span><span>' + a[1] + '</span>' + (a[2] !== A.aba ? '<button type="button" class="af-ir" data-afaba="' + a[2] + '">Ver</button>' : '') + '</li>'; }).join('') + '</ul>'
+      : '<p class="af-ok">Nenhuma pendência crítica agora.</p>') + '</section>';
+  }
+
+  /* ---------- telas ---------- */
+  var moeda = function(v){ return v ? brl(v) : '—'; };
+  var neg = function(v){ return v < -0.004 ? ' class="af-neg"' : ''; };
+  function telaGeral(){
+    var f = fluxo(), cfg = finCfg(), cx = cfg.caixa || {};
+    var linha = function(c, tot){ var saldo = c.rE - c.rS + c.pE - c.pS + c.aE - c.aS;
+      return '<tr' + (tot ? ' class="af-tot"' : '') + '><th scope="row">' + x(c.n) + '</th><td>' + moeda(c.rE) + '</td><td>' + moeda(c.rS) + '</td><td>' + moeda(c.pE) + '</td><td>' + moeda(c.pS) + '</td><td>' + moeda(c.aE) + '</td><td>' + moeda(c.aS) + '</td><td' + neg(saldo) + '><b>' + brl(saldo) + '</b></td></tr>'; };
+    return '<section class="af-sec"><div class="af-hd"><h2 class="af-h">Fluxo de caixa por centro de custo</h2><span class="spacer"></span>'
+      + '<label class="af-inl">Previsto para<select data-afdias>' + [30, 60, 90].map(function(n){ return '<option value="' + n + '"' + (A.dias === n ? ' selected' : '') + '>os próximos ' + n + ' dias</option>'; }).join('') + '</select></label></div>'
+      + '<p class="af-sub">Realizado: o que já entrou ou saiu do banco neste mês (até hoje). Previsto: o que está agendado de hoje até ' + br(addDays(TODAY, A.dias)) + '. Em atraso: vencido e ainda em aberto. Valores brutos.</p>'
+      + '<div class="af-tw"><table class="af-t"><thead><tr><th scope="col" rowspan="2">Centro de custo</th><th scope="colgroup" colspan="2">Realizado no mês</th><th scope="colgroup" colspan="2">Previsto</th><th scope="colgroup" colspan="2">Em atraso</th><th scope="col" rowspan="2">Saldo projetado</th></tr>'
+      + '<tr><th scope="col">Entradas</th><th scope="col">Saídas</th><th scope="col">Entradas</th><th scope="col">Saídas</th><th scope="col">A receber</th><th scope="col">A pagar</th></tr></thead><tbody>'
+      + (f.lista.length ? f.lista.map(function(c){ return linha(c); }).join('') + linha(f.tot, true) : '<tr><td colspan="8" class="af-vazio">Nenhum lançamento no período.</td></tr>') + '</tbody></table></div>'
+      + '<div class="af-caixa"><label class="af-inl">Saldo em caixa (banco)<input data-afcaixa inputmode="decimal" placeholder="0,00" value="' + x(cx.valor !== undefined && cx.valor !== '' ? moneyIn(cx.valor) : '') + '"></label>'
+      + '<span class="af-sub">' + (cx.data ? 'Informado em ' + br(cx.data) + (cx.por ? ' por ' + x(first(cx.por)) : '') + '. Usado no alerta de descasamento do consolidado.' : 'Opcional. Sem ele, o descasamento do consolidado compara só entradas e saídas.') + '</span></div></section>';
+  }
+  function telaCobranca(){
+    var rg = regua();
+    var linhas = rg.lista.map(function(z){ var r = z.r, e = EST[z.e], ct = contato(r), ult = (r.cobrancas || []).slice(-1)[0];
+      return '<tr><td><b>' + x(r.cliente || '—') + '</b><div class="af-sub">' + x([r.empreendimento, r.tipo === 'reembolso' ? 'reembolso' : 'parcela ' + (r.parcela || 1) + '/' + (r.deTotal || 1)].filter(Boolean).join(' | ')) + '</div></td>'
+        + '<td class="af-n">' + brl(numBR(r.valorBruto)) + '</td><td>' + br(r.previsao) + '<div class="af-sub">' + (z.d < 0 ? (-z.d) + ' dia(s) de atraso' : z.d === 0 ? 'vence hoje' : 'em ' + z.d + ' dia(s)') + '</div></td>'
+        + '<td><span class="af-tag" style="color:' + e[1] + ';background:' + e[2] + '">' + e[0] + '</span>' + (ult ? '<div class="af-sub">último contato ' + br(ult.em.slice(0, 10)) + '</div>' : '') + '</td>'
+        + '<td class="af-acts"><button type="button" class="btn sm" data-afmsg="' + r.id + '">Ver mensagem</button></td></tr>'
+        + (A.sel.msg === r.id ? '<tr class="af-msgrow"><td colspan="5">' + msgHtml(r, z.e, ct) + '</td></tr>' : ''); }).join('');
+    return '<section class="af-sec"><h2 class="af-h">Régua de cobrança</h2><p class="af-sub">Recebíveis vencidos ou que vencem nos próximos 7 dias. Lembrete: até 3 dias antes do vencimento. Atraso leve: 1 a 15 dias. Atraso crítico: mais de 15 dias.</p>'
+      + '<div class="af-tw"><table class="af-t af-tl"><thead><tr><th scope="col">Cliente</th><th scope="col" class="af-n">Valor</th><th scope="col">Vencimento</th><th scope="col">Estágio</th><th scope="col"><span class="af-sr">Ações</span></th></tr></thead><tbody>'
+      + (linhas || '<tr><td colspan="5" class="af-vazio">Nenhuma parcela vencida ou vencendo nos próximos 7 dias.</td></tr>') + '</tbody></table></div>'
+      + (rg.semData.length ? '<p class="af-aviso">' + rg.semData.length + ' recebível(is) em aberto sem data de previsão não entram na régua. <a class="link" data-afsemdata>Ver quais são</a></p>' : '')
+      + '<details class="af-cfg"><summary>Multa e juros do contrato</summary><div class="af-cfgb"><label class="af-inl">Multa (%)<input data-afmulta inputmode="decimal" value="' + x(finCfg().multa || '') + '" placeholder="ex.: 2"></label><label class="af-inl">Juros ao mês (%)<input data-afjuros inputmode="decimal" value="' + x(finCfg().juros || '') + '" placeholder="ex.: 1"></label><span class="af-sub">Se ficar em branco, as mensagens dizem "previstos em contrato", sem número.</span></div></details></section>';
+  }
+  function msgHtml(r, est, ct){
+    var m = mensagem(r, est), tel = String(ct.tel || '').replace(/\D/g, ''); if(tel && tel.length <= 11) tel = '55' + tel;
+    return '<div class="af-msg"><label class="af-lbl" for="afTx">Mensagem (' + EST[est][0] + ')</label><textarea id="afTx" rows="9">' + x(m.texto) + '</textarea>'
+      + '<div class="af-msgb"><button type="button" class="btn sm" data-afcopiar>Copiar</button>'
+      + (ct.email ? '<a class="btn sm" data-afmail="' + r.id + '" href="mailto:' + encodeURIComponent(ct.email) + '?subject=' + encodeURIComponent(m.assunto) + '&body=' + encodeURIComponent(m.texto) + '">Abrir no e-mail</a>' : '<span class="af-sub">Sem e-mail no cadastro ou na proposta.</span>')
+      + (tel ? '<a class="btn sm" data-afwa="' + r.id + '" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(m.texto) + '">WhatsApp</a>' : '')
+      + '<span class="spacer"></span><button type="button" class="btn sm primary" data-afenviada="' + r.id + '|' + est + '">Registrar envio</button></div></div>';
+  }
+  function telaConc(){
+    var e = A.extrato, ST = {ok:['CONCILIADO', '#027A48', '#ECFDF3'], rev:['PENDENTE DE REVISÃO', '#93370D', '#FFFAEB'], sem:['Sem correspondência', '#3D3F5C', '#F1F2F6'], ja:['Já conciliado', '#3D3F5C', '#F1F2F6'], feito:['Baixa feita', '#027A48', '#ECFDF3']};
+    var topo = '<section class="af-sec"><h2 class="af-h">Conciliação bancária</h2><p class="af-sub">Importe o extrato do banco (OFX ou CSV). Valor igual, data até 10 dias da prevista e pagador identificado: <b>CONCILIADO</b>. Pagamento parcial, juros ou multa, pagador terceiro ou mais de uma opção: <b>PENDENTE DE REVISÃO</b>, com baixa só depois da sua confirmação.</p>'
+      + '<div class="af-imp"><label class="btn">Importar extrato (OFX ou CSV)<input type="file" id="afArq" accept=".ofx,.csv,.txt,text/csv,application/x-ofx" class="af-sr"></label>' + (e ? '<span class="af-sub">' + x(e.nome) + ': ' + e.res.length + ' lançamento(s), de ' + br(e.de) + ' a ' + br(e.ate) + '</span><button type="button" class="btn sm" data-aflimpa>Fechar extrato</button>' : '') + '</div>'
+      + (A.sel.erro ? '<p class="af-erro" role="alert">' + x(A.sel.erro) + '</p>' : '');
+    if(!e) return topo + '</section>';
+    var n = function(s){ return e.res.filter(function(r){ return r.st === s; }).length; };
+    var resumo = '<div class="af-chips">' + ['ok', 'rev', 'sem', 'ja', 'feito'].filter(function(s){ return n(s); }).map(function(s){ return '<span class="af-tag" style="color:' + ST[s][1] + ';background:' + ST[s][2] + '">' + ST[s][0] + ': ' + n(s) + '</span>'; }).join('') + '<span class="spacer"></span>'
+      + (n('ok') ? '<button type="button" class="btn primary sm" data-afbaixaok>Dar baixa nos conciliados (' + n('ok') + ')</button>' : '') + '</div>';
+    var nomeI = function(i){ return (i.k === 'rec' ? 'Receber: ' : 'Pagar: ') + i.nome + ' | ' + brl(i.v) + ' | ' + (i.prev ? 'prev. ' + dm(i.prev) : 'sem data') + (i.cc !== ADM ? ' | ' + i.cc : ''); };
+    var linhas = e.res.map(function(r){ var s = ST[r.st], alvo = r.alvo && r.alvo.o ? r.alvo : null, outros = itens().filter(function(i){ return i.ab && i.ent === (r.l.v > 0); });
+      var crm = r.st === 'ja' || r.st === 'feito' ? x(r.alvo && (r.alvo.cliente || r.alvo.descricao || (r.alvo.o && (r.alvo.o.cliente || r.alvo.o.descricao))) || '—')
+        : r.st === 'ok' ? x(nomeI(alvo))
+        : '<select data-afcand="' + r.n + '" aria-label="Lançamento do CRM para esta linha"><option value="">Escolha o lançamento…</option>' + (r.cand.length ? '<optgroup label="Sugeridos">' + r.cand.map(function(i){ return '<option value="' + i.k + ':' + i.o.id + '"' + (alvo === i || (r.esc && r.esc === i.k + ':' + i.o.id) ? ' selected' : '') + '>' + x(nomeI(i)) + '</option>'; }).join('') + '</optgroup>' : '')
+          + '<optgroup label="Outros em aberto">' + outros.filter(function(i){ return r.cand.indexOf(i) < 0; }).map(function(i){ return '<option value="' + i.k + ':' + i.o.id + '"' + (r.esc === i.k + ':' + i.o.id ? ' selected' : '') + '>' + x(nomeI(i)) + '</option>'; }).join('') + '</optgroup></select>';
+      return '<tr><td>' + br(r.l.d) + '</td><td class="af-desc">' + x(r.l.desc || '—') + '</td><td class="af-n' + (r.l.v < 0 ? ' af-neg' : '') + '">' + brl(r.l.v) + '</td>'
+        + '<td><span class="af-tag" style="color:' + s[1] + ';background:' + s[2] + '">' + s[0] + '</span>' + (r.motivo ? '<div class="af-sub">' + x(r.motivo) + '</div>' : '') + '</td><td>' + crm + '</td>'
+        + '<td class="af-acts">' + (r.st === 'rev' || r.st === 'sem' ? '<button type="button" class="btn sm" data-afconf="' + r.n + '">Confirmar baixa</button>' : '') + '</td></tr>'; }).join('');
+    return topo + resumo + '<div class="af-tw"><table class="af-t af-tl af-tc"><thead><tr><th scope="col">Data</th><th scope="col">Descrição no extrato</th><th scope="col" class="af-n">Valor</th><th scope="col">Situação</th><th scope="col">Lançamento do CRM</th><th scope="col"><span class="af-sr">Ações</span></th></tr></thead><tbody>' + linhas + '</tbody></table></div></section>';
+  }
+  function telaClass(){
+    var its = itens().filter(function(i){ return A.sel.todas || !conta(i.o); }).sort(function(a, b){ return (a.prev || '9').localeCompare(b.prev || '9'); }).slice(0, 200);
+    var opts = function(sel){ return '<option value="">Sem classificação</option>' + PLANO.map(function(g){ return '<optgroup label="' + x(g[0]) + '">' + g[1].map(function(c){ return '<option' + (c === sel ? ' selected' : '') + '>' + x(c) + '</option>'; }).join('') + '</optgroup>'; }).join(''); };
+    var centros = [ADM].concat(Array.from(new Set(itens().map(function(i){ return i.cc; }).concat((S.propsDb || []).map(function(p){ return String(p.emp || '').trim(); })).filter(function(c){ return c && c !== ADM; }))).sort());
+    var nSug = itens().filter(function(i){ return !conta(i.o) && sugestao(i.o, i.k); }).length;
+    return '<section class="af-sec"><div class="af-hd"><h2 class="af-h">Classificação</h2><span class="spacer"></span><label class="af-chk"><input type="checkbox" data-aftodas' + (A.sel.todas ? ' checked' : '') + '> Mostrar também os já classificados</label>'
+      + (nSug ? '<button type="button" class="btn sm" data-afsugall>Aceitar todas as sugestões (' + nSug + ')</button>' : '') + '</div>'
+      + '<p class="af-sub">Centro de custo: o empreendimento do lançamento (ou da proposta); sem empreendimento, "' + ADM + '". Plano de contas: a sugestão aparece em cinza e só vale depois de aceita.</p>'
+      + '<div class="af-tw"><table class="af-t af-tl"><thead><tr><th scope="col">Lançamento</th><th scope="col" class="af-n">Valor</th><th scope="col">Centro de custo</th><th scope="col">Plano de contas</th></tr></thead><tbody>'
+      + (its.length ? its.map(function(i){ var sg = !conta(i.o) ? sugestao(i.o, i.k) : '', id = i.k + ':' + i.o.id;
+        return '<tr><td><b>' + x(i.nome) + '</b><div class="af-sub">' + (i.ent ? 'Receber' : 'Pagar') + ' | ' + (i.prev ? br(i.prev) : 'sem data') + (i.ab ? '' : ' | pago') + '</div></td><td class="af-n">' + brl(i.v) + '</td>'
+          + '<td><select data-afcc="' + id + '" aria-label="Centro de custo de ' + x(i.nome) + '">' + centros.map(function(c){ return '<option' + (c === i.cc ? ' selected' : '') + '>' + x(c) + '</option>'; }).join('') + '</select></td>'
+          + '<td><select data-afpc="' + id + '" aria-label="Plano de contas de ' + x(i.nome) + '">' + opts(conta(i.o)) + '</select>' + (sg ? '<div class="af-sug">Sugestão: ' + x(sg) + ' <button type="button" class="af-ir" data-afsug="' + id + '">Aceitar</button></div>' : '') + '</td></tr>'; }).join('')
+        : '<tr><td colspan="4" class="af-vazio">Todos os lançamentos estão classificados.</td></tr>') + '</tbody></table></div></section>';
+  }
+  window.finAgente = function(){
+    var abas = [['geral', 'Visão geral'], ['cobranca', 'Cobrança'], ['conc', 'Conciliação'], ['class', 'Classificação']];
+    var corpo = A.aba === 'cobranca' ? telaCobranca() : A.aba === 'conc' ? telaConc() : A.aba === 'class' ? telaClass() : telaGeral();
+    return '<div class="af"><div class="seg af-abas" role="group" aria-label="Agente financeiro">' + abas.map(function(a){ return '<button type="button" data-afaba="' + a[0] + '" class="' + (A.aba === a[0] ? 'on' : '') + '" aria-pressed="' + (A.aba === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>' + corpo + alertasHtml() + '</div>';
+  };
+
+  /* ---------- ações ---------- */
+  function acha(id){ var p = id.split(':'), lista = p[0] === 'rec' ? S.recs : S.pags, o = (lista || []).find(function(z){ return z.id === p.slice(1).join(':'); }); return o ? itens().find(function(i){ return i.o === o; }) || {o:o, k:p[0], v:val(o, p[0]), prev:dataPrev(o, p[0]), ab:aberto(o, p[0]), ent:p[0] === 'rec', nome:o.cliente || o.descricao} : null; }
+  var refaz = function(){ render(); };
+  document.addEventListener('click', function(e){
+    var t = e.target; if(!t.closest || !t.closest('.af')) return; var el;
+    if((el = t.closest('[data-afaba]'))){ A.aba = el.dataset.afaba; A.sel.msg = null; refaz(); return; }
+    if((el = t.closest('[data-afmsg]'))){ A.sel.msg = A.sel.msg === el.dataset.afmsg ? null : el.dataset.afmsg; refaz(); setTimeout(function(){ var tx = document.getElementById('afTx'); if(tx) tx.focus(); }, 30); return; }
+    if(t.closest('[data-afcopiar]')){ var tx = document.getElementById('afTx'); if(tx){ (navigator.clipboard ? navigator.clipboard.writeText(tx.value) : Promise.reject()).then(function(){ toast('Mensagem copiada'); }, function(){ tx.select(); document.execCommand('copy'); toast('Mensagem copiada'); }); } return; }
+    if((el = t.closest('[data-afenviada]'))){ var ps = el.dataset.afenviada.split('|'), r = (S.recs || []).find(function(z){ return z.id === ps[0]; }); if(!r) return;
+      (r.cobrancas = r.cobrancas || []).push({em:nowISO(), por:me, estagio:ps[1]}); finLog(r, 'cobrança registrada (' + EST[ps[1]][0].toLowerCase() + ')'); A.sel.msg = null; save(); refaz(); toast('Envio registrado'); return; }
+    if(t.closest('[data-afsemdata]')){ ui.finSub = 'receber'; ui.finR = {st:'abertos', tipo:'', q:'', mes:''}; refaz(); return; }
+    if(t.closest('[data-aflimpa]')){ A.extrato = null; A.sel.erro = ''; refaz(); return; }
+    if((el = t.closest('[data-afsug]'))){ var i = acha(el.dataset.afsug); if(i){ i.o.planoConta = sugestao(i.o, i.k); save(); refaz(); } return; }
+    if(t.closest('[data-afsugall]')){ var n = 0; itens().forEach(function(i){ if(!conta(i.o)){ var s = sugestao(i.o, i.k); if(s){ i.o.planoConta = s; n++; } } }); save(); refaz(); toast(n + ' sugestão(ões) aceita(s)'); return; }
+    if(t.closest('[data-afbaixaok]')){ var oks = A.extrato.res.filter(function(r){ return r.st === 'ok'; });
+      var msg = 'Dar baixa em ' + oks.length + ' lançamento(s) conciliado(s)? Eles passam a "pago" com a data do extrato.';
+      (window.uiConfirm ? uiConfirm(msg) : Promise.resolve(confirm(msg))).then(function(sim){ if(!sim) return; oks.forEach(function(r){ baixar(r.alvo, r.l, 'auto'); r.st = 'feito'; r.alvo = r.alvo.o; }); save(); refaz(); toast(oks.length + ' baixa(s) feita(s)'); });
+      return; }
+    if((el = t.closest('[data-afconf]'))){ var r = A.extrato.res[+el.dataset.afconf], sel = document.querySelector('[data-afcand="' + r.n + '"]'), id = sel ? sel.value : '';
+      if(!id){ toast('Escolha o lançamento do CRM'); if(sel) sel.focus(); return; }
+      var it = acha(id); if(!it || !it.ab){ toast('Esse lançamento não está mais em aberto'); return; }
+      var dif = Math.abs(r.l.v) - it.v, m2 = 'Dar baixa em "' + it.nome + '" (' + brl(it.v) + ') com o extrato de ' + br(r.l.d) + ' (' + brl(Math.abs(r.l.v)) + ')?' + (Math.abs(dif) >= 0.01 ? ' A diferença de ' + brl(dif) + ' fica anotada no lançamento.' : '') + (r.motivo ? ' Motivo da revisão: ' + r.motivo + '.' : '');
+      (window.uiConfirm ? uiConfirm(m2) : Promise.resolve(confirm(m2))).then(function(sim){ if(!sim) return; baixar(it, r.l, 'manual'); r.st = 'feito'; r.alvo = it.o;
+        A.extrato.res.forEach(function(q){ if(q !== r && (q.st === 'ok' || q.st === 'rev') && q.alvo && (q.alvo === it || q.alvo.o === it.o)){ q.st = 'rev'; q.alvo = null; q.motivo = 'O lançamento sugerido já recebeu baixa'; } });
+        save(); refaz(); toast('Baixa feita'); });
+      return; }
+  }, true);
+  document.addEventListener('change', function(e){
+    var t = e.target; if(!t.closest || !t.closest('.af')) return;
+    if(t.matches('[data-afdias]')){ A.dias = +t.value || 30; refaz(); return; }
+    if(t.matches('[data-afcaixa]')){ var c = finCfg(), v = String(t.value || '').trim(); c.caixa = v ? {valor:numBR(v), data:TODAY, por:me} : {}; save(); refaz(); return; }
+    if(t.matches('[data-afmulta]')){ finCfg().multa = String(t.value || '').trim().replace(',', '.'); save(); return; }
+    if(t.matches('[data-afjuros]')){ finCfg().juros = String(t.value || '').trim().replace(',', '.'); save(); return; }
+    if(t.matches('[data-aftodas]')){ A.sel.todas = t.checked; refaz(); return; }
+    if(t.matches('[data-afpc]')){ var i = acha(t.dataset.afpc); if(i){ if(t.value) i.o.planoConta = t.value; else delete i.o.planoConta; save(); refaz(); } return; }
+    if(t.matches('[data-afcc]')){ var j = acha(t.dataset.afcc); if(j){ var auto = (function(){ var o = Object.assign({}, j.o); delete o.centroCusto; return centro(o, j.k); })(); if(t.value === auto) delete j.o.centroCusto; else j.o.centroCusto = t.value; save(); refaz(); } return; }
+    if(t.matches('[data-afcand]')){ var r = A.extrato.res[+t.dataset.afcand]; if(r) r.esc = t.value; return; }
+    if(t.matches('#afArq') && t.files && t.files[0]){ var f = t.files[0]; A.sel.erro = '';
+      f.arrayBuffer().then(function(buf){ var tx = decodifica(buf), ofx = /<OFX>|OFXHEADER/i.test(tx), out = ofx ? {linhas:lerOFX(tx)} : lerCSV(tx);
+        if(ofx && !out.linhas.length) out = {erro:'Não encontrei lançamentos no arquivo OFX.'};
+        if(out.erro){ A.extrato = null; A.sel.erro = out.erro; refaz(); return; }
+        var ls = out.linhas.sort(function(a, b){ return a.d.localeCompare(b.d); });
+        A.extrato = {nome:f.name, de:ls[0].d, ate:ls[ls.length - 1].d, res:concilia(ls)}; refaz();
+        var ok = A.extrato.res.filter(function(r){ return r.st === 'ok'; }).length, rv = A.extrato.res.filter(function(r){ return r.st === 'rev'; }).length;
+        toast(ls.length + ' lançamento(s) lido(s): ' + ok + ' conciliado(s), ' + rv + ' para revisar'); });
+      return; }
+  }, true);
+  /* usado nos testes */
+  A._t = {lerOFX:lerOFX, lerCSV:lerCSV, concilia:concilia, sugestao:sugestao, centro:centro, fluxo:fluxo, descasamento:descasamento, regua:regua, mensagem:mensagem, alertas:alertas, estagio:estagio, numero:numero};
 })();
 </script>
 <script id="mannare-hist">
@@ -16399,6 +16758,70 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
   .gcrr>.c-n,.gcrr>.c-i,.gcrr>.c-m,.gcrr>.c-nome{position:sticky;z-index:2;background:inherit}
   .gcrr>.c-n{left:0}.gcrr>.c-i{left:32px}.gcrr>.c-m{left:56px}.gcrr>.c-nome{left:94px}
   .crwrap.v-acomp .gcrr>.c-nome,.crwrap.v-lb .gcrr>.c-nome{left:56px}
+}
+/* ===== UX-R10 | Agente financeiro (Financeiro → Agente financeiro) ===== */
+.af{display:flex;flex-direction:column;gap:16px}
+.af-abas{align-self:flex-start;flex-wrap:wrap}
+.af-sec{background:var(--mu-surface,#fff);border:1px solid var(--mu-border,#E4E5EC);border-radius:var(--sx-r-card,14px);padding:16px 18px;min-width:0}
+.af-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.af-hd .spacer,.af-chips .spacer,.af-msgb .spacer{flex:1}
+.af-h{font:600 16px/1.3 var(--font-sans,inherit);margin:0;color:var(--sx-text,#0B0B1A)}
+.af-sub{font-size:12.5px;color:var(--mu-text-2,#5F6680);margin:4px 0 0;line-height:1.45}
+.af-sec>.af-sub{margin:4px 0 12px}
+.af-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--mu-border,#E4E5EC);border-radius:10px}
+.af-t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.af-t th,.af-t td{padding:9px 12px;border-bottom:1px solid var(--mu-border,#EEF0F4);text-align:right;white-space:nowrap;vertical-align:top}
+.af-t thead th{background:var(--mu-sunken,#F6F7FA);font-weight:600;font-size:12px;color:var(--mu-text-2,#3D3F5C);text-align:center}
+.af-t tbody th{text-align:left;font-weight:600}
+.af-t tbody tr:last-child>*{border-bottom:0}
+.af-t .af-tot>*{background:var(--mu-sunken,#F6F7FA);font-weight:700;border-top:2px solid var(--mu-border,#D5D7E2)}
+.af-tl td,.af-tl thead th{text-align:left}
+.af-tl .af-n{text-align:right}
+.af-tl td{white-space:normal}
+.af-tl td.af-n,.af-tc td:first-child{white-space:nowrap}
+.af-tc .af-desc{max-width:280px;word-break:break-word}
+.af-tc select,.af-tl select{max-width:320px;width:100%;min-height:34px;font-size:12.5px}
+.af-neg{color:#B42318!important}
+.af-vazio{text-align:center!important;color:var(--mu-text-2,#5F6680);padding:20px!important}
+.af-acts{text-align:right!important;white-space:nowrap!important}
+.af-tag{display:inline-block;font:600 11.5px/1.3 var(--font-sans,inherit);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.af-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.af-inl{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mu-text-2,#3D3F5C)}
+.af-inl input{width:130px;min-height:34px}
+.af-inl select{min-height:34px}
+.af-caixa{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.af-caixa .af-sub{margin:0}
+.af-alertas{border-color:#C9D1FF;background:#FAFBFF}
+.af-al{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.af-al li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.45}
+.af-al li>span:nth-child(2){flex:1;min-width:0}
+.af-ok{margin:8px 0 0;font-size:13.5px;color:#027A48}
+.af-ir{all:unset;cursor:pointer;color:var(--mn-azul,#1F3BFF);font-weight:600;font-size:12.5px;white-space:nowrap;padding:2px 4px;border-radius:6px}
+.af-ir:hover{text-decoration:underline}
+.af-ir:focus-visible{outline:2px solid var(--mn-azul,#1F3BFF)}
+.af-sug{font-size:12px;color:var(--mu-text-2,#5F6680);margin-top:4px}
+.af-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.af-imp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.af-imp label.btn{cursor:pointer}
+.af-imp label.btn:focus-within{outline:2px solid var(--mn-azul,#1F3BFF)}
+.af-erro{margin:10px 0 0;color:#B42318;font-size:13px;font-weight:600}
+.af-aviso{margin:10px 0 0;font-size:13px;color:#93370D}
+.af-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.af-msgrow>td{background:var(--mu-sunken,#F6F7FA)}
+.af-msg{display:flex;flex-direction:column;gap:8px}
+.af-lbl{font-size:12px;font-weight:600;color:var(--mu-text-2,#3D3F5C)}
+.af-msg textarea{width:100%;font:13px/1.5 var(--font-sans,inherit);resize:vertical;box-sizing:border-box}
+.af-msgb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.af-cfg{margin-top:12px;font-size:13px}
+.af-cfg summary{cursor:pointer;font-weight:600;color:var(--mu-text-2,#3D3F5C)}
+.af-cfgb{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.af-cfgb .af-inl input{width:80px}
+@media (max-width:760px){
+  .af-sec{padding:14px 12px}
+  .af-inl{flex-wrap:wrap}
+  .af-tc .af-desc{max-width:180px}
+  .af-tc select,.af-tl select{min-width:200px}
+  .af-al li{flex-wrap:wrap}
 }
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
