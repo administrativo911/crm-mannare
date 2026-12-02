@@ -10776,13 +10776,6 @@ window.gateArte = function(){
     + '<p class="ga-frase">Planejando hoje a cidade de amanhã.</p>'
     + '</div></aside>';
 };
-/* UX-R14.1 */ /* a tela de acesso pode ser montada antes deste script carregar: se já estiver aberta sem a planta, monta agora */
-(function(){
-  var g = document.getElementById('gate'), card = g && g.querySelector(':scope > .gcard');
-  if(!g || g.hidden || !card || g.querySelector('.gart')) return;
-  g.classList.add('g2'); card.classList.add('no-anim');
-  g.innerHTML = window.gateArte() + '<div class="gside">' + card.outerHTML + '</div>';
-})();
 </script>
 <script id="mannare-hist">
 /* UX-R4.2: telas do CRM no histórico do navegador. O "voltar" do navegador, do mouse e o gesto do Android
