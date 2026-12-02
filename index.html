@@ -6663,12 +6663,12 @@ function gerarRecebiveis(p){
     log:[{em:nowISO(), por:me, txt:`gerado da proposta ${p.codigo} (parcela ${i + 1} de ${ps.length})`}]}));
 }
 function recsDaProp(id){ return (S.recs || []).filter(r => r.propostaId === id).sort((a, b) => a.parcela - b.parcela); }
-function garantirRecebiveis(p){ if(!p || recsDaProp(p.id).length || !docTotal(p.doc)) return 0; const rs = gerarRecebiveis(p); S.recs.push(...rs); propLog(p, `gerou ${rs.length} recebível(is) no Financeiro`); return rs.length; }
+function garantirRecebiveis(p){ if(!p || recsDaProp(p.id).length || !docTotal(p.doc)) return 0; const rs = gerarRecebiveis(p); if(typeof window.prevParcelas === 'function') window.prevParcelas(p, rs); S.recs.push(...rs); propLog(p, `gerou ${rs.length} recebível(is) no Financeiro`); return rs.length; }
 function finPropHtml(p){
   const recs = recsDaProp(p.id), fs = (S.pags || []).filter(x => x.tipo === 'forn' && x.propostaId === p.id), total = docTotal(p.doc);
   const recTot = recs.filter(r => r.status !== 'cancelada').reduce((a, r) => a + numBR(r.valorBruto), 0);
   return `<div class="sect"><h3>Recebíveis</h3>${recs.length ? `<div style="overflow:auto"><table class="atable" style="min-width:560px"><thead><tr><th>Parcela</th><th>Previsão</th><th style="text-align:right">Bruto</th><th style="text-align:right">Líquido</th><th>Status</th><th>NF</th></tr></thead><tbody>
-      ${recs.map(r => `<tr data-rec="${r.id}"><td>${r.parcela}/${r.deTotal}<div class="sub">${esc(r.condicao || '')}</div></td><td>${fmtDateBR(r.previsao) || '—'}</td><td style="text-align:right">${brl(numBR(r.valorBruto))}</td><td style="text-align:right">${brl(liquidoDe(r))}</td><td>${recPill(r)}</td><td>${esc(r.nf || '—')}</td></tr>`).join('')}</tbody></table></div>
+      ${recs.map(r => `<tr data-rec="${r.id}"><td>${r.parcela}/${r.deTotal}<div class="sub">${esc(r.condicao || '')}</div></td><td>${fmtDateBR(r.previsao) || '—'}${typeof prevTag === 'function' ? prevTag(r) : ''}</td><td style="text-align:right">${brl(numBR(r.valorBruto))}</td><td style="text-align:right">${brl(liquidoDe(r))}</td><td>${recPill(r)}</td><td>${esc(r.nf || '—')}</td></tr>`).join('')}</tbody></table></div>${typeof prevBotao === 'function' ? prevBotao(p, recs) : ''}
       ${Math.abs(recTot - total) > 0.01 ? `<div class="banner" style="margin:10px 0 0">O total dos recebíveis (${brl(recTot)}) difere do valor atual da proposta (${brl(total)}). Ajuste no Financeiro, se for o caso.</div>` : ''}`
     : p.status === 'aprovada' ? `<div class="banner">A proposta está aceita, mas ainda não há recebíveis.</div><button class="btn primary sm" data-recgerar>Gerar recebíveis agora</button>`
     : '<p class="sub" style="margin:0">Os recebíveis são gerados automaticamente quando a proposta é marcada como “Aceita pelo cliente”, um por parcela.</p>'}</div>
@@ -6712,7 +6712,7 @@ function finReceber(){
       ${list.length ? `<tr class="ftot"><td colspan="3"><b>Total (${list.length})</b></td><td style="text-align:right"><b>${brl(sum(list, r => numBR(r.valorBruto)))}</b></td><td style="text-align:right"><b>${brl(sum(list, liquidoDe))}</b></td><td colspan="2"></td></tr>` + list.map(r => { const lt = isLate(r), d = daysTo(r.previsao), re = r.tipo === 'reembolso';
         return `<tr data-rec="${r.id}" class="${lt ? 'flate' : ''}"><td><b>${esc(r.cliente || '—')}</b>${re ? ' <span class="ftag nd">reembolso</span>' : ''}<div class="sub">${esc([r.servico, r.empreendimento].filter(Boolean).join(' | ') || '—')}${r.codigo ? ' | ' + esc(r.codigo) : ''}</div></td>
           <td>${re ? `pago por ${esc(r.pagoPor || '—')}${r.despesaPagaEm ? `<div class="sub">em ${fmtDateBR(r.despesaPagaEm)}</div>` : ''}` : `${r.parcela || 1}/${r.deTotal || 1}<div class="sub">${esc(r.condicao || '')}</div>`}</td>
-          <td>${fmtDateBR(r.previsao) || '—'}${lt && d !== null && d < 0 ? `<div class="sub" style="color:#B42318">${-d} dia(s) de atraso</div>` : ''}</td><td style="text-align:right">${brl(numBR(r.valorBruto))}</td><td style="text-align:right">${brl(liquidoDe(r))}</td>
+          <td>${fmtDateBR(r.previsao) || '—'}${typeof prevTag === 'function' ? prevTag(r) : ''}${lt && d !== null && d < 0 ? `<div class="sub" style="color:#B42318">${-d} dia(s) de atraso</div>` : ''}</td><td style="text-align:right">${brl(numBR(r.valorBruto))}</td><td style="text-align:right">${brl(liquidoDe(r))}</td>
           <td>${recPill(r)}${r.status === 'pago' ? `<div class="sub">${fmtDateBR(r.dataPagamento)}</div>` : ''}</td><td>${re && /^https?:/.test(r.linkNota || '') ? `<a class="link" href="${esc(r.linkNota)}" target="_blank" rel="noopener">${r.numeroND ? 'ND ' + esc(r.numeroND) : 'Nota de débito'} ↗</a>` : esc(r.nf || (r.numeroND ? 'ND ' + r.numeroND : '—'))}${r.emissao ? `<div class="sub">${fmtDateBR(r.emissao)}</div>` : ''}</td></tr>`; }).join('')
       : `<tr><td colspan="7" class="empty">${RT.length ? 'Nenhum recebível com esses filtros.' : 'Nenhum recebível ainda. Eles aparecem aqui quando uma proposta é aceita pelo cliente, ou use <b>Recebível avulso</b>.'}</td></tr>`}</tbody></table></div>
     <div class="blk" style="overflow:auto"><h2 class="h3">Recebido por mês <span class="sub" style="font-weight:500">(pela data de pagamento)</span></h2>${ms.length ? `<table class="atable" style="min-width:560px"><thead><tr><th>Mês</th><th style="text-align:right">Bruto</th><th style="text-align:right">Imposto</th><th style="text-align:right">Desembolso</th><th style="text-align:right">Líquido</th></tr></thead>
@@ -6829,6 +6829,7 @@ function lerFin(){
     else if(k === 'nf' && o.tipo === 'reembolso'){ o.numeroND = v; o.nf = v; }
     else o[k] = v; });
   $$('#layer [data-fechk]').forEach(el => { o[el.dataset.fechk] = el.checked; });
+  if(o.previsaoAuto && o.previsao !== o.previsaoAuto.data) delete o.previsaoAuto;
   return o;
 }
 function salvarFin(){
@@ -8144,7 +8145,8 @@ const PDATAS = [['iniPlan', 'Início planejado'], ['fimPlan', 'Final planejado']
 const pdat = p => p.datas = p.datas || {};
 function procDatasAuto(p, st, old){ const d = pdat(p);
   if(st === 'analise' && !d.iniReal){ d.iniReal = TODAY; logP(p, `registrou o início real em ${fmtD(TODAY)} (${old === 'protocolo' ? 'saiu de Protocolo para Análise' : 'entrou em Análise'})`); }
-  if(['concluido', 'arquivado'].includes(st) && !d.fimReal){ d.fimReal = TODAY; logP(p, `registrou a finalização real em ${fmtD(TODAY)}`); } }
+  if(['concluido', 'arquivado'].includes(st) && !d.fimReal){ d.fimReal = TODAY; logP(p, `registrou a finalização real em ${fmtD(TODAY)}`); }
+  if(typeof window.parcelasEvento === 'function') window.parcelasEvento(p, st, old); }
 const diasEntre = (a, b) => a && b ? Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5) : null;
 function procDesvio(p){ const d = pdat(p); if(!d.fimPlan) return null; const ref = d.fimReal || (TODAY > d.fimPlan ? TODAY : null); return ref ? diasEntre(d.fimPlan, ref) : null; }
 function procDatasHtml(p){ const d = pdat(p), dv = procDesvio(p), pend = procPred(p).filter(x => isOpen(x));
@@ -9789,7 +9791,7 @@ document.addEventListener('change', e => {
     if(k === 'status'){ procMudarStatus(p, v); return; }
     if(k === 'status') logP(p, `mudou o status do processo para “${PS[v].l}”`);
     else if(k === 'resp'){ logP(p, `passou a responsabilidade do processo para ${first(v)}`); notify(v, `passou o processo ${esc(pcod(p))} para você`, p.id, null); }
-    else if(k === 'protocolo') logP(p, `registrou o protocolo “${v}”`);
+    else if(k === 'protocolo'){ logP(p, `registrou o protocolo “${v}”`); if(!String(p.protocolo || '').trim() && String(v).trim() && typeof window.parcelasEvento === 'function') window.parcelasEvento(p, 'protocolado', p.status); }
     else if(k === 'prazo') logP(p, `mudou o prazo final para ${fmtD(v)}`);
     else logP(p, `alterou ${k}`);
     const old = p[k]; p[k] = v; save(); render(); if(k === 'status') afterStatus(p, old); return;
@@ -10633,6 +10635,94 @@ boot();
   }, true);
   /* usado nos testes */
   A._t = {lerOFX:lerOFX, lerCSV:lerCSV, concilia:concilia, sugestao:sugestao, centro:centro, fluxo:fluxo, descasamento:descasamento, regua:regua, mensagem:mensagem, alertas:alertas, estagio:estagio, numero:numero};
+})();
+</script>
+<script id="mannare-prevparc">
+/* ==========================================================================
+   UX-R12: previsão das parcelas a partir da "Estimativa de prazo das etapas" da proposta.
+   - Ao gerar os recebíveis (proposta aceita), cada parcela recebe uma previsão estimada pela condição:
+       no aceite → data do aceite; "N dias após o aceite" → aceite + N dias (úteis, se a condição disser);
+       no protocolo → fim da etapa de protocolo; na conclusão/entrega → fim da última etapa
+       (ou da etapa citada na condição); mensalidades → um mês depois da anterior.
+     Prazos em dias úteis (só sábados e domingos são pulados; feriados não entram na conta).
+     Sem regra segura, a previsão fica em branco: nada é inventado.
+   - Quando o processo da proposta é protocolado (sai de Protocolo para Análise ou recebe o nº do protocolo)
+     ou é concluído, a parcela estimada ligada a esse evento passa para a data real, com aviso.
+     Só mexe em parcela em aberto cuja data ninguém alterou à mão.
+   Campo novo (opcional) no recebível: previsaoAuto {data, base, regra, em, real}. Recebíveis antigos não mudam.
+   ========================================================================== */
+(function(){
+  'use strict';
+  if(typeof S === 'undefined' || typeof gerarRecebiveis !== 'function') return;
+  var x = function(s){ return esc(String(s == null ? '' : s)); };
+  function addUteis(iso, n){ var d = new Date(iso + 'T12:00'), k = 0; while(k < n){ d.setDate(d.getDate() + 1); var w = d.getDay(); if(w !== 0 && w !== 6) k++; } return isoOf(d); }
+  function maiorNumero(s){ var ns = String(s || '').match(/\d+/g); return ns ? Math.max.apply(null, ns.map(Number)) : null; }
+  function dataAceite(p){
+    var l = (p.log || []).find(function(e){ return e.tipo === 'status' && e.para === 'aprovada'; }) || (p.log || []).find(function(e){ return /status para .Aceita/i.test(e.txt || ''); });
+    return l && l.em ? isoOf(new Date(l.em)) : TODAY;
+  }
+  /* etapas com o fim acumulado de cada uma (em dias úteis a partir do aceite) */
+  function etapas(p, ini){
+    var pz = p.doc && p.doc.prazos, es = (pz && pz.etapas || []).filter(function(e){ return String(e.etapa || '').trim() || String(e.prazo || '').trim(); }), soma = 0, ok = true;
+    return es.map(function(e){ var n = maiorNumero(e.prazo); if(n === null) ok = false; else soma += n; return {nome:String(e.etapa || '').trim(), dias:n, fim:ok ? addUteis(ini, soma) : null}; });
+  }
+  var COMUNS = /^(processo|proposta|servico|servicos|etapa|entrega|emissao|apos|dias|uteis|ate|com|para|pela|pelo|das|dos|que)$/;
+  var palavras = function(s){ return normN(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length >= 5 && !COMUNS.test(w); }); };
+  function etapaCitada(c, es){ var pc = palavras(c); if(!pc.length) return null; var best = null, nb = 0;
+    es.forEach(function(e){ var n = palavras(e.nome).filter(function(w){ return pc.indexOf(w) >= 0; }).length; if(n > nb){ nb = n; best = e; } }); return best; }
+  /* regra de cada condição: devolve {data, base, regra} ou {motivo} */
+  function regra(cond, ini, es, mensalAnt){
+    var c = normN(cond), m, fimTotal = es.length && es[es.length - 1].fim;
+    if(!c) return {motivo:'parcela sem condição'};
+    if(/mensal/.test(c)) return mensalAnt ? {data:addMonths(mensalAnt, 1), base:'mensal', regra:'um mês depois da parcela anterior'} : {data:addMonths(ini, 1), base:'mensal', regra:'um mês depois do aceite'};
+    if((m = /(\d+)\s*(\([^)]*\)\s*)?dias?\s*(uteis)?[^.]*?(apos|depois|a partir|contad)/.exec(c))){ var n = +m[1], ut = !!m[3];
+      return {data:ut ? addUteis(ini, n) : addDays(ini, n), base:'dias', regra:n + ' dia' + (n > 1 ? 's' : '') + (ut ? ' úteis' : '') + ' após o aceite'}; }
+    if(/protocol/.test(c)){ var ep = es.find(function(e){ return /protocol/.test(normN(e.nome)); });
+      return ep && ep.fim ? {data:ep.fim, base:'protocolo', regra:'fim da etapa "' + ep.nome + '"'} : {motivo:'a proposta não tem etapa de protocolo com prazo'}; }
+    var ec = etapaCitada(c, es);
+    if(ec && ec.fim) return {data:ec.fim, base:ec === es[es.length - 1] ? 'conclusao' : 'etapa', regra:'fim da etapa "' + ec.nome + '"'};
+    if(/conclus|termino|final|encerr|entrega|emiss|deferi/.test(c)) return fimTotal ? {data:fimTotal, base:'conclusao', regra:'término previsto (fim da última etapa)'} : {motivo:'as etapas da proposta não têm todos os prazos'};
+    if(/aceite|assinatura|contrata|adesao|aprovacao da proposta/.test(c)) return {data:ini, base:'aceite', regra:'data do aceite'};
+    return {motivo:'condição sem regra de data'};
+  }
+  function estimar(p, rs, soVazias){
+    var ini = dataAceite(p), es = etapas(p, ini), n = 0, mensalAnt = null;
+    rs.slice().sort(function(a, b){ return (a.parcela || 0) - (b.parcela || 0); }).forEach(function(r){
+      var g = regra(r.condicao, ini, es, mensalAnt); if(g.base === 'mensal') mensalAnt = g.data;
+      if(!g.data || (soVazias && (r.previsao || !recOpen(r)))) return;
+      r.previsao = g.data; r.previsaoAuto = {data:g.data, base:g.base, regra:g.regra, em:nowISO()}; n++;
+      finLog(r, 'previsão estimada em ' + fmtDateBR(g.data) + ' (' + g.regra + ')');
+    });
+    return n;
+  }
+  window.prevParcelas = function(p, rs){ try{ var n = estimar(p, rs, false); if(n) propLog(p, 'estimou a previsão de ' + n + ' parcela(s) pelas etapas da proposta'); return n; }catch(e){ console.warn('previsão das parcelas', e); return 0; } };
+  /* evento do processo: protocolo ou conclusão */
+  window.parcelasEvento = function(proc, st, old){
+    try{
+      var ev = st === 'protocolado' || (st === 'analise' && ['naoiniciado', 'levdoc', 'protocolo', ''].indexOf(old || '') >= 0) ? 'protocolo' : st === 'concluido' ? 'conclusao' : null;
+      if(!ev || !proc || !proc.propId) return 0;
+      var mud = (S.recs || []).filter(function(r){ var a = r.previsaoAuto; return r.propostaId === proc.propId && recOpen(r) && a && !a.real && a.base === ev && r.previsao === a.data && r.previsao !== TODAY; });
+      mud.forEach(function(r){ var ant = r.previsao; r.previsao = TODAY; r.previsaoAuto.data = TODAY; r.previsaoAuto.real = ev; r.previsaoAuto.antes = ant;
+        finLog(r, 'previsão passou de ' + fmtDateBR(ant) + ' para ' + fmtDateBR(TODAY) + ' (processo ' + pcod(proc) + (ev === 'protocolo' ? ' protocolado' : ' concluído') + ')'); });
+      if(mud.length) setTimeout(function(){ toast(mud.length + ' parcela(s) no Financeiro passaram para hoje (' + (ev === 'protocolo' ? 'protocolo' : 'conclusão') + ' do processo)'); }, 400);
+      return mud.length;
+    }catch(e){ console.warn('previsão das parcelas', e); return 0; }
+  };
+  /* selo ao lado da data e botão para propostas já aceitas */
+  window.prevTag = function(r){ var a = r && r.previsaoAuto; if(!a || r.previsao !== a.data) return '';
+    return a.real ? ' <span class="ftag pv-tag pv-real" title="Data atualizada pelo processo: ' + (a.real === 'protocolo' ? 'protocolado' : 'concluído') + (a.antes ? ' (estava em ' + fmtDateBR(a.antes) + ')' : '') + '">pelo processo</span>'
+      : ' <span class="ftag pv-tag" title="Estimada pela proposta: ' + x(a.regra) + '. Se mudar a data à mão, a marca sai.">estimada</span>'; };
+  window.prevBotao = function(p, recs){
+    try{ if(!p || !recs.some(function(r){ return recOpen(r) && !r.previsao; })) return '';
+      var copia = JSON.parse(J(recs)), n = estimar(p, copia, true); if(!n) return '';
+      return '<div class="pv-bar"><button type="button" class="btn sm" data-prevcalc>Estimar datas pelas etapas da proposta (' + n + ')</button><span class="sub">Só preenche parcelas em aberto que estão sem data.</span></div>';
+    }catch(e){ return ''; } };
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-prevcalc]'); if(!b) return; e.stopPropagation();
+    var p = ui.drawer && rawProp(ui.drawer.id); if(!p) return; var n = estimar(p, recsDaProp(p.id), true);
+    if(n) propLog(p, 'estimou a previsão de ' + n + ' parcela(s) pelas etapas da proposta'); save(); render(); toast(n ? n + ' data(s) estimada(s)' : 'Nenhuma parcela para estimar');
+  }, true);
+  window.PREVPARC = {regra:regra, etapas:etapas, addUteis:addUteis, dataAceite:dataAceite};
 })();
 </script>
 <script id="mannare-hist">
@@ -16824,35 +16914,50 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
   .af-al li{flex-wrap:wrap}
 }
 /* ===== UX-R11 | quadros de Processos e Material técnico com fundo por status (estilo ClickUp) ===== */
-/* a bolinha da etiqueta enche conforme o status avança na fila; o último vira um visto */
-#view .pcol[data-col],#view .mcol[data-mcol]{--pk-bg:#F2F3F7;--pk-pill:#6B6E85;--pk-tx:#fff;--pk-p:0;--pk-num:var(--pk-pill);background:var(--pk-bg)!important;border:0!important}
-#view .pcol[data-col="naoiniciado"]{--pk-bg:#F1F2F6;--pk-pill:#6B6E85;--pk-p:0}
-#view .pcol[data-col="levdoc"]{--pk-bg:#FFF5DB;--pk-pill:#FDCA40;--pk-tx:#3D2E00;--pk-num:#8A6100;--pk-p:17}
-#view .pcol[data-col="protocolo"]{--pk-bg:#E3F7FC;--pk-pill:#007A94;--pk-p:33}
-#view .pcol[data-col="analise"]{--pk-bg:#ECEFFF;--pk-pill:#1F3BFF;--pk-p:50}
-#view .pcol[data-col="notifdev"]{--pk-bg:#F1EDFF;--pk-pill:#6941E0;--pk-p:67}
-#view .pcol[data-col="notificado"]{--pk-bg:#FFF0E5;--pk-pill:#C4520A;--pk-p:83}
-#view .pcol[data-col="arquivado"]{--pk-bg:#ECEDF2;--pk-pill:#4B4E66;--pk-p:100}
-#view .pcol[data-col="concluido"]{--pk-bg:#E8F8EF;--pk-pill:#067647;--pk-p:100}
-#view .mcol[data-mcol="aguardando"]{--pk-bg:#F1F1FF;--pk-pill:#4F4FD9;--pk-p:0}
-#view .mcol[data-mcol="elaboracao"]{--pk-bg:#FFF5DB;--pk-pill:#FDCA40;--pk-tx:#3D2E00;--pk-num:#8A6100;--pk-p:20}
-#view .mcol[data-mcol="revisao"]{--pk-bg:#F4F4F5;--pk-pill:#5F5F68;--pk-p:40}
-#view .mcol[data-mcol="ajustes"]{--pk-bg:#ECEFFF;--pk-pill:#1F3BFF;--pk-p:60}
-#view .mcol[data-mcol="validacao"]{--pk-bg:#FEF0EF;--pk-pill:#B42318;--pk-p:80}
-#view .mcol[data-mcol="entregue"]{--pk-bg:#E8F8EF;--pk-pill:#067647;--pk-p:100}
-#view :is(.pcol[data-col],.mcol[data-mcol]) .mh{display:flex!important;align-items:center!important}
-#view :is(.pcol[data-col],.mcol[data-mcol]) .mst{display:inline-flex!important;align-items:center!important;gap:7px!important;background:var(--pk-pill)!important;color:var(--pk-tx)!important;padding:5px 10px 5px 8px!important;margin:0!important;border-radius:8px!important;font-weight:600!important;font-size:12px!important;letter-spacing:0!important;text-transform:uppercase!important;line-height:16px!important;white-space:normal!important;text-wrap:balance;flex:0 1 auto;min-width:0;max-width:none!important;overflow:visible!important}
-/* coluna estreita: nome longo quebra em duas linhas (sem cortar) e a bolinha fica no meio */
-#view :is(.pcol[data-col],.mcol[data-mcol]) .mst::before{content:''!important;display:block!important;flex:none!important;align-self:center!important;box-sizing:border-box!important;width:13px!important;height:13px!important;margin:0!important;border:2px solid currentColor!important;border-radius:50%!important;padding:1.5px!important;opacity:1!important;
-  background:conic-gradient(currentColor calc(var(--pk-p) * 1%), transparent 0) content-box!important}
-/* primeiro status: círculo tracejado e vazio */
-#view :is(.pcol[data-col="naoiniciado"],.mcol[data-mcol="aguardando"]) .mst::before{border-style:dashed!important;background:none!important}
-/* último status: círculo cheio com visto */
-#view :is(.pcol[data-col="concluido"],.mcol[data-mcol="entregue"]) .mst::before{border:0!important;padding:0!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.2 6.2l1.9 1.9 3.8-4' fill='none' stroke='%23067647' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat!important}
-#view :is(.pcol[data-col],.mcol[data-mcol]) .mh .mcnt{color:var(--pk-num)!important;font-weight:700!important;font-size:14px!important;line-height:1!important}
-#view :is(.pcol[data-col],.mcol[data-mcol]) :is(.pk-add,.pk-fecha){color:var(--pk-num)!important}
+/* UX-R13 | ajuste: etiqueta não invade o número, borda do cartão na cor da lista e ícones de avanço desenhados em SVG */
+#view .pcol[data-col],#view .mcol[data-mcol]{--pk-bg:#F2F3F7;--pk-pill:#6B6E85;--pk-bd:#C4C6D3;--pk-tx:#fff;--pk-num:var(--pk-pill);background:var(--pk-bg)!important;border:0!important}
+#view .pcol[data-col="naoiniciado"]{--pk-bg:#F1F2F6;--pk-pill:#6B6E85;--pk-bd:#C4C6D3;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7' stroke-dasharray='2.6 2.58' transform='rotate(-80 8 8)'/%3E%3C/svg%3E")}
+#view .pcol[data-col="levdoc"]{--pk-bg:#FFF5DB;--pk-pill:#FDCA40;--pk-bd:#F2CB66;--pk-tx:#3D2E00;--pk-num:#8A6100;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 8V4.10A3.9 3.9 0 0 1 11.38 6.05Z'/%3E%3C/svg%3E")}
+#view .pcol[data-col="protocolo"]{--pk-bg:#E3F7FC;--pk-pill:#007A94;--pk-bd:#93D3E2;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 8V4.10A3.9 3.9 0 0 1 11.38 9.95Z'/%3E%3C/svg%3E")}
+#view .pcol[data-col="analise"]{--pk-bg:#ECEFFF;--pk-pill:#1F3BFF;--pk-bd:#AEB9FF;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 8V4.10A3.9 3.9 0 0 1 8.00 11.90Z'/%3E%3C/svg%3E")}
+#view .pcol[data-col="notifdev"]{--pk-bg:#F1EDFF;--pk-pill:#6941E0;--pk-bd:#C6B8F5;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 8V4.10A3.9 3.9 0 1 1 4.62 9.95Z'/%3E%3C/svg%3E")}
+#view .pcol[data-col="notificado"]{--pk-bg:#FFF0E5;--pk-pill:#C4520A;--pk-bd:#F2B68C;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 8V4.10A3.9 3.9 0 1 1 4.62 6.05Z'/%3E%3C/svg%3E")}
+#view .pcol[data-col="arquivado"]{--pk-bg:#ECEDF2;--pk-pill:#4B4E66;--pk-bd:#B6B8C6;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Ccircle cx='8' cy='8' r='3.9'/%3E%3C/svg%3E")}
+#view .pcol[data-col="concluido"]{--pk-bg:#E8F8EF;--pk-pill:#067647;--pk-bd:#93D5B0;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cmask id='m'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Cpath d='M4.7 8.2l2.2 2.2 4.4-4.6' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='8' cy='8' r='7.6' mask='url(%23m)'/%3E%3C/svg%3E")}
+#view .mcol[data-mcol="aguardando"]{--pk-bg:#F1F1FF;--pk-pill:#4F4FD9;--pk-bd:#B8B8F2;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7' stroke-dasharray='2.6 2.58' transform='rotate(-80 8 8)'/%3E%3C/svg%3E")}
+#view .mcol[data-mcol="elaboracao"]{--pk-bg:#FFF5DB;--pk-pill:#FDCA40;--pk-bd:#F2CB66;--pk-tx:#3D2E00;--pk-num:#8A6100;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 8V4.10A3.9 3.9 0 0 1 11.90 8.00Z'/%3E%3C/svg%3E")}
+#view .mcol[data-mcol="revisao"]{--pk-bg:#F4F4F5;--pk-pill:#5F5F68;--pk-bd:#C2C2C8;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Crect x='5.7' y='5.1' width='1.6' height='5.8' rx='.5'/%3E%3Crect x='8.7' y='5.1' width='1.6' height='5.8' rx='.5'/%3E%3C/svg%3E")}
+#view .mcol[data-mcol="ajustes"]{--pk-bg:#ECEFFF;--pk-pill:#1F3BFF;--pk-bd:#AEB9FF;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 8V4.10A3.9 3.9 0 0 1 8.00 11.90Z'/%3E%3C/svg%3E")}
+#view .mcol[data-mcol="validacao"]{--pk-bg:#FEF0EF;--pk-pill:#B42318;--pk-bd:#F0ADA7;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Cpath d='M8 8V4.10A3.9 3.9 0 1 1 4.10 8.00Z'/%3E%3C/svg%3E")}
+#view .mcol[data-mcol="entregue"]{--pk-bg:#E8F8EF;--pk-pill:#067647;--pk-bd:#93D5B0;--pk-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cmask id='m'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Cpath d='M4.7 8.2l2.2 2.2 4.4-4.6' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='8' cy='8' r='7.6' mask='url(%23m)'/%3E%3C/svg%3E")}
+/* cabeçalho: mesma altura em todas as colunas, etiqueta encolhe sem passar por cima do número */
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mh{display:flex!important;align-items:center!important;gap:6px!important;min-height:46px;flex-wrap:nowrap!important;padding-top:0!important;padding-bottom:8px!important}
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mst{display:inline-flex!important;align-items:center!important;gap:6px!important;background:var(--pk-pill)!important;color:var(--pk-tx)!important;padding:5px 9px 5px 7px!important;margin:0!important;border-radius:8px!important;font-weight:600!important;font-size:11.5px!important;letter-spacing:.01em!important;text-transform:uppercase!important;line-height:14px!important;white-space:normal!important;text-wrap:balance;overflow-wrap:normal!important;word-break:normal!important;hyphens:none;flex:0 1 auto;min-width:0;max-width:100%!important;overflow:hidden!important;text-overflow:clip}
+/* ícone de avanço: desenhado em SVG (contorno + fatia), na cor do texto da etiqueta */
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mst::before{content:''!important;display:block!important;flex:none!important;align-self:center!important;box-sizing:border-box!important;width:14px!important;height:14px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;opacity:1!important;background:currentColor!important;-webkit-mask:var(--pk-ic) center/14px 14px no-repeat;mask:var(--pk-ic) center/14px 14px no-repeat}
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mh .mcnt{color:var(--pk-num)!important;font-weight:700!important;font-size:13px!important;line-height:1!important;flex:none;min-width:12px}
+#view :is(.pcol[data-col],.mcol[data-mcol]) :is(.pk-add,.pk-fecha){color:var(--pk-num)!important;flex:none}
 #view :is(.pcol[data-col],.mcol[data-mcol]) :is(.pk-add,.pk-fecha):hover{background:rgba(255,255,255,.7)!important}
+/* coluna estreita: letra e espaçamento menores para o nome caber */
+#view .pcol[data-col],#view .mcol[data-mcol]{container-type:inline-size}
+@container (max-width:225px){
+  #view :is(.pcol[data-col],.mcol[data-mcol]) .mst{font-size:10.5px!important;letter-spacing:0!important;padding:4px 7px 4px 6px!important;gap:5px!important}
+  #view :is(.pcol[data-col],.mcol[data-mcol]) .mh{gap:4px!important}
+}
+/* "recolher coluna" (×) só aparece ao passar o mouse ou com o teclado, para sobrar espaço para o nome */
+@media (hover:hover){
+  #view .pcol[data-col] .pk-fecha{width:0!important;min-width:0!important;padding:0!important;margin:0!important;opacity:0;overflow:hidden;transition:opacity .15s}
+  #view .pcol[data-col]:hover .pk-fecha,#view .pcol[data-col] .mh:focus-within .pk-fecha{width:24px!important;opacity:1}
+}
+/* cartões: borda na cor da lista (muda junto quando o cartão vai para outra lista); atrasados continuam vermelhos */
+#view .pcol[data-col] .mcard.pk:not(.is-late),#view .mcol[data-mcol] .mcard{border:1px solid var(--pk-bd)!important}
+#view .pcol[data-col] .mcard.pk:not(.is-late):hover,#view .mcol[data-mcol] .mcard:hover{border-color:var(--pk-pill)!important}
 #view :is(.pcol[data-col],.mcol[data-mcol]).over{background:var(--pk-bg)!important;outline:2px dashed var(--pk-pill)!important;outline-offset:-2px}
+/* ===== UX-R12 | previsão das parcelas pelas etapas da proposta ===== */
+.ftag.pv-tag{background:#F1F2F6!important;color:#3D3F5C!important;font-weight:600;font-size:11px;white-space:nowrap;cursor:help}
+.ftag.pv-tag.pv-real{background:#ECFDF3!important;color:#027A48!important}
+.pv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.pv-bar .sub{margin:0}
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
