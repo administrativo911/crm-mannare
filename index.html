@@ -16823,6 +16823,36 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
   .af-tc select,.af-tl select{min-width:200px}
   .af-al li{flex-wrap:wrap}
 }
+/* ===== UX-R11 | quadros de Processos e Material técnico com fundo por status (estilo ClickUp) ===== */
+/* a bolinha da etiqueta enche conforme o status avança na fila; o último vira um visto */
+#view .pcol[data-col],#view .mcol[data-mcol]{--pk-bg:#F2F3F7;--pk-pill:#6B6E85;--pk-tx:#fff;--pk-p:0;--pk-num:var(--pk-pill);background:var(--pk-bg)!important;border:0!important}
+#view .pcol[data-col="naoiniciado"]{--pk-bg:#F1F2F6;--pk-pill:#6B6E85;--pk-p:0}
+#view .pcol[data-col="levdoc"]{--pk-bg:#FFF5DB;--pk-pill:#FDCA40;--pk-tx:#3D2E00;--pk-num:#8A6100;--pk-p:17}
+#view .pcol[data-col="protocolo"]{--pk-bg:#E3F7FC;--pk-pill:#007A94;--pk-p:33}
+#view .pcol[data-col="analise"]{--pk-bg:#ECEFFF;--pk-pill:#1F3BFF;--pk-p:50}
+#view .pcol[data-col="notifdev"]{--pk-bg:#F1EDFF;--pk-pill:#6941E0;--pk-p:67}
+#view .pcol[data-col="notificado"]{--pk-bg:#FFF0E5;--pk-pill:#C4520A;--pk-p:83}
+#view .pcol[data-col="arquivado"]{--pk-bg:#ECEDF2;--pk-pill:#4B4E66;--pk-p:100}
+#view .pcol[data-col="concluido"]{--pk-bg:#E8F8EF;--pk-pill:#067647;--pk-p:100}
+#view .mcol[data-mcol="aguardando"]{--pk-bg:#F1F1FF;--pk-pill:#4F4FD9;--pk-p:0}
+#view .mcol[data-mcol="elaboracao"]{--pk-bg:#FFF5DB;--pk-pill:#FDCA40;--pk-tx:#3D2E00;--pk-num:#8A6100;--pk-p:20}
+#view .mcol[data-mcol="revisao"]{--pk-bg:#F4F4F5;--pk-pill:#5F5F68;--pk-p:40}
+#view .mcol[data-mcol="ajustes"]{--pk-bg:#ECEFFF;--pk-pill:#1F3BFF;--pk-p:60}
+#view .mcol[data-mcol="validacao"]{--pk-bg:#FEF0EF;--pk-pill:#B42318;--pk-p:80}
+#view .mcol[data-mcol="entregue"]{--pk-bg:#E8F8EF;--pk-pill:#067647;--pk-p:100}
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mh{display:flex!important;align-items:center!important}
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mst{display:inline-flex!important;align-items:center!important;gap:7px!important;background:var(--pk-pill)!important;color:var(--pk-tx)!important;padding:5px 10px 5px 8px!important;margin:0!important;border-radius:8px!important;font-weight:600!important;font-size:12px!important;letter-spacing:0!important;text-transform:uppercase!important;line-height:16px!important;white-space:normal!important;text-wrap:balance;flex:0 1 auto;min-width:0;max-width:none!important;overflow:visible!important}
+/* coluna estreita: nome longo quebra em duas linhas (sem cortar) e a bolinha fica no meio */
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mst::before{content:''!important;display:block!important;flex:none!important;align-self:center!important;box-sizing:border-box!important;width:13px!important;height:13px!important;margin:0!important;border:2px solid currentColor!important;border-radius:50%!important;padding:1.5px!important;opacity:1!important;
+  background:conic-gradient(currentColor calc(var(--pk-p) * 1%), transparent 0) content-box!important}
+/* primeiro status: círculo tracejado e vazio */
+#view :is(.pcol[data-col="naoiniciado"],.mcol[data-mcol="aguardando"]) .mst::before{border-style:dashed!important;background:none!important}
+/* último status: círculo cheio com visto */
+#view :is(.pcol[data-col="concluido"],.mcol[data-mcol="entregue"]) .mst::before{border:0!important;padding:0!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.2 6.2l1.9 1.9 3.8-4' fill='none' stroke='%23067647' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat!important}
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mh .mcnt{color:var(--pk-num)!important;font-weight:700!important;font-size:14px!important;line-height:1!important}
+#view :is(.pcol[data-col],.mcol[data-mcol]) :is(.pk-add,.pk-fecha){color:var(--pk-num)!important}
+#view :is(.pcol[data-col],.mcol[data-mcol]) :is(.pk-add,.pk-fecha):hover{background:rgba(255,255,255,.7)!important}
+#view :is(.pcol[data-col],.mcol[data-mcol]).over{background:var(--pk-bg)!important;outline:2px dashed var(--pk-pill)!important;outline-offset:-2px}
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
