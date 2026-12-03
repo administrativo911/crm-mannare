@@ -4694,12 +4694,12 @@ function renderProcs(){
   } else {
     /* FIX UX-4P: cartões novos, atrasados no alto da coluna e colunas vazias recolhidas */
     const cols = PROC_ST.filter(st => !ui.pSt || (ui.pSt === 'abertos' ? isOpen({status:st.k}) : st.k === ui.pSt)).map(st => ({st, ps:list.filter(p => p.status === st.k).sort(procOrdem)}));
-    cols.forEach(c => { c.min = !c.ps.length && !(ui.colOpen || {})[c.st.k]; });
+    cols.forEach(c => { c.min = false; }); /* UX-R15: listas vazias continuam no quadro */
     /* UX-T3: colunas vazias saem do quadro e viram etiquetas acima dele */
     const cheias = cols.filter(c => !c.min), vazias = cols.filter(c => c.min);
     const pkc = cheias.map(() => 'minmax(232px,1fr)').join(' '), pkcm = cheias.map(() => '82vw').join(' ');
     const barra = vazias.length ? `<div class="pk-vazias" role="group" aria-label="Colunas sem processos"><span class="sub">Sem processos:</span>${vazias.map(({st}) => `<button type="button" class="pk-vz" data-colopen="${st.k}" aria-label="Mostrar a coluna ${st.l} (vazia)"><span class="pk-dot" style="--c:${st.c}"></span>${st.l}</button>`).join('')}</div>` : '';
-    const coluna = ({st, ps}) => `<div class="pcol" data-col="${st.k}"><div class="mh"><h2 class="mst" style="--c:${st.c}">${st.l}</h2><span class="sub mcnt">${ps.length}</span>${ps.length ? '' : `<button class="pk-fecha" data-colopen="${st.k}" title="Recolher a coluna" aria-label="Recolher a coluna ${st.l}">×</button>`}${typeof avulsoModal === 'function' ? `<button class="pk-add" data-avnew="${st.k}" title="Novo processo em ${st.l}" aria-label="Novo processo em ${st.l}">${ic('mais', 'sm')}</button>` : ''}</div>
+    const coluna = ({st, ps}) => `<div class="pcol" data-col="${st.k}"><div class="mh"><h2 class="mst" style="--c:${st.c}">${st.l}</h2><span class="sub mcnt">${ps.length}</span>${typeof avulsoModal === 'function' ? `<button class="pk-add" data-avnew="${st.k}" title="Novo processo em ${st.l}" aria-label="Novo processo em ${st.l}">${ic('mais', 'sm')}</button>` : ''}</div>
         ${ps.map(procCard).join('')}</div>`;
     body = `${barra}<div class="pk-wrap"><button type="button" class="pk-nav prev" aria-label="Ver colunas anteriores" hidden>‹</button><div class="pboard pk-board" style="--pkc:${pkc || '1fr'};--pkcm:${pkcm || '82vw'}">${cheias.map(coluna).join('')}</div><button type="button" class="pk-nav next" aria-label="Ver mais colunas" hidden>›</button></div><p class="hint">Arraste os cartões ou use o seletor de status de cada um.</p>`;
   }
