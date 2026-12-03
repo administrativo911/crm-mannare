@@ -10791,14 +10791,15 @@ window.gateArte = function(){
 })();
 </script>
 <script id="mannare-empnovo">
-/* UX-R16: "+ Adicionar empreendimento novo" embaixo de Obra / empreendimento (proposta › Dados).
+/* UX-R16: "+ Adicionar cliente novo" embaixo de Cliente e "+ Adicionar empreendimento novo" embaixo de Obra / empreendimento (proposta › Dados).
+   Cliente novo: razão social, CNPJ/CPF, grupo, contato, e-mail e telefone; salva em Cadastros › Clientes e já entra na proposta.
    Abre um quadro na própria seção Cliente: nome, cliente do cadastro, matrículas e, se houver, a SPE (razão social e CNPJ).
    Salva o empreendimento no cadastro do cliente (Cadastros › Clientes), preenche a obra da proposta e,
    se marcado, usa a SPE como contratante. Não duplica: se o nome já existir no cliente, só seleciona. */
 (function(){
   'use strict';
   if(typeof renderDrawer !== 'function' || typeof rawProp !== 'function') return;
-  var A = {pid:null, v:{}};
+  var A = {pid:null, modo:'', v:{}};
   var x = function(s){ return esc(String(s == null ? '' : s)); };
   var UP = function(s){ return String(s == null ? '' : s).toLocaleUpperCase('pt-BR').trim(); };
   var doc = function(v){ return typeof window.fmtDoc === 'function' ? window.fmtDoc(v) : String(v || '').trim(); };
@@ -10808,9 +10809,23 @@ window.gateArte = function(){
     var g = normN(p.grupo); if(!g) return null;
     return (S.clis || []).find(function(k){ return normN(k.grupo || k.nome) === g; }) || (S.clis || []).find(function(k){ return normN(k.nome) === g; }) || null;
   }
+  function cliHtml(p){
+    var v = A.v, grupos = Array.from(new Set((S.clis || []).map(function(c){ return c.grupo; }).filter(Boolean))).sort();
+    return '<div class="emp-form" role="group" aria-labelledby="empT"><h4 id="empT">Novo cliente</h4><p class="sub">Fica salvo em Cadastros › Clientes e já entra nesta proposta. Os empreendimentos podem ser adicionados depois, pelo link embaixo de Obra / empreendimento.</p>'
+      + '<div class="fields">'
+      + '<label class="f">Razão social / nome<input data-en="cnome" value="' + x(v.cnome) + '" autocomplete="off"></label>'
+      + '<label class="f">CNPJ / CPF<input data-en="cdoc" value="' + x(v.cdoc) + '" inputmode="numeric" autocomplete="off"></label>'
+      + '<label class="f">Grupo (pasta no Processos)<input data-en="cgrupo" value="' + x(v.cgrupo) + '" list="dlGrupoNovo" autocomplete="off" placeholder="igual ao nome se ficar vazio"></label>'
+      + '<label class="f">Contato (A/C)<input data-en="ccontato" value="' + x(v.ccontato) + '" autocomplete="off"></label>'
+      + '<label class="f">E-mail<input data-en="cemail" type="email" value="' + x(v.cemail) + '" autocomplete="off"></label>'
+      + '<label class="f">Telefone<input data-en="ctel" value="' + x(v.ctel) + '" inputmode="tel" autocomplete="off"></label>'
+      + '</div><datalist id="dlGrupoNovo">' + grupos.map(function(g){ return '<option value="' + x(g) + '">'; }).join('') + '</datalist><p class="emp-erro" role="alert" hidden></p>'
+      + '<div class="emp-acts"><button type="button" class="btn" data-enfechar>Cancelar</button><button type="button" class="btn primary" data-ensalvar>Adicionar cliente</button></div></div>';
+  }
   function formHtml(p){
+    if(A.modo === 'cli') return cliHtml(p);
     var v = A.v, clis = (S.clis || []).slice().sort(function(a, b){ return String(a.nome).localeCompare(String(b.nome), 'pt'); });
-    if(!clis.length) return '<div class="emp-form" role="group" aria-labelledby="empT"><h4 id="empT">Novo empreendimento</h4><p class="sub">Ainda não há clientes em Cadastros. Cadastre o cliente primeiro (o link "Cadastrar com os dados desta proposta" aparece quando o cliente da proposta não está no cadastro).</p><div class="emp-acts"><button type="button" class="btn" data-enfechar>Fechar</button></div></div>';
+    if(!clis.length) return '<div class="emp-form" role="group" aria-labelledby="empT"><h4 id="empT">Novo empreendimento</h4><p class="sub">Ainda não há clientes em Cadastros. Use primeiro o link "+ Adicionar cliente novo", embaixo de Cliente.</p><div class="emp-acts"><button type="button" class="btn" data-enfechar>Fechar</button></div></div>';
     return '<div class="emp-form" role="group" aria-labelledby="empT"><h4 id="empT">Novo empreendimento</h4><p class="sub">Fica salvo no cadastro do cliente (Cadastros › Clientes) e já entra nesta proposta.</p>'
       + '<div class="fields">'
       + '<label class="f">Nome do empreendimento<input data-en="nome" value="' + x(v.nome) + '" autocomplete="off" placeholder="Ex.: RESERVA DAS DUNAS"></label>'
@@ -10824,9 +10839,13 @@ window.gateArte = function(){
   }
   function decorar(){
     var d = ui.drawer; if(!d || d.kind !== 'prop') return;
+    var aberto = function(m){ return A.pid === d.id && A.modo === m; };
+    var ic = document.querySelector('#drawer [data-pp="cliente"]');
+    if(ic && !ic.closest('label').querySelector('.emp-novo'))
+      ic.insertAdjacentHTML('afterend', '<button type="button" class="emp-novo" data-ennovo="cli" aria-expanded="' + aberto('cli') + '">+ Adicionar cliente novo</button>');
     var inp = document.querySelector('#drawer [data-pp="emp"]'); if(!inp) return;
     var lab = inp.closest('label'); if(lab && !lab.querySelector('.emp-novo'))
-      inp.insertAdjacentHTML('afterend', '<button type="button" class="emp-novo" data-ennovo aria-expanded="' + (A.pid === d.id) + '">+ Adicionar empreendimento novo</button>');
+      inp.insertAdjacentHTML('afterend', '<button type="button" class="emp-novo" data-ennovo="emp" aria-expanded="' + aberto('emp') + '">+ Adicionar empreendimento novo</button>');
     if(A.pid !== d.id) return;
     var fs = inp.closest('.fields'); if(fs && !document.querySelector('#drawer .emp-form')){ fs.insertAdjacentHTML('afterend', formHtml(rawProp(d.id))); }
   }
@@ -10834,7 +10853,27 @@ window.gateArte = function(){
   renderDrawer = function(){ var r = base.apply(this, arguments); try{ decorar(); }catch(e){ console.warn('empreendimento novo:', e); } return r; };
   function ler(){ document.querySelectorAll('#drawer [data-en]').forEach(function(el){ A.v[el.dataset.en] = el.type === 'checkbox' ? el.checked : el.value; }); }
   function erro(msg, foco){ var e = document.querySelector('#drawer .emp-erro'); if(e){ e.textContent = msg; e.hidden = false; } var f = foco && document.querySelector('#drawer [data-en="' + foco + '"]'); if(f) f.focus(); }
+  function salvarCli(){
+    ler(); var p = rawProp(ui.drawer.id), v = A.v; if(!p) return;
+    var nome = UP(v.cnome); if(!nome) return erro('Informe a razão social ou o nome do cliente.', 'cnome');
+    var dd = onlyDig(v.cdoc); if(dd && [11, 14].indexOf(dd.length) < 0) return erro('O CNPJ / CPF parece incompleto.', 'cdoc');
+    var lista = S.clis = S.clis || [], c = lista.find(function(k){ return normN(k.nome) === normN(nome) || (dd.length >= 11 && onlyDig(k.cnpj) === dd); }), novo = !c;
+    if(novo){
+      var tel = String(v.ctel || '').trim();
+      c = {id:uid(), nome:nome, cnpj:dd ? doc(v.cdoc) : '', grupo:UP(v.cgrupo) || nome, contato:UP(v.ccontato), email:String(v.cemail || '').trim().toLowerCase(), telefone:tel && typeof window.fmtTel === 'function' ? window.fmtTel(tel) : tel, emailFinanceiro:'', endereco:'', emps:[], obs:'', atualizadoEm:nowISO(), atualizadoPor:me};
+      lista.push(c);
+    }
+    p.cliente = c.nome; if(c.cnpj) p.cnpj = c.cnpj; if(c.grupo) p.grupo = c.grupo;
+    if(typeof aplicaCliente === 'function') aplicaCliente(p, c);
+    propLog(p, novo ? 'cadastrou o cliente ' + c.nome : 'escolheu o cliente ' + c.nome + ' (já estava no cadastro)');
+    A.pid = null; A.modo = ''; A.v = {};
+    if(typeof afterContentEdit === 'function') afterContentEdit(p);
+    rebuildProps(); save(); if(typeof renderKeep === 'function') renderKeep(); else render();
+    toast(novo ? 'Cliente cadastrado' : c.nome + ' já estava no cadastro: selecionado na proposta');
+    setTimeout(function(){ var i = document.querySelector('#drawer [data-ennovo="emp"]'); if(i) i.focus(); }, 30);
+  }
   function salvar(){
+    if(A.modo === 'cli') return salvarCli();
     ler(); var p = rawProp(ui.drawer.id), v = A.v; if(!p) return;
     var nome = UP(v.nome); if(!nome) return erro('Informe o nome do empreendimento.', 'nome');
     var c = (S.clis || []).find(function(k){ return k.id === v.cli; }); if(!c) return erro('Escolha o cliente.', 'cli');
@@ -10850,7 +10889,7 @@ window.gateArte = function(){
     if(temSpe(e) && (novo ? v.spe && v.usar !== false : true)){ if(e.razao) p.cliente = e.razao; p.cnpj = e.cnpj || ''; }
     else if(!p.cliente){ p.cliente = c.nome; if(!p.cnpj && c.cnpj) p.cnpj = c.cnpj; if(typeof aplicaCliente === 'function') aplicaCliente(p, c); }
     propLog(p, novo ? 'cadastrou o empreendimento “' + e.nome + '” no cliente ' + c.nome : 'escolheu o empreendimento “' + e.nome + '” (já estava no cadastro)');
-    A.pid = null; A.v = {};
+    A.pid = null; A.modo = ''; A.v = {};
     if(typeof afterContentEdit === 'function') afterContentEdit(p);
     rebuildProps(); save(); if(typeof renderKeep === 'function') renderKeep(); else render();
     toast(novo ? 'Empreendimento cadastrado em ' + c.nome : 'Esse empreendimento já estava no cadastro de ' + c.nome + ': selecionado na proposta');
@@ -10858,22 +10897,26 @@ window.gateArte = function(){
   }
   document.addEventListener('click', function(ev){
     var t = ev.target; if(!t.closest || !t.closest('#drawer')) return;
-    if(t.closest('[data-ennovo]')){ ev.stopPropagation(); var p = rawProp(ui.drawer.id); if(!p) return;
-      if(A.pid === p.id){ A.pid = null; A.v = {}; }
-      else { var c = cliDaProposta(p), s = findSpe(p.cliente, p.cnpj); A.pid = p.id; A.v = {nome:'', cli:(c || (s && s.cli) || {}).id || '', mats:'', spe:false, razao:'', cnpj:'', usar:true}; }
-      renderDrawer(); setTimeout(function(){ var n = document.querySelector('#drawer [data-en="nome"]'); if(n) n.focus(); }, 30); return; }
-    if(t.closest('[data-enfechar]')){ ev.stopPropagation(); A.pid = null; A.v = {}; renderDrawer(); setTimeout(function(){ var b = document.querySelector('#drawer [data-ennovo]'); if(b) b.focus(); }, 30); return; }
+    var bn = t.closest('[data-ennovo]');
+    if(bn){ ev.stopPropagation(); ev.preventDefault(); var p = rawProp(ui.drawer.id); if(!p) return; var modo = bn.dataset.ennovo || 'emp';
+      if(A.pid === p.id && A.modo === modo){ A.pid = null; A.modo = ''; A.v = {}; }
+      else if(modo === 'cli'){ var ja = findCli(p.cliente, p.cnpj); A.pid = p.id; A.modo = 'cli';
+        A.v = ja ? {cnome:'', cdoc:'', cgrupo:'', ccontato:'', cemail:'', ctel:''} : {cnome:p.cliente || '', cdoc:p.cnpj || '', cgrupo:p.grupo || '', ccontato:p.contato || '', cemail:p.email || '', ctel:p.telefone || ''}; }
+      else { var c = cliDaProposta(p), s = findSpe(p.cliente, p.cnpj); A.pid = p.id; A.modo = 'emp'; A.v = {nome:'', cli:(c || (s && s.cli) || {}).id || '', mats:'', spe:false, razao:'', cnpj:'', usar:true}; }
+      renderDrawer(); setTimeout(function(){ var n = document.querySelector('#drawer [data-en="' + (A.modo === 'cli' ? 'cnome' : 'nome') + '"]'); if(n) n.focus(); }, 30); return; }
+    if(t.closest('[data-enfechar]')){ ev.stopPropagation(); var m0 = A.modo || 'emp'; A.pid = null; A.modo = ''; A.v = {}; renderDrawer(); setTimeout(function(){ var b = document.querySelector('#drawer [data-ennovo="' + m0 + '"]'); if(b) b.focus(); }, 30); return; }
     if(t.closest('[data-ensalvar]')){ ev.stopPropagation(); salvar(); return; }
   }, true);
   document.addEventListener('change', function(ev){
     var t = ev.target; if(!t.matches || !t.matches('#drawer [data-en]')) return; ev.stopPropagation();
     ler(); if(t.dataset.en === 'spe'){ if(t.checked && A.v.usar === undefined) A.v.usar = true; renderDrawer(); setTimeout(function(){ var r = document.querySelector('#drawer [data-en="' + (t.checked ? 'razao' : 'spe') + '"]'); if(r) r.focus(); }, 30); }
     if(t.dataset.en === 'cnpj' && t.value) t.value = A.v.cnpj = doc(t.value);
+    if(t.dataset.en === 'cdoc' && t.value) t.value = A.v.cdoc = doc(t.value);
   }, true);
   document.addEventListener('input', function(ev){ var t = ev.target; if(t.matches && t.matches('#drawer [data-en]')){ ev.stopPropagation(); ler(); } }, true);
   document.addEventListener('keydown', function(ev){ var t = ev.target; if(!t.matches || !t.matches('#drawer [data-en]')) return;
     if(ev.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox'){ ev.preventDefault(); ev.stopPropagation(); salvar(); }
-    if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); A.pid = null; A.v = {}; renderDrawer(); setTimeout(function(){ var b = document.querySelector('#drawer [data-ennovo]'); if(b) b.focus(); }, 30); } }, true);
+    if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); var m0 = A.modo || 'emp'; A.pid = null; A.modo = ''; A.v = {}; renderDrawer(); setTimeout(function(){ var b = document.querySelector('#drawer [data-ennovo="' + m0 + '"]'); if(b) b.focus(); }, 30); } }, true);
 })();
 </script>
 <script id="mannare-hist">
