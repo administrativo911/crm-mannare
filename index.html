@@ -10790,6 +10790,92 @@ window.gateArte = function(){
   g.innerHTML = window.gateArte() + '<div class="gside">' + card.outerHTML + '</div>';
 })();
 </script>
+<script id="mannare-empnovo">
+/* UX-R16: "+ Adicionar empreendimento novo" embaixo de Obra / empreendimento (proposta › Dados).
+   Abre um quadro na própria seção Cliente: nome, cliente do cadastro, matrículas e, se houver, a SPE (razão social e CNPJ).
+   Salva o empreendimento no cadastro do cliente (Cadastros › Clientes), preenche a obra da proposta e,
+   se marcado, usa a SPE como contratante. Não duplica: se o nome já existir no cliente, só seleciona. */
+(function(){
+  'use strict';
+  if(typeof renderDrawer !== 'function' || typeof rawProp !== 'function') return;
+  var A = {pid:null, v:{}};
+  var x = function(s){ return esc(String(s == null ? '' : s)); };
+  var UP = function(s){ return String(s == null ? '' : s).toLocaleUpperCase('pt-BR').trim(); };
+  var doc = function(v){ return typeof window.fmtDoc === 'function' ? window.fmtDoc(v) : String(v || '').trim(); };
+  var mats = function(v){ var out = []; String(v || '').split(/[,;\/\n]+/).forEach(function(m){ m = m.trim(); if(!m) return; if(/^[\d.\s]+$/.test(m)){ var d = onlyDig(m); m = d ? Number(d).toLocaleString('pt-BR') : ''; } else m = UP(m); if(m && out.indexOf(m) < 0) out.push(m); }); return out; };
+  function cliDaProposta(p){
+    var c = findCli(p.cliente, p.cnpj); if(c) return c;
+    var g = normN(p.grupo); if(!g) return null;
+    return (S.clis || []).find(function(k){ return normN(k.grupo || k.nome) === g; }) || (S.clis || []).find(function(k){ return normN(k.nome) === g; }) || null;
+  }
+  function formHtml(p){
+    var v = A.v, clis = (S.clis || []).slice().sort(function(a, b){ return String(a.nome).localeCompare(String(b.nome), 'pt'); });
+    if(!clis.length) return '<div class="emp-form" role="group" aria-labelledby="empT"><h4 id="empT">Novo empreendimento</h4><p class="sub">Ainda não há clientes em Cadastros. Cadastre o cliente primeiro (o link "Cadastrar com os dados desta proposta" aparece quando o cliente da proposta não está no cadastro).</p><div class="emp-acts"><button type="button" class="btn" data-enfechar>Fechar</button></div></div>';
+    return '<div class="emp-form" role="group" aria-labelledby="empT"><h4 id="empT">Novo empreendimento</h4><p class="sub">Fica salvo no cadastro do cliente (Cadastros › Clientes) e já entra nesta proposta.</p>'
+      + '<div class="fields">'
+      + '<label class="f">Nome do empreendimento<input data-en="nome" value="' + x(v.nome) + '" autocomplete="off" placeholder="Ex.: RESERVA DAS DUNAS"></label>'
+      + '<label class="f">Cliente<select data-en="cli"><option value="">Escolha o cliente…</option>' + clis.map(function(c){ return '<option value="' + x(c.id) + '"' + (c.id === v.cli ? ' selected' : '') + '>' + x(c.nome) + '</option>'; }).join('') + '</select></label>'
+      + '<label class="f">Matrículas (opcional)<input data-en="mats" value="' + x(v.mats) + '" placeholder="Ex.: 95.540, 95.541"></label>'
+      + '<label class="emp-chk"><input type="checkbox" data-en="spe"' + (v.spe ? ' checked' : '') + '> O empreendimento tem SPE (CNPJ próprio)</label>'
+      + (v.spe ? '<label class="f">Razão social da SPE<input data-en="razao" value="' + x(v.razao) + '" autocomplete="off"></label><label class="f">CNPJ da SPE<input data-en="cnpj" value="' + x(v.cnpj) + '" inputmode="numeric" autocomplete="off"></label>'
+        + '<label class="emp-chk"><input type="checkbox" data-en="usar"' + (v.usar !== false ? ' checked' : '') + '> Usar a SPE como contratante desta proposta</label>' : '')
+      + '</div><p class="emp-erro" role="alert" hidden></p>'
+      + '<div class="emp-acts"><button type="button" class="btn" data-enfechar>Cancelar</button><button type="button" class="btn primary" data-ensalvar>Adicionar empreendimento</button></div></div>';
+  }
+  function decorar(){
+    var d = ui.drawer; if(!d || d.kind !== 'prop') return;
+    var inp = document.querySelector('#drawer [data-pp="emp"]'); if(!inp) return;
+    var lab = inp.closest('label'); if(lab && !lab.querySelector('.emp-novo'))
+      inp.insertAdjacentHTML('afterend', '<button type="button" class="emp-novo" data-ennovo aria-expanded="' + (A.pid === d.id) + '">+ Adicionar empreendimento novo</button>');
+    if(A.pid !== d.id) return;
+    var fs = inp.closest('.fields'); if(fs && !document.querySelector('#drawer .emp-form')){ fs.insertAdjacentHTML('afterend', formHtml(rawProp(d.id))); }
+  }
+  var base = renderDrawer;
+  renderDrawer = function(){ var r = base.apply(this, arguments); try{ decorar(); }catch(e){ console.warn('empreendimento novo:', e); } return r; };
+  function ler(){ document.querySelectorAll('#drawer [data-en]').forEach(function(el){ A.v[el.dataset.en] = el.type === 'checkbox' ? el.checked : el.value; }); }
+  function erro(msg, foco){ var e = document.querySelector('#drawer .emp-erro'); if(e){ e.textContent = msg; e.hidden = false; } var f = foco && document.querySelector('#drawer [data-en="' + foco + '"]'); if(f) f.focus(); }
+  function salvar(){
+    ler(); var p = rawProp(ui.drawer.id), v = A.v; if(!p) return;
+    var nome = UP(v.nome); if(!nome) return erro('Informe o nome do empreendimento.', 'nome');
+    var c = (S.clis || []).find(function(k){ return k.id === v.cli; }); if(!c) return erro('Escolha o cliente.', 'cli');
+    var razao = v.spe ? UP(v.razao) : '', cnpj = v.spe ? doc(v.cnpj) : '';
+    if(v.spe && !razao && onlyDig(cnpj).length < 11) return erro('Informe a razão social ou o CNPJ da SPE (ou desmarque a SPE).', 'razao');
+    if(v.spe && cnpj && [11, 14].indexOf(onlyDig(cnpj).length) < 0) return erro('O CNPJ da SPE parece incompleto.', 'cnpj');
+    c.emps = Array.isArray(c.emps) ? c.emps : [];
+    var e = c.emps.find(function(k){ return normN(k.nome) === normN(nome); }), novo = !e;
+    if(novo){ e = {nome:nome, razao:razao, cnpj:cnpj}; var m = mats(v.mats); if(m.length) e.mats = m; c.emps.push(e); }
+    p.emp = e.nome;
+    if(!p.grupo) p.grupo = c.grupo || c.nome;
+    /* contratante: a SPE (como quando se escolhe um empreendimento com SPE na lista) ou o próprio cliente, se a proposta ainda não tiver */
+    if(temSpe(e) && (novo ? v.spe && v.usar !== false : true)){ if(e.razao) p.cliente = e.razao; p.cnpj = e.cnpj || ''; }
+    else if(!p.cliente){ p.cliente = c.nome; if(!p.cnpj && c.cnpj) p.cnpj = c.cnpj; if(typeof aplicaCliente === 'function') aplicaCliente(p, c); }
+    propLog(p, novo ? 'cadastrou o empreendimento “' + e.nome + '” no cliente ' + c.nome : 'escolheu o empreendimento “' + e.nome + '” (já estava no cadastro)');
+    A.pid = null; A.v = {};
+    if(typeof afterContentEdit === 'function') afterContentEdit(p);
+    rebuildProps(); save(); if(typeof renderKeep === 'function') renderKeep(); else render();
+    toast(novo ? 'Empreendimento cadastrado em ' + c.nome : 'Esse empreendimento já estava no cadastro de ' + c.nome + ': selecionado na proposta');
+    setTimeout(function(){ var i = document.querySelector('#drawer [data-pp="emp"]'); if(i) i.focus(); }, 30);
+  }
+  document.addEventListener('click', function(ev){
+    var t = ev.target; if(!t.closest || !t.closest('#drawer')) return;
+    if(t.closest('[data-ennovo]')){ ev.stopPropagation(); var p = rawProp(ui.drawer.id); if(!p) return;
+      if(A.pid === p.id){ A.pid = null; A.v = {}; }
+      else { var c = cliDaProposta(p), s = findSpe(p.cliente, p.cnpj); A.pid = p.id; A.v = {nome:'', cli:(c || (s && s.cli) || {}).id || '', mats:'', spe:false, razao:'', cnpj:'', usar:true}; }
+      renderDrawer(); setTimeout(function(){ var n = document.querySelector('#drawer [data-en="nome"]'); if(n) n.focus(); }, 30); return; }
+    if(t.closest('[data-enfechar]')){ ev.stopPropagation(); A.pid = null; A.v = {}; renderDrawer(); setTimeout(function(){ var b = document.querySelector('#drawer [data-ennovo]'); if(b) b.focus(); }, 30); return; }
+    if(t.closest('[data-ensalvar]')){ ev.stopPropagation(); salvar(); return; }
+  }, true);
+  document.addEventListener('change', function(ev){
+    var t = ev.target; if(!t.matches || !t.matches('#drawer [data-en]')) return; ev.stopPropagation();
+    ler(); if(t.dataset.en === 'spe'){ if(t.checked && A.v.usar === undefined) A.v.usar = true; renderDrawer(); setTimeout(function(){ var r = document.querySelector('#drawer [data-en="' + (t.checked ? 'razao' : 'spe') + '"]'); if(r) r.focus(); }, 30); }
+    if(t.dataset.en === 'cnpj' && t.value) t.value = A.v.cnpj = doc(t.value);
+  }, true);
+  document.addEventListener('input', function(ev){ var t = ev.target; if(t.matches && t.matches('#drawer [data-en]')){ ev.stopPropagation(); ler(); } }, true);
+  document.addEventListener('keydown', function(ev){ var t = ev.target; if(!t.matches || !t.matches('#drawer [data-en]')) return;
+    if(ev.key === 'Enter' && t.tagName === 'INPUT' && t.type !== 'checkbox'){ ev.preventDefault(); ev.stopPropagation(); salvar(); }
+    if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); A.pid = null; A.v = {}; renderDrawer(); setTimeout(function(){ var b = document.querySelector('#drawer [data-ennovo]'); if(b) b.focus(); }, 30); } }, true);
+})();
+</script>
 <script id="mannare-hist">
 /* UX-R4.2: telas do CRM no histórico do navegador. O "voltar" do navegador, do mouse e o gesto do Android
    passam a voltar para a tela anterior do CRM em vez de sair dele. A seta ← do topo usa o mesmo histórico (mnVoltar). */
@@ -17084,6 +17170,18 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
     #gate.g2 .gside{align-items:flex-start;padding:20px 16px 32px}
   #gate.g2 .gcard{padding:28px 22px;margin-top:-28px;position:relative;z-index:3}
 }
+/* ===== UX-R16 | proposta: adicionar empreendimento novo ===== */
+.emp-novo{all:unset;box-sizing:border-box;align-self:flex-start;justify-self:start;margin-right:auto;width:max-content;display:inline-flex;align-items:center;margin-top:6px;white-space:nowrap;font:600 12px/1.4 var(--font-sans,inherit);color:#1F3BFF;cursor:pointer;border-radius:6px;padding:2px}
+.emp-novo:hover{text-decoration:underline}
+.emp-novo:focus-visible{outline:2px solid #1F3BFF;outline-offset:2px}
+.emp-form{border:1px solid #D5D7E2;border-radius:12px;background:#F7F8FC;padding:16px 16px 14px;margin-top:12px}
+.emp-form h4{margin:0 0 4px;font:600 14px var(--font-sans,inherit);color:#0B0B1A}
+.emp-form .sub{margin:0 0 12px}
+.emp-form .fields{margin:0!important}
+.emp-chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:12px 0 4px;grid-column:1/-1;cursor:pointer}
+.emp-chk input{width:16px;height:16px;accent-color:#1F3BFF}
+.emp-erro{margin:10px 0 0;color:#B42318;font-size:13px;font-weight:600}
+.emp-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
