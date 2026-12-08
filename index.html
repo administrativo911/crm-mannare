@@ -8181,7 +8181,7 @@ function integPropHtml(){
       ${USERS.map(u => { const a = (S.assin || {})[u.id], pode = u.id === me || soc;
         return `<div class="li" style="align-items:center">${av(u.id, true)}<div style="flex:1;min-width:0"><b>${esc(u.nome)}</b><div class="sub">${a ? 'assinatura cadastrada' : 'sem assinatura'}</div></div>${a ? `<img src="${a}" alt="" style="height:34px;max-width:140px;object-fit:contain">` : ''}
           ${pode ? `<label class="btn sm" style="cursor:pointer">${a ? 'Trocar' : 'Enviar'}<input type="file" accept="image/*" data-assinpdf="${u.id}" hidden></label>${a ? `<button class="btn sm ghost" data-assinpdfdel="${u.id}">Remover</button>` : ''}` : ''}</div>`; }).join('')}
-      <div class="fields" style="margin:12px 0 0"><label class="f">Assinam por padrão nas novas propostas<select data-sigpadrao ${soc ? '' : 'disabled'}><option value="">${esc(sigPadrao().map(id => U[id].nome).join(' e ') || '—')} (atual)</option>${USERS.map(u => `<option value="${u.id}">Só ${esc(u.nome)}</option>`).join('')}<option value="*">Todos os sócios</option></select></label></div></div>
+      <div style="margin:14px 0 0"><div id="sigPadLbl" style="font-size:13px;font-weight:600">Assinam por padrão nas novas propostas</div><div class="sub" style="margin:2px 0 8px">Marque uma ou mais pessoas. Em cada proposta ainda dá para mudar quem assina.</div><div class="psigners" role="group" aria-labelledby="sigPadLbl">${(() => { const pad = sigPadrao(); return USERS.map(u => { const on = pad.includes(u.id); return `<label class="psigner ${on ? 'on' : ''}"><input type="checkbox" data-sigpad="${u.id}" ${on ? 'checked' : ''} ${soc ? '' : 'disabled'}>${av(u.id, true)}<span><b>${esc(u.nome)}</b><br><span class="sub">${(S.assin || {})[u.id] ? '<span style="color:#067647">assinatura cadastrada</span>' : 'sem assinatura'}</span></span></label>`; }).join(''); })()}</div>${soc ? '<button type="button" class="btn sm ghost" data-sigpadsoc style="margin-top:8px">Marcar todos os sócios</button>' : ''}</div></div>
     <div class="blk c6"><h2 class="h3">Modelos de e-mail</h2>
       <div class="sub" style="margin:-6px 0 12px">Campos: {contato} {cliente} {codigo} {objeto} {empreendimento} {valor} {autor}</div>
       ${modelosEmail().map((m, i) => `<div style="margin-bottom:12px"><div style="display:flex;gap:8px"><input class="inp" data-mod="${i}|nome" value="${esc(m.nome)}" style="font-weight:700" ${soc ? '' : 'disabled'}>${soc ? `<button class="btn sm ghost" data-moddel="${i}" title="Remover">✕</button>` : ''}</div><textarea class="inp" data-mod="${i}|texto" rows="5" style="margin-top:6px" ${soc ? '' : 'disabled'}>${esc(m.texto)}</textarea></div>`).join('')}
@@ -8196,12 +8196,16 @@ function integPropChange(tg){
   if(tg.dataset.assinemail !== undefined && tg.files && tg.files[0]) return run(async () => { S.cfg.assinaturaEmail = await lerImagem(tg.files[0], 1200); S.cfg.assinaturaEmailOff = false; save(); render(); toast('Assinatura de e-mail atualizada'); });
   if(tg.dataset.assinoff !== undefined){ S.cfg.assinaturaEmailOff = !tg.checked; save(); render(); return true; }
   if(tg.dataset.assinpdf && tg.files && tg.files[0]) return run(async () => { S.assin = S.assin || {}; S.assin[tg.dataset.assinpdf] = await processSig(tg.files[0]); save(); render(); toast('Assinatura salva. Confira como ficou ao lado do nome.'); });
+  if(tg.dataset.sigpad){ const ids = [...document.querySelectorAll('[data-sigpad]')].filter(x => x.checked).map(x => x.dataset.sigpad);
+    if(!ids.length){ tg.checked = true; toast('Deixe pelo menos uma pessoa assinando'); return true; }
+    S.cfg.signatariosPadrao = ids; save(); render(); return true; }
   if(tg.dataset.sigpadrao !== undefined){ const v = tg.value; if(v) S.cfg.signatariosPadrao = v === '*' ? USERS.filter(u => (S.equipe.find(r => r.email.toLowerCase() === u.id) || {}).papel === 'socio').map(u => u.id) : [v]; save(); render(); return true; }
   if(tg.dataset.mod){ const [i, k] = tg.dataset.mod.split('|'); S.cfg.modelosEmail = JSON.parse(J(modelosEmail())); S.cfg.modelosEmail[Number(i)][k] = tg.value; save(); return true; }
   return false;
 }
 function integPropClick(tg){
   let el;
+  if(tg.closest('[data-sigpadsoc]')){ const ss = USERS.filter(u => (S.equipe.find(r => r.email.toLowerCase() === u.id) || {}).papel === 'socio').map(u => u.id); if(!ss.length){ toast('Nenhum sócio cadastrado na equipe'); return true; } S.cfg.signatariosPadrao = ss; save(); render(); toast('Todos os sócios assinam por padrão'); return true; }
   if(tg.closest('[data-assinpadrao]')){ delete S.cfg.assinaturaEmail; save(); render(); toast('Voltou para a assinatura do administrativo'); return true; }
   if((el = tg.closest('[data-assinpdfdel]'))){ if(!confirm('Remover esta assinatura? Ela deixa de aparecer nos próximos PDFs.')) return true; delete S.assin[el.dataset.assinpdfdel]; save(); render(); return true; }
   if(tg.closest('[data-modadd]')){ S.cfg.modelosEmail = JSON.parse(J(modelosEmail())).concat([{id:uid(), nome:'Novo modelo', texto:'Prezado(a) {contato},\n\n\n\nAtenciosamente,\n{autor}'}]); save(); render(); return true; }
