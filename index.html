@@ -5463,6 +5463,11 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D5: documento aberto dentro do CRM (celular e app instalado) */
+#docOv{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:var(--mu-bg);padding-top:env(safe-area-inset-top)}
+#docOv iframe{flex:1;width:100%;border:0;background:#e8eaf2}
+#docOv .doc-carr{margin:auto;color:var(--mu-text-3);font-size:var(--mu-fs-3)}
+html.doc-aberto,html.doc-aberto body{overflow:hidden}
 /* UX-D4: áreas de toque no celular (a área clicável cresce sem mudar o desenho) */
 @media (pointer:coarse){
   .row-open,.pk-open,.ibx-open,.tcard .row a{position:relative}
@@ -7894,7 +7899,7 @@ table.pg{width:210mm;border-collapse:collapse}table.pg td{padding:0}
 @media screen{body{background:#e8eaf2}.sheet{width:210mm;margin:16px auto 40px;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.15);position:relative}.pgn{position:absolute;top:35mm;right:22mm;font:200 10pt Kanit,Arial,sans-serif;letter-spacing:.04em;color:#3a3f55}.sp-top{height:11mm}.sp-bot{height:10mm}}
 @media print{.tools,.hdr,.ftr-screen,.pgn{display:none}.sp-top{height:2mm}.sp-bot{height:2mm}}
 </style></head><body>
-<div class="tools"><button onclick="window.print()">Imprimir / Salvar como PDF</button><span>No destino, escolha <b>“Salvar como PDF”</b>. Em “Mais definições”, desmarque <b>Cabeçalhos e rodapés</b>.${minuta ? ' | Versão <b>MINUTA</b>: ainda não aprovada.' : ''}</span></div>
+<div class="tools"><button class="voltar" onclick="if(parent!==window){parent.postMessage('crm-doc-fechar','*')}else{window.close();setTimeout(function(){history.back()},150)}">← Voltar ao CRM</button><button onclick="window.print()">Imprimir / Salvar como PDF</button><span>No destino, escolha <b>“Salvar como PDF”</b>. Em “Mais definições”, desmarque <b>Cabeçalhos e rodapés</b>.${minuta ? ' | Versão <b>MINUTA</b>: ainda não aprovada.' : ''}</span></div>
 ${minuta ? '<div class="wm">MINUTA</div>' : ''}
 <div class="sheet"><span class="kpre">PÁGINA 0123456789</span><div class="hdr"><img src="${HEADER_IMG}" alt=""></div><div class="pgn">PÁGINA 01</div>
 <table class="pg"><thead><tr><td><div class="sp-top"></div></td></tr></thead><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot>
@@ -7913,9 +7918,24 @@ function pdfFontesCarregar(){
     document.head.appendChild(sc); tm = setTimeout(() => fim(!!window.PDF_FONTES), 10000); });
   return PDF_FONTES_P; }
 /* abre a janela já no clique (o navegador não bloqueia) e escreve o documento quando as fontes chegarem */
+/* UX-D5: no celular e no app instalado, a proposta e os relatórios abrem dentro do CRM (antes abriam uma janela sem saída) */
+const docNoCrm = () => matchMedia('(max-width:768px)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function docCamada(gerar){
+  fecharDocCamada(true); const ov = document.createElement('div'); ov.id = 'docOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Documento');
+  ov.innerHTML = '<p class="doc-carr">Preparando o documento…</p>'; document.body.appendChild(ov); document.documentElement.classList.add('doc-aberto');
+  try{ history.pushState(Object.assign({}, history.state || {}, {crmDoc:1}), '', location.href); }catch(_){}
+  return pdfFontesCarregar().then(() => { if(!document.body.contains(ov)) return; const fr = document.createElement('iframe'); fr.title = 'Documento'; ov.innerHTML = ''; ov.appendChild(fr);
+    fr.onload = () => { try{ const d = fr.contentDocument, z = Math.min(1, (fr.clientWidth - 12) / 810); d.querySelectorAll('.sheet,.wm').forEach(x => { x.style.zoom = z; });
+      d.addEventListener('keydown', e => { if(e.key === 'Escape') fecharDocCamada(); }); const b = d.querySelector('.tools .voltar'); if(b) b.focus(); }catch(_){} };
+    fr.srcdoc = gerar(); }); }
+function fecharDocCamada(semHist){ const ov = document.getElementById('docOv'); if(!ov) return; ov.remove(); document.documentElement.classList.remove('doc-aberto'); if(!semHist && history.state && history.state.crmDoc) history.back(); }
+addEventListener('popstate', () => { if(document.getElementById('docOv') && !(history.state && history.state.crmDoc)) fecharDocCamada(true); });
+addEventListener('message', e => { const ov = document.getElementById('docOv'), fr = ov && ov.querySelector('iframe'); if(e.data === 'crm-doc-fechar' && fr && e.source === fr.contentWindow) fecharDocCamada(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.getElementById('docOv')){ e.stopPropagation(); e.preventDefault(); fecharDocCamada(); } }, true);
 function docJanela(gerar, w){ if(w && !window.PDF_FONTES){ try{ w.document.write('<p style="font:15px Arial,sans-serif;padding:32px;color:#3D3F5C">Preparando o documento…</p>'); }catch(_){} }
   return pdfFontesCarregar().then(() => { try{ if(w && !w.closed){ w.document.open(); w.document.write(gerar()); w.document.close(); } }catch(e){ console.warn('documento:', e); } }); }
 function printProp(p){
+  if(docNoCrm()){ docCamada(() => propHtml(p, !aprovOk(p), 'tela')); return; }
   const w = window.open('', '_blank');
   if(w){ docJanela(() => propHtml(p, !aprovOk(p), 'tela'), w); return; }
   pdfFontesCarregar().then(() => printPropFrame(p)); }
@@ -10370,7 +10390,7 @@ ${css}.hdr img,.ftr-screen{display:block;width:210mm}table.pg{width:210mm;border
 .tools{position:sticky;top:0;z-index:10;background:${minuta ? '#B54708' : '#0000ff'};color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:13px Sora,Arial,sans-serif}.tools button{background:#fff;color:#0000ff;border:0;border-radius:6px;padding:8px 14px;font:500 14px Kanit,Arial,sans-serif;cursor:pointer}
 @media screen{body{background:#e8eaf2}.sheet{width:210mm;margin:16px auto 40px;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.15);position:relative}.sp-top{height:11mm}.sp-bot{height:10mm}}
 @media print{.tools,.hdr,.ftr-screen{display:none}.sp-top,.sp-bot{height:2mm}}</style></head><body>
-<div class="tools"><button onclick="window.print()">Imprimir / Salvar como PDF</button><span>${minuta ? '<b>MINUTA</b>: ainda não validada. Peça a validação no painel antes de enviar ao cliente.' : 'Versão validada. No destino, escolha <b>Salvar como PDF</b> e desmarque <b>Cabeçalhos e rodapés</b>.'}</span></div>
+<div class="tools"><button class="voltar" onclick="if(parent!==window){parent.postMessage('crm-doc-fechar','*')}else{window.close();setTimeout(function(){history.back()},150)}">← Voltar ao CRM</button><button onclick="window.print()">Imprimir / Salvar como PDF</button><span>${minuta ? '<b>MINUTA</b>: ainda não validada. Peça a validação no painel antes de enviar ao cliente.' : 'Versão validada. No destino, escolha <b>Salvar como PDF</b> e desmarque <b>Cabeçalhos e rodapés</b>.'}</span></div>
 ${minuta ? '<div class="wm">MINUTA</div>' : ''}<div class="sheet"><div class="hdr"><img src="${HEADER_IMG}" alt=""></div>
 <table class="pg"><thead><tr><td><div class="sp-top"></div></td></tr></thead><tfoot><tr><td><div class="sp-bot"></div></td></tr></tfoot><tbody><tr><td><main>${corpo}</main></td></tr></tbody></table>
 <img class="ftr-screen" src="${FOOTER_IMG}" alt=""></div></body></html>`;
@@ -10420,7 +10440,7 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const tg = e.target; if(!tg.closest || !tg.closest('#drawer') || !ui.drawer || ui.drawer.kind !== 'proc') return;
   const p = procById(ui.drawer.id); if(!p) return; const r = relDe(p);
-  if(tg.closest('[data-relabrir]')){ e.stopPropagation(); const w = window.open('', '_blank'); if(w) docJanela(() => relHtml(p, 'tela'), w); else toast('Permita pop-ups para abrir o relatório'); logP(p, `abriu o relatório${relValido(p) ? ' validado' : ' (minuta)'}`); save(); return; }
+  if(tg.closest('[data-relabrir]')){ e.stopPropagation(); if(docNoCrm()){ docCamada(() => relHtml(p, 'tela')); return; } const w = window.open('', '_blank'); if(w) docJanela(() => relHtml(p, 'tela'), w); else toast('Permita pop-ups para abrir o relatório'); logP(p, `abriu o relatório${relValido(p) ? ' validado' : ' (minuta)'}`); save(); return; }
   if(tg.closest('[data-relpedir]')){ e.stopPropagation();
     const def = (USERS.find(u => u.id !== me && (S.equipe.find(x => x.email.toLowerCase() === u.id) || {}).papel === 'socio') || USERS.find(u => u.id !== me) || U[me]).id;
     pickAprovador('Quem valida o relatório?', `Relatório do processo <b>${esc(pcod(p))}</b>. Até a validação ele sai como <b>MINUTA</b>.`, r.validador || def, (id, ate) => {
@@ -10717,7 +10737,7 @@ document.addEventListener('change', e => { const tg = e.target; if(!tg.dataset |
   if(tg.dataset.mrelesc !== undefined){ e.stopPropagation(); r.escopo = tg.dataset.mrelesc; save(); renderMat(); return; }
   if(tg.dataset.mrelcom !== undefined){ e.stopPropagation(); r.comNota = tg.checked; save(); renderMat(); return; } }, true);
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-mrel]'); if(!el) return; e.stopPropagation(); const m = matById(ui.mat); if(!m) return; const r = mrelDe(m), a = el.dataset.mrel;
-  if(a === 'abrir'){ const w = window.open('', '_blank'); if(w) docJanela(() => mrelHtml(m, 'tela'), w); else toast('Permita pop-ups para abrir o relatório'); logT(m, `abriu o relatório de alterações${mrelValido(m) ? ' validado' : ' (minuta)'}`); save(); return; }
+  if(a === 'abrir'){ if(docNoCrm()) docCamada(() => mrelHtml(m, 'tela')); else { const w = window.open('', '_blank'); if(w) docJanela(() => mrelHtml(m, 'tela'), w); else toast('Permita pop-ups para abrir o relatório'); } logT(m, `abriu o relatório de alterações${mrelValido(m) ? ' validado' : ' (minuta)'}`); save(); return; }
   if(a === 'pedir'){ const def = (USERS.find(u => u.id !== me && (S.equipe.find(x => x.email.toLowerCase() === u.id) || {}).papel === 'socio') || USERS.find(u => u.id !== me) || U[me]).id;
     pickAprovador('Quem valida o relatório?', `Relatório de alterações de <b>${esc(m.codigo)}</b>. Até a validação ele sai como <b>MINUTA</b>.`, r.validador || def, (id, ate) => { Object.assign(r, {st:'pendente', validador:id, ate, pedidoPor:me, pedidoEm:nowISO(), ajuste:null, hash:''}); logT(m, `pediu a validação do relatório de alterações a ${first(id)}`); notifyMat(id, `pediu a validação do relatório de alterações de “${esc(m.titulo || m.codigo)}”`, m); save(); renderMat(); render(); }, {prazo:true, prazoLabel:'Validar até', botao:'Pedir validação'}); return; }
   if(a === 'ok'){ if(me !== r.validador) return; Object.assign(r, {st:'aprovado', em:nowISO(), dataRef:TODAY, ajuste:null}); r.hash = relHashStr(mrelCorpo(m, false)); logT(m, 'validou o relatório de alterações'); notifyMat(r.pedidoPor, `validou o relatório de alterações de “${esc(m.titulo || m.codigo)}”`, m); save(); renderMat(); render(); toast('Relatório validado'); return; }
