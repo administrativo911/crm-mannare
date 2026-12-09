@@ -14737,8 +14737,18 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     USERS = S.users.filter(function(u){ return !u.inativo && ids.indexOf(u.id) >= 0; }); }
 
   /* ---------- gravação: marca o espaço em cada documento ---------- */
+  /* UX-D7: o parceiro (ex.: Bruno, espaço BMM) não tem acesso às assinaturas guardadas na Mannare, e o PDF dele saía sem a assinatura
+     de quem é da Mannare. Quem é da equipe grava: a assinatura de cada pessoa que assina propostas do espaço vai para o timbrado desse espaço. */
+  function espelhaAssin(){
+    if(!interno() || !S.assin) return; var props = (M && M.propsDb) || S.propsDb || [];
+    lista().forEach(function(e){ if(e.id === 'mannare') return;
+      var quem = {}; props.forEach(function(p){ if(espDe('proposta', p) === e.id) (p.signatarios || []).forEach(function(id){ quem[id] = 1; }); });
+      var t = ESP.timb[e.id] || {}, as = Object.assign({}, t.assin || {}), mudou = false;
+      Object.keys(quem).forEach(function(id){ if(S.assin[id] && as[id] !== S.assin[id]){ as[id] = S.assin[id]; mudou = true; } });
+      if(mudou) ESP.timb[e.id] = Object.assign({}, t, {assin:as}); });
+  }
   collect = function(){
-    sync(); guardaCad();
+    sync(); guardaCad(); espelhaAssin();
     var out = {};
     Object.keys(TIPO_COL).forEach(function(tipo){ var col = TIPO_COL[tipo], arr = (M && M[col]) || S[col] || [];
       arr.forEach(function(o){ o._espaco = espDe(tipo, o); out[tipo + ':' + o.id] = {tipo:tipo, dados:o}; }); });
