@@ -7918,6 +7918,64 @@ function pdfFontesCarregar(){
     document.head.appendChild(sc); tm = setTimeout(() => fim(!!window.PDF_FONTES), 10000); });
   return PDF_FONTES_P; }
 /* abre a janela já no clique (o navegador não bloqueia) e escreve o documento quando as fontes chegarem */
+/* UX-D6: no celular, "Imprimir" não funciona dentro do app. O CRM monta o PDF (A4, com cabeçalho, rodapé e número da página)
+   e entrega pelo compartilhar do celular (Salvar em Arquivos, WhatsApp, e-mail…) ou como download. */
+let PDF_LIBS = null;
+function pdfLibs(){
+  if(window.html2canvas && window.jspdf) return Promise.resolve();
+  if(PDF_LIBS) return PDF_LIBS;
+  const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('sem internet para montar o PDF')); document.head.appendChild(s); });
+  PDF_LIBS = Promise.all([window.html2canvas ? 0 : js('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'), window.jspdf ? 0 : js('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')]).catch(e => { PDF_LIBS = null; throw e; });
+  return PDF_LIBS;
+}
+async function pdfDoDocumento(d){
+  await pdfLibs(); if(d.fonts && d.fonts.ready) await d.fonts.ready;
+  const MM = 96 / 25.4, S2 = 2, W = Math.round(210 * MM), H = Math.round(297 * MM), TOPO = Math.round(43 * MM), BASE = Math.round(26 * MM), AREA = H - TOPO - BASE;
+  const sheets = [...d.querySelectorAll('.sheet,.wm')], zs = sheets.map(x => x.style.zoom); sheets.forEach(x => { x.style.zoom = ''; });
+  try{
+    const main = d.querySelector('.sheet main'), hdr = d.querySelector('.sheet .hdr img'), ftr = d.querySelector('.sheet .ftr-screen'), minuta = !!d.querySelector('.wm');
+    if(!main) throw new Error('documento sem conteúdo');
+    const top0 = main.getBoundingClientRect().top, total = Math.ceil(main.scrollHeight);
+    // onde a página pode quebrar: antes de títulos, parágrafos, itens e linhas de tabela; nunca logo depois de um título, nem dentro das assinaturas
+    const cand = [...main.querySelectorAll('h2,h3,p,li,tr,table,.close,.title,.date,.to,.rtx > *,blockquote,pre')]
+      .filter(e => !e.parentElement.closest('.close') && !(e.previousElementSibling && /^H[23]$/.test(e.previousElementSibling.tagName)))
+      .map(e => Math.round(e.getBoundingClientRect().top - top0)).filter(y => y > 0).sort((a, b) => a - b);
+    const cortes = [0]; let y = 0;
+    while(y + AREA < total){ const lim = y + AREA; let c = 0; for(const t of cand){ if(t > y + 60 && t <= lim) c = t; else if(t > lim) break; } y = c || lim; cortes.push(y); }
+    const cv = await html2canvas(main, {scale:Math.max(1, Math.min(S2, Math.sqrt(15e6 / (W * total)))),   // propostas longas: resolução menor para caber no limite de memória do iPhone
+      backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:W, width:main.offsetWidth, height:total});
+    const k = cv.width / main.offsetWidth, pdf = new window.jspdf.jsPDF({orientation:'portrait', unit:'mm', format:'a4', compress:true});
+    const hh = hdr ? hdr.getBoundingClientRect().height : 0, fh = ftr ? ftr.getBoundingClientRect().height : 0;
+    for(let i = 0; i < cortes.length; i++){
+      const y0 = cortes[i], y1 = i + 1 < cortes.length ? cortes[i + 1] : total, h = y1 - y0; if(h < 4) continue;
+      const pg = document.createElement('canvas'); pg.width = W * S2; pg.height = H * S2; const cx = pg.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, pg.width, pg.height);
+      if(hdr) cx.drawImage(hdr, 0, 0, W * S2, hh * S2);
+      cx.fillStyle = '#3a3f55'; cx.font = '200 ' + Math.round(13.3 * S2) + 'px Kanit, Arial, sans-serif'; cx.textAlign = 'right';
+      cx.fillText('PÁGINA ' + String(i + 1).padStart(2, '0'), (W - 22 * MM) * S2, (41 * MM - 3 * MM) * S2);
+      cx.drawImage(cv, 0, Math.round(y0 * k), cv.width, Math.round(h * k), 0, TOPO * S2, W * S2, Math.round(h * k * (W * S2 / cv.width)));
+      if(ftr) cx.drawImage(ftr, 0, (H - fh) * S2, W * S2, fh * S2);
+      if(minuta){ cx.save(); cx.translate(pg.width / 2, pg.height / 2); cx.rotate(-35 * Math.PI / 180); cx.fillStyle = 'rgba(39,75,154,.08)'; cx.font = '600 ' + Math.round(93 * S2) + 'px Kanit, Arial, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('MINUTA', 0, 0); cx.restore(); }
+      if(i) pdf.addPage(); pdf.addImage(pg.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    }
+    return pdf.output('blob');
+  } finally { sheets.forEach((x, i) => { x.style.zoom = zs[i]; }); }
+}
+// troca o "Imprimir" da barra do documento (dentro da camada) por "Gerar PDF" → "Salvar / compartilhar PDF"
+function pdfBotaoCamada(fr){
+  const d = fr.contentDocument, bt = [...d.querySelectorAll('.tools button')].find(b => /Imprimir/.test(b.textContent)), dica = d.querySelector('.tools span'); if(!bt) return;
+  const nome = String(d.title || 'Documento').replace(/[\\/:*?"<>|]+/g, '-').trim() + '.pdf'; let arq = null;
+  bt.removeAttribute('onclick'); bt.textContent = 'Gerar PDF';
+  if(dica) dica.innerHTML = (d.querySelector('.wm') ? 'Versão <b>MINUTA</b>: ainda não aprovada. ' : '') + 'O PDF fica pronto em alguns segundos.';
+  const entregar = () => { if(navigator.canShare && navigator.canShare({files:[arq]})){ navigator.share({files:[arq], title:nome.replace(/\.pdf$/, '')}).catch(e => { if(e && e.name !== 'AbortError') baixar(); }); } else baixar(); };
+  const baixar = () => { const u = URL.createObjectURL(arq), a = d.createElement('a'); a.href = u; a.download = nome; d.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  bt.addEventListener('click', async () => {
+    if(arq){ entregar(); return; }
+    bt.disabled = true; bt.textContent = 'Gerando PDF…';
+    try{ const blob = await pdfDoDocumento(d); arq = new File([blob], nome, {type:'application/pdf'}); bt.textContent = 'Salvar / compartilhar PDF'; if(dica) dica.textContent = 'Pronto. Toque em "Salvar / compartilhar PDF" para guardar em Arquivos ou enviar.'; }
+    catch(e){ bt.textContent = 'Gerar PDF'; if(dica) dica.textContent = 'Não consegui montar o PDF: ' + e.message + '. Tente de novo.'; }
+    bt.disabled = false;
+  });
+}
 /* UX-D5: no celular e no app instalado, a proposta e os relatórios abrem dentro do CRM (antes abriam uma janela sem saída) */
 const docNoCrm = () => matchMedia('(max-width:768px)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function docCamada(gerar){
@@ -7926,7 +7984,7 @@ function docCamada(gerar){
   try{ history.pushState(Object.assign({}, history.state || {}, {crmDoc:1}), '', location.href); }catch(_){}
   return pdfFontesCarregar().then(() => { if(!document.body.contains(ov)) return; const fr = document.createElement('iframe'); fr.title = 'Documento'; ov.innerHTML = ''; ov.appendChild(fr);
     fr.onload = () => { try{ const d = fr.contentDocument, z = Math.min(1, (fr.clientWidth - 12) / 810); d.querySelectorAll('.sheet,.wm').forEach(x => { x.style.zoom = z; });
-      d.addEventListener('keydown', e => { if(e.key === 'Escape') fecharDocCamada(); }); const b = d.querySelector('.tools .voltar'); if(b) b.focus(); }catch(_){} };
+      d.addEventListener('keydown', e => { if(e.key === 'Escape') fecharDocCamada(); }); const b = d.querySelector('.tools .voltar'); if(b) b.focus(); pdfBotaoCamada(fr); }catch(_){} };
     fr.srcdoc = gerar(); }); }
 function fecharDocCamada(semHist){ const ov = document.getElementById('docOv'); if(!ov) return; ov.remove(); document.documentElement.classList.remove('doc-aberto'); if(!semHist && history.state && history.state.crmDoc) history.back(); }
 addEventListener('popstate', () => { if(document.getElementById('docOv') && !(history.state && history.state.crmDoc)) fecharDocCamada(true); });
