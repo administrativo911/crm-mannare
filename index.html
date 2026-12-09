@@ -5489,6 +5489,10 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D11: vários empreendimentos na proposta */
+.pge{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.pge-nf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px}.pge-nf .inp{height:34px;font-size:13px}
+@media (max-width:600px){.pge-nf{grid-template-columns:1fr}}
+.np-emps{display:flex;flex-direction:column;gap:6px;margin:0;padding:10px 12px;border:1px solid var(--mu-border);border-radius:var(--mu-r-md)}.np-emps legend{padding:0 4px;font:600 var(--mu-fs-2) var(--mu-font);color:var(--mu-text-2)}
 /* UX-D9: divisão do líquido (quem entra e o percentual) */
 .dv{display:flex;flex-direction:column;gap:10px}
 .dv-top{display:flex;align-items:center;gap:8px;min-height:30px}
@@ -7038,6 +7042,7 @@ function newProcModal(propId){
     <div class="mhead"><b style="color:var(--navy);font-size:16px">Abrir processo | ${esc(pr.codigo)}</b><span class="spacer"></span><button class="btn ghost" data-tclose>✕</button></div>
     <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
       <div><b>${esc(pr.emp)}</b><div class="sub">${esc(pr.cliente)} | ${esc(pr.objeto)}</div></div>
+      ${(() => { const rp = rawProp(propId), es = empsDaProp(rp); return es.length > 1 ? `<fieldset class="np-emps"><legend>Um processo para cada empreendimento</legend>${es.map((n, i) => `<label class="pchk"><input type="checkbox" data-npemp="${i}" checked> ${esc(n)}</label>`).join('')}</fieldset>` : ''; })()}
       <label class="f">Modelo de tarefas<select id="npModelo">${OPT_SEM}${modelosAtivos().map(([k, m]) => `<option value="${k}" ${k === pr.modelo ? 'selected' : ''}>${m.nome} — ${m.tarefas.length} tarefas</option>`).join('')}</select></label>
       <div id="npPrev" class="sect" style="margin:0;font-size:13.5px"></div>
       <div class="fields" style="margin:0"><label class="f">Responsável<select id="npResp">${USERS.map(u => `<option value="${u.id}" ${u.id === pr.resp ? 'selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></label>
@@ -7679,6 +7684,39 @@ const PRESETS = {
 };
 const CONDICOES = ['no aceite da proposta', 'no protocolo do processo', 'na conclusão do processo', 'em até 30 (trinta) dias após o aceite', 'na entrega do relatório'];
 const PZ_DEFAULT = {ativo:false, titulo:'ESTIMATIVA DE PRAZO DAS ETAPAS', coluna:'ESTIMATIVA DE PRAZO (DIAS ÚTEIS)', apos:null, etapas:[{etapa:'', prazo:''}], obs:''};
+/* UX-D11: proposta com vários empreendimentos. Cada empreendimento é uma seção da tabela de valores (02.1, 02.2…), com razão social e CNPJ
+   para a NF. Ao aceitar: um processo por empreendimento. Faturamento junto (como hoje) ou separado por empreendimento (escolha na proposta). */
+const empsDaProp = p => { const d = (p && p.doc) || {}; return d.multiEmp ? (d.grupos || []).map(g => String(g.titulo || '').trim()).filter(Boolean) : []; };
+function empGrpHtml(d, g, gi){ return `<div class="pge"><input class="inp gt" data-pgt="${gi}" list="dlEmpG" autocomplete="off" value="${esc(g.titulo || '')}" placeholder="Empreendimento (ex.: COSTEIRA 02)" aria-label="Empreendimento ${gi + 1}">
+  <div class="pge-nf"><input class="inp" data-pge="${gi}|razao" value="${esc(g.razao || '')}" placeholder="Razão social para a NF (se for SPE)" aria-label="Razão social do empreendimento ${gi + 1}"><input class="inp" data-pge="${gi}|cnpj" value="${esc(g.cnpj || '')}" placeholder="CNPJ" aria-label="CNPJ do empreendimento ${gi + 1}"></div></div>`; }
+function empDatalist(p){ const c = typeof findCli === 'function' ? findCli(p.cliente, p.cnpj) : null, es = c ? spesDe(c) : (S.clis || []).flatMap(spesDe);
+  return `<datalist id="dlEmpG">${es.filter(e => e.nome).map(e => `<option value="${esc(e.nome)}" label="${esc([e.razao, e.cnpj].filter(Boolean).join(' | ') || 'no CNPJ do cliente')}">`).join('')}</datalist>`; }
+function empMultiHtml(d){ return `<label class="pchk" title="Cada empreendimento vira uma seção da tabela, com subtotal. Ao aceitar, abre um processo para cada um."><input type="checkbox" data-pmulti ${d.multiEmp ? 'checked' : ''}> Vários empreendimentos</label>`
+  + (d.multiEmp ? `<label class="pchk" title="Os recebíveis saem separados por empreendimento, com a razão social e o CNPJ de cada um. Desmarcado: uma NF para tudo, no nome do contratante."><input type="checkbox" data-pfatsep ${d.fatSep ? 'checked' : ''}> Faturar separado (uma NF por empreendimento)</label>` : ''); }
+// alterações (antes do tratamento padrão da proposta)
+document.addEventListener('change', e => { const tg = e.target; if(!tg.matches || !tg.closest || !tg.closest('#drawer')) return;
+  if(!tg.matches('[data-pmulti],[data-pfatsep],[data-pge]') && !(tg.matches('[data-pgt]'))) return;
+  const p = ui.drawer && ui.drawer.kind === 'prop' && rawProp(ui.drawer.id); if(!p) return; const d = p.doc = normDoc(p.doc || {});
+  if(tg.matches('[data-pgt]') && !d.multiEmp) return;   // seção comum: segue o tratamento de sempre
+  e.stopPropagation();
+  if(tg.matches('[data-pmulti]')){ d.multiEmp = tg.checked;
+    if(d.multiEmp){ if(d.fatSep === undefined) d.fatSep = true; if(!d.grupos.length){ const g = {titulo:String(p.emp || '').toUpperCase()}, c = findCli(p.cliente, p.cnpj), em = (c ? spesDe(c) : (S.clis || []).flatMap(spesDe)).find(x => normN(x.nome) === normN(g.titulo));
+      if(em && temSpe(em)){ g.razao = em.razao || ''; g.cnpj = em.cnpj || ''; } d.grupos.push(g); d.itens.forEach(r => { if(grpOf(d, r) < 0) r.g = 0; }); } }
+    propLog(p, d.multiEmp ? 'marcou a proposta como de vários empreendimentos' : 'voltou a proposta para um empreendimento'); }
+  else if(tg.matches('[data-pfatsep]')){ d.fatSep = tg.checked; propLog(p, d.fatSep ? 'faturamento separado por empreendimento' : 'faturamento junto (uma NF)'); }
+  else if(tg.matches('[data-pge]')){ const [gi, k] = tg.dataset.pge.split('|'), g = d.grupos[Number(gi)]; if(!g) return; g[k] = k === 'cnpj' && window.fmtDoc ? fmtDoc(tg.value) : tg.value.trim().toUpperCase(); }
+  else { const g = d.grupos[Number(tg.dataset.pgt)]; if(!g) return; g.titulo = tg.value.trim().toUpperCase();
+    const c = findCli(p.cliente, p.cnpj), es = c ? spesDe(c) : (S.clis || []).flatMap(spesDe), em = es.find(x => normN(x.nome) === normN(g.titulo));
+    if(em && temSpe(em)){ if(!g.razao) g.razao = em.razao || ''; if(!g.cnpj) g.cnpj = em.cnpj || ''; } }
+  afterContentEdit(p); rebuildProps(); save(); renderKeep(); }, true);
+// recebíveis separados por empreendimento: cada parcela é dividida pelo valor de cada empreendimento
+function recPorEmp(p){ const d = p.doc || {}, ps = d.parcelas && d.parcelas.length ? d.parcelas : [{pct:100, condicao:''}], total = docTotal(d), sub = docSubtotal(d) || total, k = sub ? total / sub : 1;
+  const bks = d.grupos.map((g, gi) => ({g, v:round2(d.itens.filter(r => grpOf(d, r) === gi).reduce((a, r) => a + numBR(r.valor), 0) * k)}));
+  const solto = round2(d.itens.filter(r => grpOf(d, r) < 0).reduce((a, r) => a + numBR(r.valor), 0) * k); if(solto > 0.004) bks.push({g:null, v:solto});
+  const vs = bks.filter(b => b.v > 0.004), soma = round2(vs.reduce((a, b) => a + b.v, 0)); if(vs.length && Math.abs(soma - total) > 0.004) vs[vs.length - 1].v = round2(vs[vs.length - 1].v + total - soma);
+  const out = []; vs.forEach(b => { const vals = parcelValues(b.v, ps); ps.forEach((x, i) => out.push({id:uid(), tipo:'', propostaId:p.id, codigo:p.codigo, cliente:(b.g && b.g.razao) || p.cliente, cnpj:(b.g && b.g.cnpj) || p.cnpj || '', servico:p.tipo || '',
+    empreendimento:(b.g && b.g.titulo) || p.emp || '', parcela:i + 1, deTotal:ps.length, condicao:x.condicao || '', valorBruto:vals[i], imposto:numBR(finCfg().imposto), desembolso:0, previsao:'', status:'a faturar', nf:'', emissao:'', dataPagamento:'', obs:'', criadoEm:nowISO(),
+    log:[{em:nowISO(), por:me, txt:`gerado da proposta ${p.codigo} (${(b.g && b.g.titulo) || 'geral'}, parcela ${i + 1} de ${ps.length})`}]})); }); return out; }
 const grpOf = (d, r) => Number.isInteger(r.g) && r.g >= 0 && r.g < (d.grupos || []).length ? r.g : -1;
 function normDoc(d){
   d.itens = (d.itens || []).map(r => r.id ? r : Object.assign({id:uid()}, r));
@@ -7749,7 +7787,7 @@ function rebuildProps(){
 
 function propLog(p, txt){ (p.log = p.log || []).unshift({em:nowISO(), por:me, txt}); }
 // o resto do painel (árvore, dashboard, abrir processo) usa este formato
-function mapPropCRM(p){ return {id:p.id, codigo:p.codigo, cliente:p.cliente, grupo:p.grupo || p.cliente, emp:p.emp || p.cliente || '—', objeto:rtTexto(p.doc.objeto) || p.tipo, valor:docTotal(p.doc),
+function mapPropCRM(p){ return {id:p.id, codigo:p.codigo, cliente:p.cliente, grupo:p.grupo || p.cliente, emp:empsDaProp(p).join(' | ') || p.emp || p.cliente || '—', objeto:rtTexto(p.doc.objeto) || p.tipo, valor:docTotal(p.doc),
   status:p.status, resp:p.resp, modelo:p.modelo || guessModelo(p.tipo + ' ' + p.doc.objeto), itens:(p.doc.itens || []).filter(i => i.descricao).map(i => [i.descricao, numBR(i.valor)])}; }
 const mdHtml = s => esc(s || '').replace(/__\*\*(.+?)\*\*__/g, '<u><b>$1</b></u>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>');
 function dataExtenso(iso){ const [y, m, d] = (iso || TODAY).split('-').map(Number); return `${d} de ${MESN[m - 1]} de ${y}`; }
@@ -7836,7 +7874,7 @@ function drawerProp(pr){
   } else {
     body = (p.log || []).map(l => `<div class="act">${av(l.por, true)}<div><b>${esc(first(l.por))}</b> ${esc(l.txt)}<div>${fmtWhen(l.em)}</div></div></div>`).join('') || '<div class="empty">Sem histórico.</div>';
   }
-  return `<div class="dhead"><div class="dh-main"><div class="sub">${esc(p.codigo)} | ${esc(NUCLEOS[p.nucleo])}</div><h2>${esc(p.emp || p.cliente || 'Nova proposta')}</h2><div class="sub">${esc(p.cliente)} | ${pill(st.l, st.c)} | ${docTotal(p.doc) ? brl(docTotal(p.doc)) : 'sem valor'}</div></div><div class="dh-acts"><button class="btn ghost" data-close aria-label="Fechar">✕</button></div></div>
+  return `<div class="dhead"><div class="dh-main"><div class="sub">${esc(p.codigo)} | ${esc(NUCLEOS[p.nucleo])}</div><h2>${esc(empsDaProp(p).join(' | ') || p.emp || p.cliente || 'Nova proposta')}</h2><div class="sub">${esc(p.cliente)} | ${pill(st.l, st.c)} | ${docTotal(p.doc) ? brl(docTotal(p.doc)) : 'sem valor'}</div></div><div class="dh-acts"><button class="btn ghost" data-close aria-label="Fechar">✕</button></div></div>
     <div class="dbody"><div class="tabs" style="padding:4px;margin:0 0 14px">${tabs.map(([k, l, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-dtab="${k}">${l}${n ? ` <span class="n">${n}</span>` : ''}</button>`).join('')}</div>${body}
     ${tab === 'dados' && isSocio() ? `<div style="margin-top:20px;text-align:right"><button class="btn sm danger" data-ppdel>Excluir proposta</button></div>` : ''}</div>`;
 }
@@ -7861,7 +7899,7 @@ function editorProposta(p, ok){
       <td><button class="x" data-pidel="${r.id}" title="Remover item">✕</button></td></tr>`; };
   const semG = d.itens.filter(r => grpOf(d, r) < 0);
   const rows = semG.map(itRow).join('') + d.grupos.map((g, gi) => { const its = d.itens.filter(r => grpOf(d, r) === gi);
-    return `<tr class="grp"><td class="gn">02.${gi + 1}</td><td><div class="gwrap"><input class="inp gt" data-pgt="${gi}" value="${esc(g.titulo || '')}" placeholder="Título da seção (ex.: REGULARIZAÇÃO FUNDIÁRIA)"><button class="btn sm" data-additg="${gi}">${ic('mais', 'sm')} item</button></div></td><td></td><td><button class="x" data-delgrp="${gi}" title="Remover seção">✕</button></td></tr>`
+    return `<tr class="grp"><td class="gn">02.${gi + 1}</td><td><div class="gwrap">${d.multiEmp ? empGrpHtml(d, g, gi) : `<input class="inp gt" data-pgt="${gi}" value="${esc(g.titulo || '')}" placeholder="Título da seção (ex.: REGULARIZAÇÃO FUNDIÁRIA)">`}<button class="btn sm" data-additg="${gi}">${ic('mais', 'sm')} item</button></div></td><td></td><td><button class="x" data-delgrp="${gi}" title="Remover seção">✕</button></td></tr>`
       + its.map(itRow).join('') + `<tr class="gsub"><td></td><td class="tot">SUBTOTAL 02.${gi + 1}</td><td class="tot">${brl(its.reduce((a, r) => a + numBR(r.valor), 0))}</td><td></td></tr>`; }).join('');
   const somaPct = d.parcelas.reduce((a, x) => a + numBR(x.pct), 0), pv = parcelValues(tot, d.parcelas);
   const pz = Object.assign(JSON.parse(J(PZ_DEFAULT)), d.prazos || {}), nsec = d.secoes.length;
@@ -7881,7 +7919,7 @@ function editorProposta(p, ok){
     <tfoot>${dsc ? `<tr><td></td><td class="tot">SUBTOTAL</td><td class="tot">${brl(sub)}</td><td></td></tr>` : ''}
       <tr><td></td><td><div class="pdesc"><span class="sub" style="font-weight:700">Desconto</span><input class="inp" data-pdesc="motivo" aria-label="Motivo do desconto" value="${esc(ds.motivo || '')}" placeholder="motivo (ex.: 1º projeto)"><select class="inp" data-pdesc="tipo" aria-label="Tipo de desconto" style="width:72px"><option value="pct" ${ds.tipo !== 'valor' ? 'selected' : ''}>%</option><option value="valor" ${ds.tipo === 'valor' ? 'selected' : ''}>R$</option></select></div></td><td><input class="inp num" data-pdesc="valor" aria-label="Valor do desconto" inputmode="decimal" value="${ds.valor ? esc(ds.tipo === 'valor' ? moneyIn(ds.valor) : String(ds.valor).replace('.', ',')) : ''}" placeholder="0"></td><td></td></tr>
       <tr><td></td><td class="tot">TOTAL</td><td class="tot">${tot ? brl(tot) : '—'}${dsc ? `<div class="sub" style="font-weight:500">desconto de ${brl(dsc)}</div>` : ''}</td><td></td></tr></tfoot></table></div>
-  <div class="prow"><button class="btn sm" data-piadd>${ic('mais', 'sm')} Item</button><label class="pchk" title="Desmarque se o valor digitado já é o total da linha"><input type="checkbox" data-pqm ${mult ? 'checked' : ''}> Valor unitário × quantidade</label><button class="btn sm" data-addgrp title="Divide os serviços em subtópicos (02.1, 02.2…), cada um com seu subtotal">${ic('mais', 'sm')} Seção</button>${d.grupos.length && semG.length ? '<span class="sub">Os itens acima da primeira seção ficam sem seção.</span>' : ''}</div>
+  <div class="prow"><button class="btn sm" data-piadd>${ic('mais', 'sm')} Item</button><label class="pchk" title="Desmarque se o valor digitado já é o total da linha"><input type="checkbox" data-pqm ${mult ? 'checked' : ''}> Valor unitário × quantidade</label><button class="btn sm" data-addgrp title="Divide os serviços em subtópicos (02.1, 02.2…), cada um com seu subtotal">${ic('mais', 'sm')} ${d.multiEmp ? 'Empreendimento' : 'Seção'}</button>${empMultiHtml(d)}${d.multiEmp ? empDatalist(p) : ''}${d.grupos.length && semG.length ? '<span class="sub">Os itens acima da primeira seção ficam sem seção.</span>' : ''}</div>
   <h5 class="psub">Parcelas</h5>
   <div class="ptbl"><table class="pitab"><thead><tr><th style="width:50px">Nº</th><th style="width:90px">%</th><th style="width:130px;text-align:right">Valor</th><th>Condição (aparece na proposta)</th><th style="width:34px"></th></tr></thead>
     <tbody>${d.parcelas.map((x, i) => `<tr><td class="gn">${String(i + 1).padStart(2, '0')}</td><td><input class="inp num" data-ppar="${i}|pct" aria-label="Percentual da parcela ${i + 1}" inputmode="decimal" value="${esc(String(x.pct ?? '').replace('.', ','))}"></td><td style="text-align:right">${tot ? brl(pv[i]) : '—'}</td><td><input class="inp" data-ppar="${i}|condicao" aria-label="Condição da parcela ${i + 1}" list="dlCond" value="${esc(x.condicao || '')}" placeholder="ex.: no aceite da proposta"></td><td><button class="x" data-pardel="${i}" title="Remover">✕</button></td></tr>`).join('')}</tbody>
@@ -7930,7 +7968,7 @@ function propHtml(p, minuta, modo){
   const linha = r => `<tr><td class="q">${esc(r.qtd)}</td><td>${esc(r.descricao)}</td>${unit ? `<td class="v">${r.unit !== undefined && r.unit !== '' ? brl(numBR(r.unit)) : ''}</td>` : ''}<td class="v">${r.valor !== '' ? brl(numBR(r.valor)) : ''}</td></tr>`;
   const corpoItens = () => { const sec = String(n).padStart(2, '0'); if(!doc.grupos.length) return itens.map(linha).join('');
     return itens.filter(r => grpOf(doc, r) < 0).map(linha).join('') + doc.grupos.map((g, gi) => { const its = itens.filter(r => grpOf(doc, r) === gi), nn = sec + '.' + (gi + 1);
-      return `<tr class="gh"><td class="q">${nn}</td><td colspan="${unit ? 3 : 2}">${esc(String(g.titulo || '').toUpperCase())}</td></tr>` + its.map(linha).join('') + `<tr class="gs"><td></td><td class="lb"${cs}>SUBTOTAL ${nn}</td><td class="v">${brl(its.reduce((a, r) => a + numBR(r.valor), 0))}</td></tr>`; }).join(''); };
+      return `<tr class="gh"><td class="q">${nn}</td><td colspan="${unit ? 3 : 2}">${esc(String(g.titulo || '').toUpperCase())}${doc.multiEmp && (g.razao || g.cnpj) ? `<div class="ghs">${esc(g.razao || '')}${g.razao && g.cnpj ? ' | ' : ''}${g.cnpj ? 'CNPJ ' + esc(g.cnpj) : ''}</div>` : ''}</td></tr>` + its.map(linha).join('') + `<tr class="gs"><td></td><td class="lb"${cs}>SUBTOTAL ${nn}</td><td class="v">${brl(its.reduce((a, r) => a + numBR(r.valor), 0))}</td></tr>`; }).join(''); };
   const pz = doc.prazos && doc.prazos.ativo && (doc.prazos.etapas || []).some(e => e.etapa) ? doc.prazos : null, secs = doc.secoes || [];
   const apos = pz ? Math.min(pz.apos === null || pz.apos === undefined || isNaN(+pz.apos) ? Math.max(0, secs.length - 1) : +pz.apos, secs.length) : -1;
   const pzHTML = () => bar(pz.titulo || 'ESTIMATIVA DE PRAZO DAS ETAPAS') + `<table class="val prz"><thead><tr><th class="c">ETAPA</th><th class="c w">${esc(pz.coluna || 'ESTIMATIVA DE PRAZO (DIAS ÚTEIS)').replace(/\s*(\(.*\))\s*$/, '<br>$1')}</th></tr></thead><tbody>` +
@@ -7977,6 +8015,7 @@ table.val .v{width:44mm;text-align:center}
 table.val tr.tot td{background:#132054;color:#fff;font-weight:600}
 table.val tr.tot td.lb{text-align:right}
 table.val tr.tot.st td{background:#274b9a}
+table.val tr.gh .ghs{font-weight:400;font-size:8.5pt;letter-spacing:0;margin-top:.5mm}
 table.val tr.gh td{background:#d8e0f0;color:#274b9a;font-weight:600;letter-spacing:.02em}
 table.val tr.gs td{background:#e6ebf5;color:#274b9a;font-weight:600}
 table.val tr.gs td.lb{text-align:right}
@@ -8665,6 +8704,7 @@ const nBR = v => round2(numBR(v)).toFixed(2).replace('.', ',');
 
 /* ---------- recebíveis da proposta ---------- */
 function gerarRecebiveis(p){
+  if(p.doc && p.doc.multiEmp && p.doc.fatSep && (p.doc.grupos || []).length) return recPorEmp(p);
   const ps = (p.doc && p.doc.parcelas && p.doc.parcelas.length) ? p.doc.parcelas : [{pct:100, condicao:''}], total = docTotal(p.doc), vals = parcelValues(total, ps);
   return ps.map((x, i) => ({id:uid(), tipo:'', propostaId:p.id, codigo:p.codigo, cliente:p.cliente, servico:p.tipo || '', empreendimento:p.emp || '', parcela:i + 1, deTotal:ps.length, condicao:x.condicao || '',
     valorBruto:vals[i], imposto:numBR(finCfg().imposto), desembolso:0, previsao:'', status:'a faturar', nf:'', emissao:'', dataPagamento:'', obs:'', criadoEm:nowISO(),
@@ -11878,6 +11918,12 @@ document.addEventListener('click', e => {
     if(tg.matches('[data-mclose]') || tg.closest('[data-tclose]')){ closeTask(); return; }
     if((el = tg.closest('#npGo'))){
       const pr = propById(el.dataset.prop);
+      const npe = [...document.querySelectorAll('#layer [data-npemp]')]; if(npe.length){ const rp = rawProp(pr.id), sel = npe.filter(x => x.checked).map(x => Number(x.dataset.npemp)); if(!sel.length){ toast('Marque pelo menos um empreendimento'); return; }
+        const gs = (rp.doc.grupos || []).filter(g => String(g.titulo || '').trim()), novos = sel.map(i => { const g = gs[i], q = mkProcess(pr, $('#npModelo').value, $('#npResp').value, $('#npPrazo').value, me); q.codigo = nextCode('PROC-', S.procs); q.ovr = Object.assign({}, q.ovr || {}, {emp:g.titulo, cliente:g.razao || ''});
+          if($('#npModelo').value === 'sem'){ const its = rp.doc.itens.filter(r => rp.doc.grupos.indexOf(g) === grpOf(rp.doc, r)).map(r => r.descricao).filter(Boolean); q.servico = (its.join(' | ') || pr.tipo || 'Processo').slice(0, 120); q.orgao = ''; }
+          q.log[0].txt = `criou o processo a partir da proposta ${pr.codigo} (empreendimento ${g.titulo})`; S.procs.push(q); return q; });
+        pr.procId = novos[0].id; novos.forEach(q => notify(q.resp, `abriu o processo ${pcod(q)} (${esc(q.ovr.emp)}) e atribuiu as tarefas a você`, q.id, null));
+        save(); closeTask(); ui.view = 'proc'; openDrawer('proc', novos[0].id); render(); toast(novos.length + ' processos criados, um para cada empreendimento'); return; }
       const p = mkProcess(pr, $('#npModelo').value, $('#npResp').value, $('#npPrazo').value, me); if($('#npModelo').value === 'sem'){ p.servico = pr.tipo || String(pr.objeto || '').split('\n')[0].slice(0, 80) || 'Processo'; p.orgao = ''; p.log[0].txt = `criou o processo a partir da proposta ${pr.codigo} (sem modelo de tarefas)`; }
       p.codigo = nextCode('PROC-', S.procs);
       S.procs.push(p); pr.procId = p.id;
