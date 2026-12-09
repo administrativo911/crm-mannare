@@ -2419,7 +2419,7 @@ input[type="checkbox"]{width:18px;height:18px}
 
 /* ======================= LISTAS, TABELA, QUADRO ======================= */
 table.atable th{background:var(--sx-sunken)!important;border-bottom:0!important;color:var(--sx-text-3)!important;font-weight:600!important;font-size:12px!important}
-table.atable th:first-child,table.atable th:first-child+th{border-radius:12px 0 0 12px!important}
+table.atable th:first-child:not(:has(.cbx)),table.atable th:first-child:has(.cbx)+th{border-radius:12px 0 0 12px!important}
 table.atable th:last-child{border-radius:0 12px 12px 0!important}
 table.atable td{border-bottom:1px dashed var(--sx-divider)!important;font-size:13.5px!important}
 table.atable tbody tr:not(.ftot):not(.nohover):hover td{background:var(--mu-surface-2)!important}
@@ -4485,7 +4485,7 @@ label:has(> #gq:focus-visible){box-shadow:var(--mu-focus)!important;border-color
 .pk-add:hover,.pk-fecha:hover{background:var(--mu-surface);color:var(--mu-text)}
 .pk-add .ic{width:16px;height:16px}
 /* cartão */
-#view .mcard.pk{display:grid;gap:6px;padding:12px;border:1px solid var(--mu-border);border-radius:var(--mu-r-md);background:var(--mu-surface);cursor:grab;transition:box-shadow var(--mu-t) var(--mu-ease),border-color var(--mu-t) var(--mu-ease)}
+#view .mcard.pk{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:12px;border:1px solid var(--mu-border);border-radius:var(--mu-r-md);background:var(--mu-surface);cursor:grab;transition:box-shadow var(--mu-t) var(--mu-ease),border-color var(--mu-t) var(--mu-ease)}
 #view .mcard.pk:hover{box-shadow:var(--mu-sh-2);border-color:var(--mu-border-strong)}
 #view .mcard.pk.is-late{background:var(--mu-err-bg);border-color:var(--mu-err-line)}
 #view .mcard.pk.is-late:hover{border-color:var(--mu-err-border)}
@@ -4522,7 +4522,7 @@ table.atable.cert-t td{vertical-align:middle}
 .cert-st{font:600 var(--mu-fs-1)/1.3 var(--mu-font);color:var(--mu-ok);white-space:nowrap}
 .cert-st.alerta{color:var(--mu-warn)}.cert-st.venc{color:var(--mu-err)}.cert-st.sem{color:var(--mu-text-3)}
 .cert-add td{background:var(--mu-surface-2)}
-.pk-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;margin-top:2px;border-top:1px solid var(--mu-border)}
+.pk-ft{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 8px;padding-top:8px;margin-top:2px;border-top:1px solid var(--mu-border)}
 .mcard.pk.is-late .pk-ft{border-top-color:var(--mu-err-line)}
 .pk-due{display:inline-flex;align-items:center;gap:5px;font:600 var(--mu-fs-2)/1 var(--mu-font);color:var(--mu-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pk-due .ic{width:14px;height:14px}
@@ -4967,7 +4967,7 @@ button.mt-ck:hover i{border-color:var(--mu-ok-solid);background:var(--mu-ok-bg)}
 #view .pk-open:focus-visible::after{outline:2px solid var(--mu-azul);outline-offset:2px}
 #view .pk-strow{position:relative;z-index:1;margin-top:8px}
 #view .pk-meta a,#view .pk-meta button{position:relative;z-index:1}
-#view .pk-ft .avs{position:relative;z-index:0}
+#view .pk-ft .avs{position:relative;z-index:0;margin-left:auto}
 #view .mcard .pk-st{width:100%;min-height:36px;padding:0 10px;border:1px solid var(--mu-border);border-radius:8px;background:var(--mu-surface);font:inherit;font-size:13px;color:var(--mu-text)}
 @media (hover:hover){#view .mcard .pk-st{opacity:.75}#view .mcard.pk:hover .pk-st,#view .mcard .pk-st:focus{opacity:1}}
 #view .orgtag,#view .pk-meta span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -5494,6 +5494,13 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 .fdiv-nm{display:inline-flex;align-items:center;gap:8px}
 .fdiv-row{display:block;margin-top:2px;font-size:var(--mu-fs-1);color:var(--mu-text-3);white-space:nowrap}
 .fdiv-res{padding:0;overflow:auto;margin-bottom:16px}.fdiv-res>h2{padding:16px 18px 0}
+/* UX-D10: período da divisão; textos longos do cartão do quadro quebram */
+.dvr-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;padding:16px 18px 10px}.dvr-hd h2{margin:0}
+.dvr-per{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.dvr-f{display:flex;flex-direction:column;gap:4px;font:600 var(--mu-fs-1) var(--mu-font);color:var(--mu-text-3)}
+.dvr-f select,.dvr-f input{height:36px;min-width:150px}
+.dvr-rot{align-self:center;padding-top:16px;font-size:var(--mu-fs-2);color:var(--mu-text-3);font-variant-numeric:tabular-nums}
+#view .mcard.pk .pk-t,#view .mcard.pk .pk-s{overflow-wrap:anywhere}
 .dv-top [data-dvigual]{color:var(--mu-azul-text)}
 /* UX-D5: documento aberto dentro do CRM (celular e app instalado) */
 #docOv{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:var(--mu-bg);padding-top:env(safe-area-inset-top)}
@@ -8466,7 +8473,8 @@ function divDe(r){
   if(r.divisao && divSoma(r.divisao) > 0) return {d:divNorm(r.divisao), fonte:'lancamento'};
   const p = r.propostaId && typeof rawProp === 'function' && rawProp(r.propostaId); if(p && p.divisao && divSoma(p.divisao) > 0) return {d:divNorm(p.divisao), fonte:'proposta', p};
   const E = window.cgEspaco; return Object.assign(divPadraoEsp(E ? E.espDe(p ? 'proposta' : 'recebivel', p || r) : 'mannare'), {p}); }
-function partesDe(r){ const d = divDe(r).d, liq = liquidoDe(r), o = {}; Object.keys(d).forEach(k => { o[k] = round2(liq * d[k] / 100); }); return o; }
+function partesDe(r){ const d = divDe(r).d, liq = liquidoDe(r), o = {}, ks = Object.keys(d), s = divSoma(d); let usado = 0;
+  ks.forEach((k, i) => { o[k] = i === ks.length - 1 && Math.abs(s - 100) < 0.01 ? round2(liq - usado) : round2(liq * d[k] / 100); usado = round2(usado + o[k]); }); return o; }
 const nomeSocio = k => U[k] ? U[k].nome : k;
 const pctTxt = v => String(round2(v)).replace('.', ',');
 const divTxt = d => Object.keys(d).map(k => `${esc(U[k] ? first(k) : k)} ${pctTxt(d[k])}%`).join(' | ');
@@ -8527,12 +8535,31 @@ function divPropHtml(p){ const E = window.cgEspaco, esp = E ? E.espDe('proposta'
   const tot = round2((S.recs || []).filter(r => r.propostaId === p.id && r.status !== 'cancelada' && r.tipo !== 'reembolso').reduce((a, r) => a + liquidoDe(r), 0));
   const nota = propria ? 'Divisão própria desta proposta. <a class="link" data-pdivreset>Voltar ao padrão do espaço</a>' : pad.fonte === 'espaco' ? 'Vem do padrão do espaço. Se mudar aqui, vale só para esta proposta.' : 'Escolha quem entra e o percentual de cada um. Vale para todos os recebíveis desta proposta.';
   return `<div class="sect dv-sec"><h3>Divisão do líquido${tot ? ` <span>${brl(tot)}</span>` : ''}</h3>${dvHtml('prop', d, tot, nota)}</div>`; }
-// resumo por pessoa (Contas a receber)
-function divResumoHtml(open, late, pagos, comPer){ const soma = arr => { const o = {}; arr.forEach(r => { const pt = partesDe(r), liq = liquidoDe(r); let usado = 0; Object.keys(pt).forEach(k => { o[k] = round2((o[k] || 0) + pt[k]); usado += pt[k]; }); if(Math.abs(liq - usado) > 0.01) o[''] = round2((o[''] || 0) + liq - usado); }); return o; };
-  const A = soma(open), L = soma(late), P = soma(pagos), ks = [...new Set([...Object.keys(A), ...Object.keys(L), ...Object.keys(P)])].sort((a, b) => a === '' ? 1 : b === '' ? -1 : nomeSocio(a).localeCompare(nomeSocio(b), 'pt'));
-  if(!ks.length || (ks.length === 1 && ks[0] === '')) return '';
-  return `<div class="blk fdiv-res"><h2 class="h3">Divisão do líquido <span class="sub">(valor menos imposto e fornecedor)</span></h2><table class="atable"><thead><tr><th>Pessoa</th><th class="num">A receber</th><th class="num">Atrasado</th><th class="num">${comPer ? 'Recebido no período' : 'Recebido no mês'}</th></tr></thead><tbody>
-    ${ks.map(k => `<tr class="nohover"><td>${k ? `<span class="fdiv-nm">${U[k] ? av(k, true, true) : ''}<b>${esc(nomeSocio(k))}</b></span>` : '<span class="sub">Sem divisão definida</span>'}</td><td class="num">${brl0(A[k] || 0)}</td><td class="num">${brl0(L[k] || 0)}</td><td class="num">${brl0(P[k] || 0)}</td></tr>`).join('')}</tbody></table></div>`; }
+// resumo por pessoa (Contas a receber), com filtro de período próprio (UX-D10)
+const DV_PER = [['mes', 'Este mês'], ['mespass', 'Mês passado'], ['tri', 'Últimos 3 meses'], ['ano', 'Este ano'], ['anopass', 'Ano passado'], ['custom', 'Escolher datas']];
+function dvPeriodo(){ const f = ui.dvPer = Object.assign({p:'mes', de:'', ate:''}, ui.dvPer || {}), [y, m] = TODAY.split('-').map(Number), pad = n => String(n).padStart(2, '0');
+  const fim = (yy, mm) => `${yy}-${pad(mm)}-${pad(new Date(yy, mm, 0).getDate())}`, ini = (yy, mm) => `${yy}-${pad(mm)}-01`, mv = k => { const d = new Date(y, m - 1 + k, 1); return [d.getFullYear(), d.getMonth() + 1]; };
+  if(f.p === 'mespass'){ const [a, b] = mv(-1); return {de:ini(a, b), ate:fim(a, b)}; }
+  if(f.p === 'tri'){ const [a, b] = mv(-2); return {de:ini(a, b), ate:fim(y, m)}; }
+  if(f.p === 'ano') return {de:`${y}-01-01`, ate:`${y}-12-31`};
+  if(f.p === 'anopass') return {de:`${y - 1}-01-01`, ate:`${y - 1}-12-31`};
+  if(f.p === 'custom') return {de:f.de || '', ate:f.ate || ''};
+  return {de:ini(y, m), ate:fim(y, m)}; }
+function divResumoHtml(){ const RT = S.recs || [], per = dvPeriodo(), f = ui.dvPer;
+  const noPer = r => r.status === 'pago' && r.dataPagamento && (!per.de || r.dataPagamento >= per.de) && (!per.ate || r.dataPagamento <= per.ate);
+  const soma = arr => { const o = {}; arr.forEach(r => { const pt = partesDe(r), liq = liquidoDe(r), ks = Object.keys(pt); if(!ks.length){ o[''] = round2((o[''] || 0) + liq); return; } ks.forEach(k => { o[k] = round2((o[k] || 0) + pt[k]); }); }); return o; };
+  const P = soma(RT.filter(noPer)), A = soma(RT.filter(recOpen)), L = soma(RT.filter(isLate));
+  const ks = [...new Set([...Object.keys(P), ...Object.keys(A), ...Object.keys(L)])].filter(k => Math.abs(P[k] || 0) + Math.abs(A[k] || 0) + Math.abs(L[k] || 0) >= 0.005).sort((a, b) => a === '' ? 1 : b === '' ? -1 : nomeSocio(a).localeCompare(nomeSocio(b), 'pt'));
+  const tot = o => round2(Object.values(o).reduce((a, v) => a + v, 0));
+  return `<div class="blk fdiv-res"><div class="dvr-hd"><h2 class="h3">Divisão do líquido <span class="sub">(valor menos imposto e fornecedor)</span></h2>
+      <div class="dvr-per"><label class="dvr-f"><span>Recebido em</span><select class="inp" data-dvper>${DV_PER.map(([k, l]) => `<option value="${k}" ${f.p === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      ${f.p === 'custom' ? `<label class="dvr-f"><span>de</span><input class="inp" type="date" data-dvde value="${esc(f.de || '')}"></label><label class="dvr-f"><span>até</span><input class="inp" type="date" data-dvate value="${esc(f.ate || '')}"></label>` : `<span class="dvr-rot">${per.de ? fmtDateBR(per.de) : '…'} a ${per.ate ? fmtDateBR(per.ate) : '…'}</span>`}</div></div>
+    ${ks.length ? `<table class="atable"><thead><tr><th>Pessoa</th><th class="num">Recebido no período</th><th class="num">A receber</th><th class="num">Atrasado</th></tr></thead><tbody>
+    ${ks.map(k => `<tr class="nohover"><td>${k ? `<span class="fdiv-nm">${U[k] ? av(k, true, true) : ''}<b>${esc(nomeSocio(k))}</b></span>` : '<span class="sub">Sem divisão definida</span>'}</td><td class="num"><b>${brl0(P[k] || 0)}</b></td><td class="num">${brl0(A[k] || 0)}</td><td class="num">${brl0(L[k] || 0)}</td></tr>`).join('')}
+    <tr class="ftot"><td>Total</td><td class="num">${brl0(tot(P))}</td><td class="num">${brl0(tot(A))}</td><td class="num">${brl0(tot(L))}</td></tr></tbody></table>` : '<p class="sub fin-vazio">Nenhum recebível ainda.</p>'}</div>`; }
+document.addEventListener('change', e => { const t = e.target; if(!t.matches) return;
+  if(t.matches('[data-dvper]')){ e.stopPropagation(); ui.dvPer = Object.assign({}, ui.dvPer, {p:t.value}); render(); return; }
+  if(t.matches('[data-dvde],[data-dvate]')){ e.stopPropagation(); ui.dvPer = Object.assign({}, ui.dvPer, t.matches('[data-dvde]') ? {de:t.value} : {ate:t.value}); render(); } }, true);
 // CSV de recebíveis com uma coluna por pessoa
 function finCsvRec(){ const RS = [...S.recs].sort((a, b) => (a.previsao || '').localeCompare(b.previsao || '')), PT = RS.map(partesDe), socs = [...new Set(PT.flatMap(o => Object.keys(o)))].sort((a, b) => nomeSocio(a).localeCompare(nomeSocio(b), 'pt'));
   csvDown(`recebiveis-${TODAY}.csv`, ['Cliente', 'Serviço', 'Empreendimento', 'Proposta', 'Parcela', 'Condição', 'Previsão', 'Status', 'NF/ND', 'Emissão', 'Pagamento', 'Bruto', 'Imposto %', 'Desembolso', 'Líquido', ...socs.map(k => 'Líquido ' + nomeSocio(k))],
@@ -8639,7 +8666,7 @@ function finReceber(){
   const linhaRep = a => `<td class="num">${brl(sum(a, r => numBR(r.valorBruto)))}</td><td class="num">${brl(sum(a, r => numBR(r.valorBruto) * numBR(r.imposto) / 100))}</td><td class="num">${brl(sum(a, desembolsoDe))}</td><td class="num"><b>${brl(sum(a, liquidoDe))}</b></td>`;
   return `<div class="filters fin-tipo"><div class="seg sm">${[['', 'Tudo'], ['nf', 'Notas fiscais'], ['nd', 'Reembolsos (ND)']].map(([k, l]) => `<button data-frtipo="${k}" class="${f.tipo === k ? 'on' : ''}"${k === 'nd' ? ' title="Notas de débito (reembolsos)"' : ''}>${l}</button>`).join('')}</div></div>
     <div class="alerts fkpis">${kp}</div>
-    ${divResumoHtml(open, late, pagosMes, comPer)}
+    ${divResumoHtml()}
     ${late.length ? `<div class="faging" role="group" aria-label="Inadimplência por tempo de atraso"><span class="faging-t">Inadimplência</span>${FIN_AGING.map(([k, l]) => { const a = ag[k] || []; return `<button type="button" data-fag="rec|${k}" class="${f.aging === k ? 'on' : ''}" aria-pressed="${f.aging === k}" ${a.length ? '' : 'disabled'}><span>${l}</span><b>${brl(sum(a, r => numBR(r.valorBruto)))}</b><small>${a.length}</small></button>`; }).join('')}</div>` : ''}
     <div class="fchips">${finChips(chips.map(([k, l]) => [k, l, cnt(k)]), f.st, k => `data-frst="${k}"`)}</div>
     <div class="filters"><input type="search" id="frq" placeholder="Buscar por cliente, serviço, empreendimento, NF…" value="${esc(f.q)}">${finPeriodoHtml('rec', f, [['prev', 'Previsão'], ['pag', 'Pagamento'], ['emis', 'Emissão da NF']], meses)}
