@@ -14837,7 +14837,15 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   function apPadrao(c){ if(c.k !== 'prop') return parceirosDe(c.esp).slice(0, 1);
     var cfg = (espPorId(c.esp).aprovadores || []).filter(function(x){ return U[x]; }); if(cfg.length){ var r = cfg.filter(function(x){ return x !== c.o.resp; }); return r.length ? r : cfg; }
     var d = typeof aprovadorDe === 'function' ? aprovadorDe(c.o) : ''; return d && d !== c.o.resp ? [d] : []; }
-  function apEscolhidos(c, e){ var key = c.k + ':' + c.o.id; if(!apSel[key]) apSel[key] = (e.req.length ? e.req : apPadrao(c)).filter(function(x){ return U[x]; }); return apSel[key]; }
+  /* A sugestão de aprovadores é refeita quando muda o espaço da proposta ou a lista de aprovadores desse espaço (antes ficava presa à 1ª vez que a aba abriu).
+     Se a pessoa já mexeu na lista desta proposta, a escolha dela é mantida. */
+  function apBase(c){ return c.k === 'prop' ? c.esp + '|' + ((espPorId(c.esp).aprovadores || []).join(',')) + '|' + (c.o.resp || '') : c.esp; }
+  function apEscolhidos(c, e){ var key = c.k + ':' + c.o.id, base = apBase(c), cur = apSel[key], resp = c.k === 'prop' ? c.o.resp || '' : '';
+    if(cur && !cur._mexeu && cur._base !== base) cur = null;
+    /* lista ajustada à mão: se o responsável mudou e o novo responsável está nela, ele sai (quem elabora não aprova a própria proposta) */
+    if(cur && cur._mexeu && resp && cur._resp !== resp && cur.indexOf(resp) >= 0){ var l2 = cur.filter(function(x){ return x !== resp; }); if(l2.length){ l2._mexeu = true; l2._base = base; cur = apSel[key] = l2; } else cur = null; /* ficou vazia: volta à sugestão do espaço */ }
+    if(!cur){ cur = (e.req.length ? e.req : apPadrao(c)).filter(function(x){ return U[x]; }); cur._base = base; apSel[key] = cur; }
+    cur._resp = resp; return cur; }
   function apMenuHtml(c, lista){ var cs = apCands(c.esp), eq = cs.filter(function(x){ return !apOrg(x, c.esp).parc; }), pa = cs.filter(function(x){ return apOrg(x, c.esp).parc; });
     var bt = function(x){ return '<button type="button" role="menuitem" data-apx="pick" data-apv="' + esc(x) + '"' + (lista.indexOf(x) >= 0 ? ' disabled' : '') + '>' + av(x, true, true) + '<span>' + esc(apNome(x))
       + (pa.indexOf(x) >= 0 ? ' <em>' + esc(apOrg(x, c.esp).nome) + '</em>' : c.k === 'prop' && x === c.o.resp ? ' <em>elaborou</em>' : '') + '</span></button>'; };
@@ -14879,7 +14887,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     if(tipo === 'add'){ apMenu = apMenu === key ? null : key; apRefresh(c); var m1 = document.querySelector('.apx-menu button:not([disabled])'); if(m1) m1.focus(); return; }
     if(tipo === 'pick' || tipo === 'rm'){ lista = apEscolhidos(c, e).slice(); var v = el.dataset.apv;
       if(tipo === 'pick'){ if(lista.indexOf(v) < 0) lista.push(v); apMenu = null; } else lista = lista.filter(function(x){ return x !== v; });
-      apSel[key] = lista; apRefresh(c); var f = document.querySelector('.apx [data-apx="' + (tipo === 'pick' ? 'add' : 'send') + '"]'); if(f) f.focus(); return; }
+      lista._mexeu = true; lista._base = apBase(c); apSel[key] = lista; apRefresh(c); var f = document.querySelector('.apx [data-apx="' + (tipo === 'pick' ? 'add' : 'send') + '"]'); if(f) f.focus(); return; }
     if(tipo === 'send'){ var req = apEscolhidos(c, e).slice(); if(!req.length){ toast('Escolha quem aprova'); return; }
       if(c.k === 'prop'){ var p = c.o, d = p.doc || {}, soma = (d.parcelas || []).reduce(function(x, y){ return x + numBR(y.pct); }, 0);
         if(!rtTexto(d.objeto || '').trim()){ ui.dtab = 'proposta'; render(); toast('Preencha o objeto da proposta'); return; }
