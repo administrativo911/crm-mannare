@@ -5463,6 +5463,21 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D8: divisão entre sócios */
+.fdiv{margin:14px 0 0}
+.fdiv h4{margin:0 0 4px;font:700 var(--mu-fs-3)/1.3 var(--mu-font);color:var(--mu-text)}
+.fdiv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:8px 0 4px}
+.fdiv-it{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--mu-border);border-radius:var(--mu-r-md);background:var(--mu-surface);font:500 var(--mu-fs-3) var(--mu-font);color:var(--mu-text)}
+.fdiv-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdiv-it input{width:72px;height:34px;text-align:right}
+.fdiv-it b{color:var(--mu-text-3);font-weight:600}
+.fdiv-soma{margin:4px 0 0;font:600 var(--mu-fs-2) var(--mu-font);color:var(--mu-ok)}
+.fdiv-soma.erro{color:var(--mu-err)}
+.fdiv-val{margin:6px 0 0}
+.fdiv-nm{display:inline-flex;align-items:center;gap:8px}
+.fdiv-row{display:block;margin-top:2px;font-size:var(--mu-fs-1);color:var(--mu-text-3);white-space:nowrap}
+.fdiv-res{padding:0;overflow:auto;margin-bottom:16px}.fdiv-res>h2{padding:16px 18px 0}
+
 /* UX-D5: documento aberto dentro do CRM (celular e app instalado) */
 #docOv{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:var(--mu-bg);padding-top:env(safe-area-inset-top)}
 #docOv iframe{flex:1;width:100%;border:0;background:#e8eaf2}
@@ -8419,6 +8434,67 @@ const isND = r => r.tipo === 'reembolso' || r.status === 'nd enviada';
 const isLate = r => recOpen(r) && (r.status === 'nf atrasada' || (r.previsao && daysTo(r.previsao) < 0));
 const desembolsoDe = r => numBR(r.desembolso) + (S.pags || []).filter(x => x.recebivelId === r.id && x.descontar !== false && x.status !== 'cancelado').reduce((a, x) => a + numBR(x.valor), 0);
 const liquidoDe = r => round2(numBR(r.valorBruto) * (1 - numBR(r.imposto) / 100) - desembolsoDe(r));
+/* UX-D8: divisão do líquido entre os sócios. Ordem: lançamento (ajuste só daquela parcela) → proposta → padrão do espaço.
+   Reembolso: 100% para quem pagou. Base: líquido (bruto menos imposto e menos o que vai para fornecedor). */
+const divNorm = d => { const o = {}; Object.keys(d || {}).forEach(k => { const v = numBR(d[k]); if(v > 0) o[k] = v; }); return o; };
+const divSoma = d => round2(Object.values(d || {}).reduce((a, v) => a + numBR(v), 0));
+const eqRow = id => (S.equipe || []).find(r => String(r.email).toLowerCase() === id) || {};
+function sociosDoEsp(esp){ const E = window.cgEspaco, ids = E ? E.membros(esp) : (S.equipe || []).map(r => String(r.email).toLowerCase()); return ids.filter(id => U[id] && eqRow(id).papel === 'socio'); }
+function divIguais(ids){ const d = {}, q = Math.floor(10000 / ids.length) / 100; ids.forEach((id, i) => { d[id] = i === ids.length - 1 ? round2(100 - q * (ids.length - 1)) : q; }); return d; }
+function divPadraoEsp(esp){ const E = window.cgEspaco, e = (E && E.espPorId(esp)) || {};
+  if(e.divisao && divSoma(e.divisao) > 0) return {d:divNorm(e.divisao), fonte:'espaco'};
+  const ap = (e.aprovadores || []).filter(x => U[x]), ids = esp !== 'mannare' && ap.length ? ap : sociosDoEsp(esp);
+  return ids.length ? {d:divIguais(ids), fonte:'sugerida'} : {d:{}, fonte:'nenhuma'}; }
+function quemPagou(x){ if(!x) return ''; const k = String(x).trim().toLowerCase(); if(U[k]) return k; const n = normN(x);
+  const u = (S.users || []).find(u => normN(u.nome) === n || normN(String(u.nome || '').split(' ')[0]) === n); return u ? u.id : String(x).trim(); }
+function divDe(r){
+  if(r.tipo === 'reembolso' && r.pagoPor) return {d:{[quemPagou(r.pagoPor)]:100}, fonte:'reembolso'};
+  if(r.divisao && divSoma(r.divisao) > 0) return {d:divNorm(r.divisao), fonte:'lancamento'};
+  const p = r.propostaId && typeof rawProp === 'function' && rawProp(r.propostaId); if(p && p.divisao && divSoma(p.divisao) > 0) return {d:divNorm(p.divisao), fonte:'proposta', p};
+  const E = window.cgEspaco; return Object.assign(divPadraoEsp(E ? E.espDe(p ? 'proposta' : 'recebivel', p || r) : 'mannare'), {p}); }
+function partesDe(r){ const d = divDe(r).d, liq = liquidoDe(r), o = {}; Object.keys(d).forEach(k => { o[k] = round2(liq * d[k] / 100); }); return o; }
+const nomeSocio = k => U[k] ? U[k].nome : k;
+const divTxt = d => Object.keys(d).map(k => `${esc(U[k] ? first(k) : k)} ${String(round2(d[k])).replace('.', ',')}%`).join(' | ');
+const DIV_FONTE = {reembolso:'Reembolso: 100% para quem pagou.', lancamento:'Ajustada só neste lançamento.', proposta:'Vem da proposta.', espaco:'Padrão do espaço.', sugerida:'Divisão sugerida (partes iguais). Ajuste o padrão em Espaços → Divisão.', nenhuma:'Nenhuma divisão definida.'};
+// campos de % por sócio (usado no lançamento, na proposta e no padrão do espaço)
+function divCampos(attr, ids, d){ const s = divSoma(d);
+  return `<div class="fdiv-grid">${ids.map(id => `<label class="fdiv-it">${av(id, true, true)}<span>${esc(nomeSocio(id))}</span><input class="inp num" ${attr}="${esc(id)}" inputmode="decimal" value="${d[id] ? String(d[id]).replace('.', ',') : ''}" placeholder="0" aria-label="Percentual de ${esc(nomeSocio(id))}"><b>%</b></label>`).join('')}</div>
+    <p class="fdiv-soma ${Math.abs(s - 100) > 0.01 ? 'erro' : ''}" data-divsoma>Total: ${String(s).replace('.', ',')}%${Math.abs(s - 100) > 0.01 ? ' (precisa somar 100%)' : ''}</p>`; }
+const divLer = (box, attr) => { const d = {}; box.querySelectorAll(`[${attr}]`).forEach(i => { const v = numBR(i.value); if(v > 0) d[i.getAttribute(attr)] = v; }); return d; };
+function divSomaAtualiza(box, attr){ const s = divSoma(divLer(box, attr)), el = box.querySelector('[data-divsoma]'); if(el){ el.textContent = 'Total: ' + String(s).replace('.', ',') + '%' + (Math.abs(s - 100) > 0.01 ? ' (precisa somar 100%)' : ''); el.classList.toggle('erro', Math.abs(s - 100) > 0.01); } return s; }
+// bloco no modal do recebível
+function divRecHtml(r){ const x = divDe(r), E = window.cgEspaco, esp = E ? E.espDe(x.p ? 'proposta' : 'recebivel', x.p || r) : 'mannare', liq = liquidoDe(r), pt = partesDe(r);
+  if(x.fonte === 'reembolso') return `<div class="fdiv"><h4>Divisão do líquido</h4><p class="sub">${DIV_FONTE.reembolso} ${esc(nomeSocio(Object.keys(x.d)[0]))}: <b>${brl(liq)}</b></p></div>`;
+  const ids = [...new Set([...sociosDoEsp(esp), ...Object.keys(x.d)])];
+  return `<div class="fdiv" data-fdivbox><h4>Divisão do líquido <span class="sub">${brl(liq)}</span></h4><p class="sub">${DIV_FONTE[x.fonte]}${x.fonte === 'proposta' && x.p ? ' (' + esc(x.p.codigo) + ')' : ''}${x.fonte === 'lancamento' ? ' <a class="link" data-fdivreset>Voltar a usar a divisão ' + (x.p && x.p.divisao ? 'da proposta' : 'do espaço') + '</a>' : ''}</p>
+    ${divCampos('data-fdiv', ids, x.d)}<p class="sub fdiv-val">${Object.keys(pt).map(k => `${esc(first(k) || k)}: <b>${brl(pt[k])}</b>`).join(' | ')}</p></div>`; }
+// bloco na aba Financeiro da proposta
+function divPropHtml(p){ const E = window.cgEspaco, esp = E ? E.espDe('proposta', p) : 'mannare', pad = divPadraoEsp(esp), d = p.divisao && divSoma(p.divisao) > 0 ? divNorm(p.divisao) : pad.d;
+  const ids = [...new Set([...sociosDoEsp(esp), ...Object.keys(d)])], tot = (S.recs || []).filter(r => r.propostaId === p.id && r.status !== 'cancelada' && r.tipo !== 'reembolso' && !(r.divisao && divSoma(r.divisao) > 0)).reduce((a, r) => a + liquidoDe(r), 0);
+  return `<div class="sect fdiv" data-pdivbox><h3>Divisão entre sócios</h3><p class="sub" style="margin:0 0 10px">${p.divisao && divSoma(p.divisao) > 0 ? 'Divisão própria desta proposta. <a class="link" data-pdivreset>Voltar ao padrão do espaço</a>' : DIV_FONTE[pad.fonte] + ' Mude abaixo para usar uma divisão só nesta proposta.'} Vale para o líquido de todos os recebíveis da proposta.</p>
+    ${divCampos('data-pdiv', ids, d)}${tot ? `<p class="sub fdiv-val">Líquido dos recebíveis: ${Object.keys(d).map(k => `${esc(first(k) || k)} <b>${brl(round2(tot * d[k] / 100))}</b>`).join(' | ')}</p>` : ''}</div>`; }
+// resumo por sócio (Contas a receber)
+function divResumoHtml(open, late, pagos, comPer){ const soma = (arr) => { const o = {}; arr.forEach(r => { const pt = partesDe(r), liq = liquidoDe(r); let usado = 0; Object.keys(pt).forEach(k => { o[k] = round2((o[k] || 0) + pt[k]); usado += pt[k]; }); if(Math.abs(liq - usado) > 0.01) o[''] = round2((o[''] || 0) + liq - usado); }); return o; };
+  const A = soma(open), L = soma(late), P = soma(pagos), ks = [...new Set([...Object.keys(A), ...Object.keys(L), ...Object.keys(P)])].sort((a, b) => a === '' ? 1 : b === '' ? -1 : nomeSocio(a).localeCompare(nomeSocio(b), 'pt'));
+  if(!ks.length) return '';
+  return `<div class="blk fdiv-res"><h2 class="h3">Por sócio <span class="sub">(líquido: valor menos imposto e fornecedor)</span></h2><table class="atable"><thead><tr><th>Sócio</th><th class="num">A receber</th><th class="num">Atrasado</th><th class="num">${comPer ? 'Recebido no período' : 'Recebido no mês'}</th></tr></thead><tbody>
+    ${ks.map(k => `<tr class="nohover"><td>${k ? `<span class="fdiv-nm">${U[k] ? av(k, true, true) : ''}<b>${esc(nomeSocio(k))}</b></span>` : '<span class="sub">Sem divisão (não soma 100%)</span>'}</td><td class="num">${brl0(A[k] || 0)}</td><td class="num">${brl0(L[k] || 0)}</td><td class="num">${brl0(P[k] || 0)}</td></tr>`).join('')}</tbody></table></div>`; }
+// CSV de recebíveis com uma coluna por sócio
+function finCsvRec(){ const RS = [...S.recs].sort((a, b) => (a.previsao || '').localeCompare(b.previsao || '')), PT = RS.map(partesDe), socs = [...new Set(PT.flatMap(o => Object.keys(o)))].sort((a, b) => nomeSocio(a).localeCompare(nomeSocio(b), 'pt'));
+  csvDown(`recebiveis-${TODAY}.csv`, ['Cliente', 'Serviço', 'Empreendimento', 'Proposta', 'Parcela', 'Condição', 'Previsão', 'Status', 'NF/ND', 'Emissão', 'Pagamento', 'Bruto', 'Imposto %', 'Desembolso', 'Líquido', ...socs.map(k => 'Líquido ' + nomeSocio(k))],
+    RS.map((r, i) => [r.cliente, r.servico, r.empreendimento, r.codigo, r.tipo === 'reembolso' ? 'reembolso' : `${r.parcela}/${r.deTotal}`, r.condicao, fmtDateBR(r.previsao), (RST[r.status] || {}).l || r.status, r.nf || r.numeroND, fmtDateBR(r.emissao), fmtDateBR(r.dataPagamento), nBR(r.valorBruto), nBR(r.imposto), nBR(desembolsoDe(r)), nBR(liquidoDe(r)), ...socs.map(k => nBR(PT[i][k] || 0))])); }
+// alterações nos campos de %
+document.addEventListener('input', e => { const t = e.target; if(!t.matches) return;
+  if(t.matches('#layer [data-fdiv]') && finEdit){ e.stopPropagation(); const box = t.closest('[data-fdivbox]'); divSomaAtualiza(box, 'data-fdiv'); finEdit.o.divisao = divLer(box, 'data-fdiv'); }
+  else if(t.matches('#drawer [data-pdiv]')){ e.stopPropagation(); divSomaAtualiza(t.closest('[data-pdivbox]'), 'data-pdiv'); } }, true);
+document.addEventListener('change', e => { const t = e.target; if(!t.matches || !t.matches('#drawer [data-pdiv]')) return; e.stopPropagation();
+  const p = ui.drawer && rawProp(ui.drawer.id); if(!p) return; const d = divLer(t.closest('[data-pdivbox]'), 'data-pdiv'), s = divSoma(d);
+  if(Math.abs(s - 100) > 0.01){ toast('A divisão precisa somar 100% (está em ' + String(s).replace('.', ',') + '%)'); return; }
+  p.divisao = d; propLog(p, 'definiu a divisão entre sócios: ' + Object.keys(d).map(k => first(k) + ' ' + d[k] + '%').join(', ')); save(); renderDrawer(); toast('Divisão salva'); }, true);
+document.addEventListener('click', e => { const t = e.target; if(!t.closest) return;
+  if(t.closest('#layer [data-fdivreset]') && finEdit){ e.stopPropagation(); lerFin(); delete finEdit.o.divisao; recModalHtml(); return; }
+  if(t.closest('#drawer [data-pdivreset]')){ e.stopPropagation(); const p = ui.drawer && rawProp(ui.drawer.id); if(!p) return; delete p.divisao; propLog(p, 'voltou a usar a divisão padrão do espaço'); save(); renderDrawer(); } }, true);
+
 const fpill = (l, c, b) => `<span class="fpill" style="${tomVars(b, c, tomMix(c, .25, '#FFFFFF'))}">${stIco(l)}${esc(l)}</span>`;
 const recPill = r => { const s = RST[r.status] || RST['a faturar']; return fpill(s.l, s.c, s.b); };
 const PAG_ST = {conta:{'a pagar':'A pagar', agendado:'Agendado', pago:'Pago', cancelado:'Cancelado'}, forn:{'a pagar':'Pedido recebido', agendado:'Agendado', pago:'Pago', cancelado:'Cancelado'}};
@@ -8449,7 +8525,7 @@ function garantirRecebiveis(p){ if(!p || recsDaProp(p.id).length || !docTotal(p.
 function finPropHtml(p){
   const recs = recsDaProp(p.id), fs = (S.pags || []).filter(x => x.tipo === 'forn' && x.propostaId === p.id), total = docTotal(p.doc);
   const recTot = recs.filter(r => r.status !== 'cancelada').reduce((a, r) => a + numBR(r.valorBruto), 0);
-  return `<div class="sect"><h3>Recebíveis</h3>${recs.length ? `<div style="overflow:auto"><table class="atable" style="min-width:560px"><thead><tr><th>Parcela</th><th>Previsão</th><th class="num">Bruto</th><th class="num">Líquido</th><th>Status</th><th>NF</th></tr></thead><tbody>
+  return `${divPropHtml(p)}<div class="sect"><h3>Recebíveis</h3>${recs.length ? `<div style="overflow:auto"><table class="atable" style="min-width:560px"><thead><tr><th>Parcela</th><th>Previsão</th><th class="num">Bruto</th><th class="num">Líquido</th><th>Status</th><th>NF</th></tr></thead><tbody>
       ${recs.map(r => `<tr data-rec="${r.id}"><td>${r.parcela}/${r.deTotal}<div class="sub">${esc(r.condicao || '')}</div></td><td>${fmtDateBR(r.previsao) || '—'}${typeof prevTag === 'function' ? prevTag(r) : ''}</td><td class="num">${brl(numBR(r.valorBruto))}</td><td class="num">${brl(liquidoDe(r))}</td><td>${recPill(r)}</td><td>${esc(r.nf || '—')}</td></tr>`).join('')}</tbody></table></div>${typeof prevBotao === 'function' ? prevBotao(p, recs) : ''}
       ${Math.abs(recTot - total) > 0.01 ? `<div class="banner" style="margin:10px 0 0">O total dos recebíveis (${brl(recTot)}) difere do valor atual da proposta (${brl(total)}). Ajuste no Financeiro, se for o caso.</div>` : ''}`
     : p.status === 'aprovada' ? `<div class="banner">A proposta está aceita, mas ainda não há recebíveis.</div><button class="btn primary sm" data-recgerar>Gerar recebíveis agora</button>`
@@ -8521,6 +8597,7 @@ function finReceber(){
   const linhaRep = a => `<td class="num">${brl(sum(a, r => numBR(r.valorBruto)))}</td><td class="num">${brl(sum(a, r => numBR(r.valorBruto) * numBR(r.imposto) / 100))}</td><td class="num">${brl(sum(a, desembolsoDe))}</td><td class="num"><b>${brl(sum(a, liquidoDe))}</b></td>`;
   return `<div class="filters fin-tipo"><div class="seg sm">${[['', 'Tudo'], ['nf', 'Notas fiscais'], ['nd', 'Reembolsos (ND)']].map(([k, l]) => `<button data-frtipo="${k}" class="${f.tipo === k ? 'on' : ''}"${k === 'nd' ? ' title="Notas de débito (reembolsos)"' : ''}>${l}</button>`).join('')}</div></div>
     <div class="alerts fkpis">${kp}</div>
+    ${divResumoHtml(open, late, pagosMes, comPer)}
     ${late.length ? `<div class="faging" role="group" aria-label="Inadimplência por tempo de atraso"><span class="faging-t">Inadimplência</span>${FIN_AGING.map(([k, l]) => { const a = ag[k] || []; return `<button type="button" data-fag="rec|${k}" class="${f.aging === k ? 'on' : ''}" aria-pressed="${f.aging === k}" ${a.length ? '' : 'disabled'}><span>${l}</span><b>${brl(sum(a, r => numBR(r.valorBruto)))}</b><small>${a.length}</small></button>`; }).join('')}</div>` : ''}
     <div class="fchips">${finChips(chips.map(([k, l]) => [k, l, cnt(k)]), f.st, k => `data-frst="${k}"`)}</div>
     <div class="filters"><input type="search" id="frq" placeholder="Buscar por cliente, serviço, empreendimento, NF…" value="${esc(f.q)}">${finPeriodoHtml('rec', f, [['prev', 'Previsão'], ['pag', 'Pagamento'], ['emis', 'Emissão da NF']], meses)}
@@ -8529,7 +8606,7 @@ function finReceber(){
       ${list.length ? list.map(r => { const lt = isLate(r), re = r.tipo === 'reembolso', ab = recOpen(r);
         return `<tr data-rec="${r.id}" class="${lt ? 'flate' : ''}"><td><b>${esc(r.cliente || '—')}</b>${re ? ' <span class="ftag nd">reembolso</span>' : ''}<div class="sub">${esc([r.servico, r.empreendimento].filter(Boolean).join(' | ') || '—')}${r.codigo ? ' | ' + esc(r.codigo) : ''}</div></td>
           <td>${re ? `pago por ${esc(r.pagoPor || '—')}${r.despesaPagaEm ? `<div class="sub">em ${fmtDateBR(r.despesaPagaEm)}</div>` : ''}` : `${r.parcela || 1}/${r.deTotal || 1}<div class="sub">${esc(r.condicao || '')}</div>`}</td>
-          <td>${fmtDateBR(r.previsao) || '—'}${typeof prevTag === 'function' ? prevTag(r) : ''}${finDue(r.previsao, ab)}${lt && !r.previsao ? '<span class="fdue atr">NF atrasada</span>' : ''}</td><td class="num">${brl(numBR(r.valorBruto))}</td><td class="num">${brl(liquidoDe(r))}</td>
+          <td>${fmtDateBR(r.previsao) || '—'}${typeof prevTag === 'function' ? prevTag(r) : ''}${finDue(r.previsao, ab)}${lt && !r.previsao ? '<span class="fdue atr">NF atrasada</span>' : ''}</td><td class="num">${brl(numBR(r.valorBruto))}</td><td class="num">${brl(liquidoDe(r))}${(dv => Object.keys(dv.d).length ? `<span class="fdiv-row" title="${esc(DIV_FONTE[dv.fonte])}">${divTxt(dv.d)}</span>` : '<span class="fdiv-row">sem divisão</span>')(divDe(r))}</td>
           <td>${recPill(r)}${r.status === 'pago' ? finPagoInfo(r, r.valorBruto) : ''}</td><td>${re && /^https?:/.test(r.linkNota || '') ? `<a class="link" href="${esc(r.linkNota)}" target="_blank" rel="noopener">${r.numeroND ? 'ND ' + esc(r.numeroND) : 'Nota de débito'} ↗</a>` : esc(r.nf || (r.numeroND ? 'ND ' + r.numeroND : '—'))}${r.emissao ? `<div class="sub">${fmtDateBR(r.emissao)}</div>` : ''}</td>${finAcoes('rec', r, ab)}</tr>`; }).join('')
         + `<tr class="ftot"><td colspan="3">${filtrado ? 'Total filtrado' : 'Total'} (${list.length})</td><td class="num">${brl(sum(list, r => numBR(r.valorBruto)))}</td><td class="num">${brl(sum(list, liquidoDe))}</td><td colspan="3"></td></tr>`
       : `<tr class="nohover"><td colspan="8" class="empty">${RT.length ? 'Nenhum recebível com esses filtros.' : 'Nenhum recebível ainda. Eles aparecem aqui quando uma proposta é aceita pelo cliente, ou use <b>Recebível avulso</b>.'}</td></tr>`}</tbody></table></div>
@@ -8617,6 +8694,11 @@ function renderFin(){
   $('#view').innerHTML = `<div class="pagehead"><div><h1>Financeiro</h1><p>Contas a receber, contas a pagar, fornecedores e fluxo de caixa da Mannare.</p></div></div>
     <div class="seg" style="margin-bottom:16px">${b('receber', 'Contas a receber', nLateR)}${b('pagar', 'Contas a pagar', nLateP)}${b('forn', 'Fornecedores', nLateF)}${b('fluxo', 'Fluxo de caixa')}${typeof window.finAgente === 'function' ? b('agente', 'Agente financeiro') : ''}</div>${corpo}`;
 }
+function divFluxoHtml(R, meses, atual){ const lin = meses.map(m => { const o = {}; R.filter(r => r.status === 'pago' ? (r.dataPagamento || '').slice(0, 7) === m : (r.previsao || '').slice(0, 7) === m).forEach(r => { const pt = partesDe(r); Object.keys(pt).forEach(k => { o[k] = round2((o[k] || 0) + pt[k]); }); }); return {m, o}; });
+  const ks = [...new Set(lin.flatMap(l => Object.keys(l.o)))].sort((a, b) => nomeSocio(a).localeCompare(nomeSocio(b), 'pt')); if(!ks.length) return '';
+  return `<h2 class="h3" style="margin:22px 0 8px">Entradas por sócio <span class="sub">(líquido; meses passados: recebido; próximos: a receber)</span></h2><div class="blk" style="padding:0;overflow:auto"><table class="atable"><thead><tr><th>Mês</th>${ks.map(k => `<th class="num">${esc(U[k] ? first(k) : k)}</th>`).join('')}</tr></thead><tbody>
+    ${lin.map(l => `<tr class="nohover" style="${l.m === atual ? 'background:var(--azul-10)' : ''}"><td><b>${fmtMes(l.m)}</b></td>${ks.map(k => `<td class="num">${brl0(l.o[k] || 0)}</td>`).join('')}</tr>`).join('')}
+    <tr class="ftot"><td>Total</td>${ks.map(k => `<td class="num">${brl0(round2(lin.reduce((x, l) => x + (l.o[k] || 0), 0)))}</td>`).join('')}</tr></tbody></table></div>`; }
 function finFluxo(){
   const R = (S.recs || []).filter(r => r.status !== 'cancelada'), P = (S.pags || []).filter(x => x.status !== 'cancelado'), base = TODAY.slice(0, 7), s = (a, fn) => a.reduce((x, y) => x + fn(y), 0);
   let acum = 0; const rows = [];
@@ -8628,6 +8710,7 @@ function finFluxo(){
   return `<p class="sub" style="margin:-4px 0 12px">Entradas pelo valor bruto dos recebíveis (sem descontar impostos). Saídas: contas a pagar e fornecedores. Meses passados mostram o realizado; os próximos, o previsto.</p>
     <div class="blk" style="padding:0;overflow:auto"><table class="atable"><thead><tr><th>Mês</th><th class="num">Recebido</th><th class="num">A receber</th><th class="num">Pago</th><th class="num">A pagar</th><th class="num">Saldo do mês</th><th class="num">Acumulado</th></tr></thead><tbody>
       ${rows.map(r => `<tr class="nohover" style="${r.m === base ? 'background:var(--azul-10)' : ''}"><td><b>${fmtMes(r.m)}</b>${r.m === base ? ' <span class="sub">(atual)</span>' : ''}</td><td class="num">${brl0(r.recR)}</td><td class="num">${brl0(r.recP)}</td><td class="num">${brl0(r.pagR)}</td><td class="num">${brl0(r.pagP)}</td><td class="num" style="${neg(r.saldo)}"><b>${brl(r.saldo)}</b></td><td class="num" style="${neg(r.acum)}">${brl(r.acum)}</td></tr>`).join('')}</tbody></table></div>
+    ${divFluxoHtml(R, rows.map(r => r.m), base)}
     ${semData.length ? `<div class="banner" style="margin-top:14px">${semData.length} recebível(is) em aberto sem data de previsão (${brl(s(semData, r => numBR(r.valorBruto)))}) não entram no fluxo. <a class="link" data-frsemdata>Ver quais são</a></div>` : ''}`;
 }
 
@@ -8655,6 +8738,7 @@ function recModalHtml(){
         ${finInp('nf', re ? 'Nº da nota de débito' : 'Nº da NF', re ? (r.numeroND || r.nf) : r.nf)}${finInp('emissao', 'Emissão', r.emissao, 'type="date"')}${finInp('dataPagamento', 'Data do pagamento', r.dataPagamento, 'type="date"')}${finCamposBaixa(r)}</div>
       <datalist id="dlCliFin">${[...new Set([...(S.clis || []).map(c => c.nome), ...(S.recs || []).map(x => x.cliente)].filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
       ${lig > 0.004 ? `<p class="hint" style="margin:0 0 10px">Inclui ${brl(lig)} de pedidos de fornecedor vinculados a esta parcela.</p>` : ''}
+      ${divRecHtml(r)}
       <label class="f">Observações<textarea data-fe="obs" rows="2">${esc(r.obs || '')}</textarea></label>
       ${novo ? finRepHtml() : ''}
       ${p ? `<p class="sub" style="margin:12px 0 0">Proposta <a class="link" data-recprop="${p.id}">${esc(p.codigo)}</a></p>` : ''}
@@ -8713,6 +8797,7 @@ function salvarFin(){
   if(!rec){ o.descricao = String(o.descricao || '').toUpperCase(); if(!o.descricao){ avisoCampo($('[data-fe="descricao"]'), 'Informe a descrição'); return; } if(!numBR(o.valor)){ avisoCampo($('[data-fe="valor"]'), 'Informe o valor'); return; }
     if(o.tipo === 'conta'){ o.propostaId = ''; o.recebivelId = ''; } if(!o.reembolso) o.pagoPor = ''; }
   if(rec && !numBR(o.valorBruto)){ avisoCampo($('[data-fe="valorBruto"]'), 'Informe o valor bruto'); return; }
+  if(rec && o.divisao){ const sd = divSoma(o.divisao); if(!sd) delete o.divisao; else if(Math.abs(sd - 100) > 0.01){ toast('A divisão entre sócios precisa somar 100% (está em ' + String(sd).replace('.', ',') + '%)'); return; } }
   if((o.status === 'pago') && !o.dataPagamento) o.dataPagamento = TODAY;
   if(!ant) finLog(o, rec ? 'recebível avulso criado' : 'lançado'); else if(stAnt !== o.status) finLog(o, `status: ${stAnt} → ${o.status}`);
   const rep = finEdit.novo && $('#layer [data-ferep]') && $('#layer [data-ferep]').checked ? Math.max(2, Math.min(36, parseInt(($('#layer [data-ferepn]') || {}).value) || 2)) : 1;
@@ -8747,8 +8832,7 @@ function finClick(e, tg){
   if((el = tg.closest('[data-pagnovo]'))){ pagModal(null, el.dataset.pagnovo); return true; }
   if((el = tg.closest('[data-rec]')) && !tg.closest('a')){ recModal(el.dataset.rec); return true; }
   if((el = tg.closest('[data-pag]'))){ pagModal(el.dataset.pag); return true; }
-  if(tg.closest('[data-frcsv]')){ csvDown(`recebiveis-${TODAY}.csv`, ['Cliente', 'Serviço', 'Empreendimento', 'Proposta', 'Parcela', 'Condição', 'Previsão', 'Status', 'NF/ND', 'Emissão', 'Pagamento', 'Bruto', 'Imposto %', 'Desembolso', 'Líquido'],
-    [...S.recs].sort((a, b) => (a.previsao || '').localeCompare(b.previsao || '')).map(r => [r.cliente, r.servico, r.empreendimento, r.codigo, r.tipo === 'reembolso' ? 'reembolso' : `${r.parcela}/${r.deTotal}`, r.condicao, fmtDateBR(r.previsao), (RST[r.status] || {}).l || r.status, r.nf || r.numeroND, fmtDateBR(r.emissao), fmtDateBR(r.dataPagamento), nBR(r.valorBruto), nBR(r.imposto), nBR(desembolsoDe(r)), nBR(liquidoDe(r))])); return true; }
+  if(tg.closest('[data-frcsv]')){ finCsvRec(); return true; }
   if((el = tg.closest('[data-fpcsv]'))){ const t = el.dataset.fpcsv, rows = S.pags.filter(x => (x.tipo || 'conta') === t).sort((a, b) => (a.vencimento || '').localeCompare(b.vencimento || ''));
     if(t === 'conta') csvDown(`contas-a-pagar-${TODAY}.csv`, ['Descrição', 'Categoria', 'Vencimento', 'Valor', 'Status', 'Pagamento', 'Recorrente', 'Reembolso', 'Pago por', 'Obs.'], rows.map(x => [x.descricao, x.categoria, fmtDateBR(x.vencimento), nBR(x.valor), PAG_ST.conta[x.status] || x.status, fmtDateBR(x.dataPagamento), x.recorrente ? 'sim' : '', x.reembolso ? 'sim' : '', x.pagoPor ? (U[x.pagoPor] || {}).nome || x.pagoPor : '', x.obs]));
     else csvDown(`fornecedores-${TODAY}.csv`, ['Serviço', 'Fornecedor', 'E-mail', 'WhatsApp', 'Empreendimento', 'Parcela', 'Pedido', 'Vencimento', 'Valor', 'Status', 'Pagamento', 'Proposta', 'Obs.'], rows.map(x => [x.descricao, x.fornecedor, x.email, x.whatsapp, x.empreendimento, x.parcela, fmtDateBR(x.dataPedido), fmtDateBR(x.vencimento), nBR(x.valor), PAG_ST.forn[x.status] || x.status, fmtDateBR(x.dataPagamento), (rawProp(x.propostaId) || {}).codigo || '', x.obs]));
@@ -15134,6 +15218,19 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       + '<p class="cg-sub" style="margin:0">Todos os escolhidos precisam aprovar. Sem ninguém marcado, aparece o aprovador padrão do núcleo.</p>'
       + '<div class="cg-df"><button class="btn" data-tbx>Cancelar</button><span class="spacer"></span><button class="btn primary" data-apcfgok="' + id + '">Salvar</button></div>', 'ap-dlg');
   }
+  /* UX-D8: divisão padrão do financeiro por espaço */
+  function divCfgModal(id){
+    var e = E.espPorId(id), pad = divPadraoEsp(id), ids = sociosDoEsp(id).concat(Object.keys(pad.d)).filter(function(x, i, a){ return a.indexOf(x) === i; });
+    abrirOv('<div class="cg-dh"><div><div class="cg-eyebrow">Divisão do financeiro</div><h2>' + esc(e.nome) + '</h2></div><button class="x" data-tbx aria-label="Fechar">✕</button></div>'
+      + '<p class="cg-sub" style="margin:0">Percentual de cada sócio sobre o líquido dos recebíveis deste espaço (valor menos imposto e fornecedor). Cada proposta pode ter uma divisão própria, na aba <b>Financeiro</b> da proposta. Reembolso fica 100% com quem pagou.</p>'
+      + (pad.fonte === 'sugerida' ? '<p class="cg-sub" style="margin:0"><b>Ainda não definido:</b> abaixo está a sugestão em partes iguais. Confira e salve.</p>' : '')
+      + '<div data-divcfgbox>' + divCampos('data-divcfg', ids, pad.d) + '</div>'
+      + '<div class="cg-df"><button class="btn" data-tbx>Cancelar</button><span class="spacer"></span><button class="btn primary" data-divcfgok="' + id + '">Salvar</button></div>', 'ap-dlg');
+  }
+  function salvarDivCfg(id){ var box = ov.querySelector('[data-divcfgbox]'), d = divLer(box, 'data-divcfg'), s = divSoma(d);
+    if(Math.abs(s - 100) > 0.01){ toast('A divisão precisa somar 100% (está em ' + String(s).replace('.', ',') + '%)'); return; }
+    var l = E.lista().map(function(x){ return Object.assign({}, x); }), e = l.find(function(x){ return x.id === id; }); e.divisao = d; S.cfg.espacos = l; save(); fechar(); render(); toast('Divisão salva'); }
+  document.addEventListener('input', function(ev){ var t = ev.target; if(ov && t.matches && t.matches('[data-divcfg]')) divSomaAtualiza(ov.querySelector('[data-divcfgbox]'), 'data-divcfg'); }, true);
   function salvarAprovCfg(id){ var ap = [].slice.call(ov.querySelectorAll('[data-apcfg]:checked')).map(function(x){ return x.value; }), rg = (ov.querySelector('[name="apRegra"]:checked') || {}).value || 'todos';
     var l = E.lista().map(function(x){ return Object.assign({}, x); }), e = l.find(function(x){ return x.id === id; }); e.aprovadores = ap; e.regraAprov = rg; S.cfg.espacos = l; save(); fechar(); render(); toast(ap.length ? 'Aprovadores salvos' : 'Aprovação normal'); }
 
@@ -15146,8 +15243,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       if(t.closest('[data-tbwr]')){ salvarTimb(timbEsp, {cab:WR_TIMB.cab, rod:WR_TIMB.rod, estilo:'faixa', arquivo:'Proposta WR (BMM · Vértis · Mannare)'}); return; }
       if(t.closest('[data-tbdel]')){ E.setTimb(timbEsp, {cab:'', rod:'', em:nowISO(), por:me}); save(); timbModal(timbEsp); toast('Voltou ao timbrado da Mannare'); return; }
       if((el = t.closest('[data-apcfgok]'))){ salvarAprovCfg(el.dataset.apcfgok); return; }
+      if((el = t.closest('[data-divcfgok]'))){ salvarDivCfg(el.dataset.divcfgok); return; }
       return; }
     if((el = t.closest('[data-tbopen]'))){ ev.stopPropagation(); var m = document.querySelector('.esp-menu'); if(m) m.remove(); var o2 = document.querySelector('.cg-ov'); if(o2 && o2 !== ov) o2.remove(); timbModal(el.dataset.tbopen); return; }
+    if((el = t.closest('[data-divopen]'))){ ev.stopPropagation(); var o4 = document.querySelector('.cg-ov'); if(o4 && o4 !== ov) o4.remove(); divCfgModal(el.dataset.divopen); return; }
     if((el = t.closest('[data-apopen]'))){ ev.stopPropagation(); var o3 = document.querySelector('.cg-ov'); if(o3 && o3 !== ov) o3.remove(); aprovarCfgModal(el.dataset.apopen); return; }
   }, true);
   document.addEventListener('change', function(ev){ var t = ev.target; if(!t.matches || !ov) return;
@@ -15168,7 +15267,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   var obs = new MutationObserver(function(){
     var m = document.querySelector('.esp-menu'); if(m && !m.querySelector('[data-tbopen]')){ var at = E.ativo(); if(at !== 'todos' && podeTimb(at)) m.insertAdjacentHTML('beforeend', '<hr><button data-tbopen="' + at + '"><span><b>Timbrado do espaço</b><em>Cabeçalho e rodapé dos documentos</em></span></button>'); }
     document.querySelectorAll('.esp-dlg .esp-it').forEach(function(it){ if(it.querySelector('.esp-acts')) return; var inp = it.querySelector('[data-espnome]'); if(!inp) return; var id = inp.dataset.espnome, e = E.espPorId(id), n = (e.aprovadores || []).length;
-      it.insertAdjacentHTML('beforeend', '<div class="esp-acts"><button class="btn sm" data-apopen="' + id + '">Aprovadores' + (n ? ' (' + n + ')' : '') + '</button>' + (id !== 'mannare' ? '<button class="btn sm" data-tbopen="' + id + '">Timbrado' + (E.timb(id) && (E.timb(id).cab || E.timb(id).rod) ? ' ✓' : '') + '</button>' : '') + '</div>'); });
+      it.insertAdjacentHTML('beforeend', '<div class="esp-acts"><button class="btn sm" data-apopen="' + id + '">Aprovadores' + (n ? ' (' + n + ')' : '') + '</button><button class="btn sm" data-divopen="' + id + '">Divisão' + (e.divisao && divSoma(e.divisao) ? ' ✓' : '') + '</button>' + (id !== 'mannare' ? '<button class="btn sm" data-tbopen="' + id + '">Timbrado' + (E.timb(id) && (E.timb(id).cab || E.timb(id).rod) ? ' ✓' : '') + '</button>' : '') + '</div>'); });
   });
   obs.observe(document.body, {childList:true, subtree:true});
 })();
