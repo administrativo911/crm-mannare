@@ -6677,8 +6677,17 @@ function rtLimpa(html){
   const doc = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
   const walk = n => { [...n.childNodes].forEach(c => {
     if(c.nodeType === 1){
+      if(/^(STYLE|SCRIPT|META|TITLE|LINK|HEAD|XML|TEMPLATE|NOSCRIPT)$/.test(c.tagName)){ c.remove(); return; }   // UX-D12
       if(!RT_TAGS[c.tagName]){ c.replaceWith(...c.childNodes); walk(n); return; }
       let el = c; if(el.tagName === 'FONT'){ const sp = doc.createElement('span'), cor = el.getAttribute('color'); if(cor) sp.setAttribute('style', 'color:' + cor); sp.append(...el.childNodes); el.replaceWith(sp); el = sp; }
+      const sty = el.getAttribute('style') || '', fw = (/font-weight\s*:\s*([^;]+)/i.exec(sty) || [])[1], fst = (/font-style\s*:\s*([^;]+)/i.exec(sty) || [])[1], tdc = (/text-decoration(?:-line)?\s*:\s*([^;]+)/i.exec(sty) || [])[1];
+      const pesado = fw && (/bold/i.test(fw) || parseInt(fw, 10) >= 600), leve = fw && (/normal|lighter/i.test(fw) || (parseInt(fw, 10) > 0 && parseInt(fw, 10) < 600));
+      if(/^(B|STRONG)$/.test(el.tagName) && leve){ el.replaceWith(...el.childNodes); walk(n); return; }   // o Google Docs embrulha tudo num <b> "normal"
+      const envolve = tag => { const w = doc.createElement(tag); w.append(...el.childNodes); el.appendChild(w); };
+      if(pesado && !/^(B|STRONG|H1|H2|H3)$/.test(el.tagName)) envolve('b');
+      if(fst && /italic|oblique/i.test(fst) && !/^(I|EM)$/.test(el.tagName)) envolve('i');
+      if(tdc && /underline/i.test(tdc) && !/^(U|A)$/.test(el.tagName)) envolve('u');
+      if(tdc && /line-through/i.test(tdc) && !/^(S|STRIKE|DEL)$/.test(el.tagName)) envolve('s');
       const st = rtEstilo(el.getAttribute('style')), href = el.getAttribute('href') || '', cls = el.getAttribute('class') || '';
       [...el.attributes].forEach(a => el.removeAttribute(a.name));
       if(st) el.setAttribute('style', st);
@@ -8102,7 +8111,8 @@ async function pdfDoDocumento(d){
     const cortes = [0]; let y = 0;
     while(y + AREA < total){ const lim = y + AREA; let c = 0; for(const t of cand){ if(t > y + 60 && t <= lim) c = t; else if(t > lim) break; } y = c || lim; cortes.push(y); }
     const cv = await html2canvas(main, {scale:Math.max(1, Math.min(S2, Math.sqrt(15e6 / (W * total)))),   // propostas longas: resolução menor para caber no limite de memória do iPhone
-      backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:W, width:main.offsetWidth, height:total});
+      backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:W, width:main.offsetWidth, height:total,
+      onclone:cd => cd && cd.fonts && cd.fonts.ready ? cd.fonts.ready.then(() => new Promise(ok => setTimeout(ok, 120))) : null});
     const k = cv.width / main.offsetWidth, pdf = new window.jspdf.jsPDF({orientation:'portrait', unit:'mm', format:'a4', compress:true});
     const hh = hdr ? hdr.getBoundingClientRect().height : 0, fh = ftr ? ftr.getBoundingClientRect().height : 0;
     for(let i = 0; i < cortes.length; i++){
@@ -19082,6 +19092,11 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       if(y === 'ul') cmd('insertUnorderedList'); else if(y === 'ol') cmd('insertOrderedList'); else if(y === 'chk') checklist(); else bloco(y); }
   }, true);
   document.addEventListener('keyup', function(e){ if(e.target.closest && e.target.closest('.rt-area')) estado(); });
+  document.addEventListener('paste', function(e){ var a = e.target.closest && e.target.closest('.rt-area[contenteditable="true"]'); if(!a || !e.clipboardData) return;
+    var h = e.clipboardData.getData('text/html'), t = e.clipboardData.getData('text/plain'); e.preventDefault(); alvo = a.closest('[data-rted]');
+    if(h){ var m = /<!--StartFragment-->([\s\S]*?)<!--EndFragment-->/.exec(h); document.execCommand('insertHTML', false, rtLimpa((m ? m[1] : h).replace(/<!--[\s\S]*?-->/g, ''))); }
+    else document.execCommand('insertText', false, t);
+    sync(a); estado(); }, true);
   window.addEventListener('scroll', function(e){ if(!pop || (e.target && e.target.nodeType === 1 && pop.contains(e.target))) return; var b = pop._btn; if(!b || !document.contains(b)){ fecharPop(); return; } var r = b.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight){ fecharPop(); return; } posPop(b); }, true);
   window.cgRt = {varre:varre};
 })();
