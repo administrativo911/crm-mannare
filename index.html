@@ -7944,7 +7944,7 @@ function editorProposta(p, ok){
       <div class="prow"><button class="btn sm" data-pzadd>${ic('mais', 'sm')} Etapa</button></div>
       <label class="f" style="margin-top:10px">Observação abaixo da tabela (opcional)<textarea class="inp" data-pz="obs" rows="2" placeholder="Ex.: Os prazos são contados a partir do protocolo e não incluem o tempo de análise dos órgãos públicos.">${esc(pz.obs || '')}</textarea></label>` : '<p class="sub" style="margin:0">Marque para incluir uma tabela com as etapas e os prazos estimados.</p>'}</div>
   <div class="psecbar">ASSINAM PELA CONTRATADA</div>
-  <div class="psigners">${USERS.map(u => `<label class="psigner ${(p.signatarios || []).includes(u.id) ? 'on' : ''}"><input type="checkbox" data-psig="${u.id}" ${(p.signatarios || []).includes(u.id) ? 'checked' : ''}>${av(u.id, true)}<span><b>${esc(u.nome)}</b><br><span class="sub">${assin[u.id] ? '<span style="color:#067647">assinatura cadastrada</span>' : 'sem assinatura (linha em branco no PDF)'}</span></span></label>`).join('')}</div>
+  <div class="psigners">${USERS.filter(u => { try{ const E = window.cgEspaco; return !E || !E.podeAssinar || E.podeAssinar(u.id, E.espDe('proposta', p) || 'mannare'); }catch(_){ return true; } }).map(u => `<label class="psigner ${(p.signatarios || []).includes(u.id) ? 'on' : ''}"><input type="checkbox" data-psig="${u.id}" ${(p.signatarios || []).includes(u.id) ? 'checked' : ''}>${av(u.id, true)}<span><b>${esc(u.nome)}</b><br><span class="sub">${assin[u.id] ? '<span style="color:#067647">assinatura cadastrada</span>' : 'sem assinatura (linha em branco no PDF)'}</span></span></label>`).join('')}</div>
   <p class="hint">As assinaturas são cadastradas em Integrações › Assinaturas no PDF e só entram no PDF da proposta aprovada.</p>
   ${dlHtml()}`;
 }
@@ -15016,7 +15016,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   window.cgEspaco = {ativo:function(){ return ativo; }, interno:interno, lista:lista, meus:function(){ return meus(); }, acessiveis:function(){ return acessiveis(); },
     espDe:function(t, o){ return espDe(t, o); }, espPorId:function(id){ return espPorId(id); }, timb:function(id){ return ESP.timb[id] || null; }, setTimb:function(id, v){ ESP.timb[id] = v; },
     membros:function(id){ return (S.equipe || []).filter(function(r){ var e = espacosDoRow(r); return e.indexOf('mannare') >= 0 || e.indexOf(id) >= 0; }).map(function(r){ return String(r.email).toLowerCase(); }); },
-    parceiros:function(id){ return parceirosDe(id); }, avisar:function(a, b, c, d, e){ return avisar(a, b, c, d, e); }, caixaHide:{} };
+    parceiros:function(id){ return parceirosDe(id); }, podeAssinar:function(id, esp){ return podeAssinar(id, esp); }, avisar:function(a, b, c, d, e){ return avisar(a, b, c, d, e); }, caixaHide:{} };
 
   /* ---------- a que espaço pertence cada documento ---------- */
   var procM = function(id){ return id && ((M && M.procs) || S.procs || []).find(function(p){ return p.id === id; }); };
@@ -15137,6 +15137,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   }
 
   /* ---------- aprovação do parceiro (propostas e financeiro) ---------- */
+  /* UX-D15: quem pode assinar a proposta de cada espaço. No espaço Mannare só assina quem é da Mannare; num espaço com parceiro, a Mannare e o parceiro daquele espaço.
+     Quem é parceiro de outro espaço (ex.: Bruno, da BMM) não sai no PDF da Mannare, mesmo que esteja marcado numa proposta antiga. */
+  function podeAssinar(id, esp){ var r = (S.equipe || []).find(function(x){ return String(x.email || '').toLowerCase() === String(id).toLowerCase(); }); if(!r || !Array.isArray(r.espacos)) return true;
+    return r.espacos.indexOf('mannare') >= 0 || (!!esp && esp !== 'mannare' && r.espacos.indexOf(esp) >= 0); }
   function parceirosDe(esp){ return (S.equipe || []).filter(function(r){ var e = espacosDoRow(r); return e.indexOf(esp) >= 0 && e.indexOf('mannare') < 0; }).map(function(r){ return String(r.email).toLowerCase(); }); }
   var souParceiro = function(esp){ return !interno() && meus().indexOf(esp) >= 0; };
   function assinatura(k, o){ var s = k === 'prop' ? (typeof hashProp === 'function' ? hashProp(o) : J(o.doc || {})) : J([o.valorBruto, o.valor, o.vencimento, o.previsao, o.imposto, o.desembolso, o.descricao, o.status === 'cancelado']);
@@ -15384,7 +15388,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   // bloco de assinaturas com a qualificação de cada um (empresa e CNPJ de quem assina)
   function qualDe(id, esp){ var t = (esp && esp !== 'mannare' && E.timb(esp)) || {}, q = (t.quals || {})[id] || {}, u = U[id] || {}, parc = esp && E.parceiros(esp).indexOf(id) >= 0, emp = parc && t.empresa && t.empresa.razao ? t.empresa : EMPRESA;
     return {razao:q.razao || emp.razao, cnpj:q.cnpj || emp.cnpj, cargo:q.cargo || u.cargo || '', email:q.email || u.email || '', tel:q.tel || u.tel || '', img:(S.assin || {})[id] || (t.assin || {})[id] || ''}; }
-  function assinaturas(p, minuta, esp){ var ids = (p.signatarios || []).filter(function(id){ return U[id]; });
+  function assinaturas(p, minuta, esp){ var ids = (p.signatarios || []).filter(function(id){ return U[id] && E.podeAssinar(id, esp || 'mannare'); });
     return ids.map(function(id){ var q = qualDe(id, esp), u = U[id];
       return '<div class="sg"><div class="sigbox">' + (!minuta && q.img ? '<img src="' + q.img + '" alt="">' : '') + '</div><div class="ln"></div><div class="rz">' + esc(q.razao) + '</div>' + (q.cnpj ? '<div>' + (ehCPF(q.cnpj) ? 'CPF' : 'CNPJ') + ' nº ' + esc(q.cnpj) + '</div>' : '') + '<div class="nm">' + esc(u.nome) + '</div>'
         + (q.cargo ? '<div class="ct">' + PICON.user + ' ' + esc(q.cargo) + '</div>' : '') + (q.email ? '<div class="ct">' + PICON.mail + ' ' + esc(q.email) + '</div>' : '') + (q.tel ? '<div class="ct">' + PICON.phone + ' ' + esc(q.tel) + '</div>' : '') + '</div>'; }).join(''); }
