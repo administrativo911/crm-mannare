@@ -8034,6 +8034,9 @@ table.val.prz th.w{width:62mm;line-height:1.25}
 table.val.prz th{font-size:9pt;padding:1.8mm 4mm}
 table.val.prz td{text-transform:uppercase;padding:1.5mm 4mm}
 .close{break-inside:avoid;page-break-inside:avoid;padding-top:8mm}
+/* UX-D18: quebras de página na impressão */
+table.val thead{display:table-header-group}table.val tr{break-inside:avoid;page-break-inside:avoid}table.val tr.gh,h3,.rtx h1,.rtx h2,.rtx h3{break-after:avoid;page-break-after:avoid}table.val tr.gs,table.val tr.tot{break-before:avoid;page-break-before:avoid}
+p,li{orphans:3;widows:3}p:has(> b:only-child),p:has(> u:only-child > b:only-child),p:has(> strong:only-child){break-after:avoid;page-break-after:avoid}
 .close .att{font-style:italic;margin-bottom:5mm}
 .sigs{display:grid;grid-template-columns:1fr 1fr;gap:16mm 10mm;line-height:1.35;font-size:9.5pt}
 .sigs.one{grid-template-columns:1fr}
@@ -8133,51 +8136,138 @@ async function pdfPrepara(d){
 function pdfRodInfo(img){ const r = {sx:0, l0:-1, l1:-1, cor:'#d9d9de'}; try{ const c = document.createElement('canvas'), w = c.width = img.naturalWidth, h = c.height = img.naturalHeight, x = c.getContext('2d'); x.drawImage(img, 0, 0); const px = x.getImageData(0, 0, w, h).data, tinta = o => px[o + 3] > 20 && (px[o] < 245 || px[o + 1] < 245 || px[o + 2] < 245);
   fora: for(let i = 0; i < w; i++) for(let j = 0; j < h; j++) if(tinta((j * w + i) * 4)){ r.sx = Math.max(0, i - 2); break fora; }
   for(let j = 0; j < h; j++){ let n = 0; for(let i = r.sx; i < w; i++) if(tinta((j * w + i) * 4)) n++; if(n > (w - r.sx) * .8){ if(r.l0 < 0){ r.l0 = j; const o = (j * w + w - 2) * 4; r.cor = 'rgb(' + px[o] + ',' + px[o + 1] + ',' + px[o + 2] + ')'; } r.l1 = j; } else if(r.l0 >= 0) break; } }catch(_){} return r; }
+/* UX-D18: paginação por blocos. Em vez de fatiar a imagem em altura fixa, o CRM mede o documento:
+   - cada linha de texto, linha de tabela, faixa de título e o bloco de assinaturas é um "bloco" que nunca é cortado;
+   - títulos, subtítulos em negrito, cabeçalho de tabela e linha de grupo ficam presos ao que vem depois;
+   - SUBTOTAL e TOTAL ficam presos ao item de cima; parágrafo não deixa uma linha sozinha no pé ou no alto da página;
+   - tabela que continua na página seguinte repete o cabeçalho;
+   - por cima da imagem vai uma camada de texto invisível: o texto do PDF pode ser selecionado, copiado e pesquisado;
+   - cabeçalho, rodapé e marca d'água entram uma vez só no arquivo (o PDF fica bem menor). */
+function pdfBlocos(main, win){
+  const top0 = main.getBoundingClientRect().top, left0 = main.getBoundingClientRect().left, R = r => ({t:r.top - top0, b:r.bottom - top0});
+  const ATOM = 'tr,thead,h2.bar,.title,.date,.to,img,.close,hr,.rtx h1,.rtx h2,.rtx h3,h3';
+  const caixas = [], palavras = [], dentro = (n, sel) => { for(let e = n; e && e !== main; e = e.parentElement) if(e.matches(sel)) return e; return null; }, bloco = n => dentro(n, 'p,li,td,th,div,h1,h2,h3,blockquote,pre') || main;   // só olha dentro do documento (ele fica dentro da tabela da moldura)
+  // 1. blocos inteiros (não podem ser cortados)
+  main.querySelectorAll(ATOM).forEach(e => { if(dentro(e.parentElement, '.close')) return; const r = e.getBoundingClientRect(); if(!r.height) return;
+    const tr = e.tagName === 'TR' ? e : null, tb = tr && tr.closest('table'), emThead = tr && tr.parentElement.tagName === 'THEAD';
+    if(tr && emThead) return;   // a linha do cabeçalho entra junto com o thead
+    const c = Object.assign(R(r), {kn:false, kp:false, tbl:null});
+    if(/^(H2|H3|H1)$/.test(e.tagName) || e.matches('.title,.date,.to,thead')) c.kn = true;   // título fica com o que vem depois
+    if(e.tagName === 'THEAD') c.kn = true;
+    if(tr && !emThead){ c.tbl = tb; if(/\bgh\b/.test(tr.className)) c.kn = true; if(/\b(gs|tot)\b/.test(tr.className)) c.kp = true; }   // grupo preso ao item; subtotal/total presos ao item de cima
+    caixas.push(c); });
+  // 2. linhas de texto (fora dos blocos inteiros) e palavras (para a camada de texto)
+  const linhasDe = new Map(), tw = main.ownerDocument.createTreeWalker(main, NodeFilter.SHOW_TEXT), rg = main.ownerDocument.createRange();
+  for(let n = tw.nextNode(); n; n = tw.nextNode()){
+    const s = n.nodeValue; if(!s || !s.trim()) continue; const el = n.parentElement; if(!el || el.closest('.wm,script,style')) continue;
+    const cs = win.getComputedStyle(el); if(cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const negrito = (parseInt(cs.fontWeight, 10) || 400) >= 600, atomico = !!dentro(el, ATOM), b = bloco(el);
+    const re = /\S+\s*/g; let m;
+    while((m = re.exec(s))){ rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length); const rs = rg.getClientRects(); const r = rs[0]; if(!r || !r.width) continue;
+      const w = {x:r.left - left0, t:r.top - top0, b:r.bottom - top0, w:r.width, txt:m[0], neg:negrito, bl:b}; palavras.push(w);
+      if(atomico) continue;
+      let ls = linhasDe.get(b); if(!ls){ ls = []; linhasDe.set(b, ls); }
+      const l = ls.find(x => Math.abs(x.t - w.t) < 3); if(l){ l.t = Math.min(l.t, w.t); l.b = Math.max(l.b, w.b); l.w += w.w; l.neg = l.neg && w.neg; } else ls.push({t:w.t, b:w.b, w:w.w, neg:w.neg}); }
+  }
+  const largura = main.clientWidth - parseFloat(win.getComputedStyle(main).paddingLeft) - parseFloat(win.getComputedStyle(main).paddingRight);
+  linhasDe.forEach(ls => { ls.sort((a, b) => a.t - b.t);
+    ls.forEach((l, i) => { const c = {t:l.t, b:l.b + 2, kn:false, kp:false, tbl:null};   // +2: sublinhado
+      if(ls.length >= 2 && i === 0) c.kn = true;                       // não deixa a 1ª linha do parágrafo sozinha no pé da página
+      if(ls.length >= 2 && i === ls.length - 1) c.kp = true;           // nem a última sozinha no alto da seguinte
+      if(l.neg && l.w < largura * .8 && i < ls.length - 1) c.kn = true;   // subtítulo em negrito ("5. Alvará…") fica com as linhas de baixo
+      if(l.neg && l.w < largura * .8 && i === ls.length - 1) c.kn = true;  // subtítulo sozinho no parágrafo: fica com o próximo bloco
+      caixas.push(c); }); });
+  // 3. junta o que se sobrepõe: cada grupo é um trecho que não pode ser cortado
+  caixas.sort((a, b) => a.t - b.t || a.b - b.b); const gr = [];
+  caixas.forEach(c => { const g = gr[gr.length - 1];
+    if(g && c.t < g.b - .5){   // sobrepõe: mesmo trecho
+      if(c.b > g.b + 3){ g.b = c.b; g.kn = c.kn; } else { if(c.b >= g.b - 3) g.kn = g.kn || c.kn; g.b = Math.max(g.b, c.b); }
+      if(c.kp && c.t <= g.t + 3) g.kp = true; if(c.tbl) g.tbl = c.tbl; }
+    else gr.push({t:c.t, b:c.b, kn:c.kn, kp:c.kp, tbl:c.tbl}); });
+  return {grupos:gr, palavras};
+}
 async function pdfDoDocumento(d){
   await pdfLibs(); if(d.fonts && d.fonts.ready) await d.fonts.ready;
-  const MM = 96 / 25.4, S2 = 2, W = Math.round(210 * MM), H = Math.round(297 * MM), TOPO = Math.round(43 * MM), BASE = Math.round(26 * MM), AREA = H - TOPO - BASE;
+  const MM = 96 / 25.4, W = Math.round(210 * MM), H = Math.round(297 * MM), BASE = Math.round(26 * MM);
   const sheets = [...d.querySelectorAll('.sheet,.wm')], zs = sheets.map(x => x.style.zoom); sheets.forEach(x => { x.style.zoom = ''; });
   let desfaz = null;
   try{
     desfaz = await pdfPrepara(d);
-    const main = d.querySelector('.sheet main'), hdr = d.querySelector('.sheet .hdr img'), ftr = d.querySelector('.sheet .ftr-screen'), minuta = !!d.querySelector('.wm');
+    const win = d.defaultView || window, main = d.querySelector('.sheet main'), hdr = d.querySelector('.sheet .hdr img'), ftr = d.querySelector('.sheet .ftr-screen'), minuta = !!d.querySelector('.wm');
     if(!main) throw new Error('documento sem conteúdo');
-    const top0 = main.getBoundingClientRect().top, total = Math.ceil(main.scrollHeight);
-    // onde a página pode quebrar: antes de títulos, parágrafos, itens e linhas de tabela; nunca logo depois de um título, nem dentro das assinaturas
-    const cand = [...main.querySelectorAll('h2,h3,p,li,tr,table,.close,.title,.date,.to,.rtx > *,blockquote,pre')]
-      .filter(e => { if(e.parentElement.closest('.close') || (e.tagName === 'TR' && /\btot\b/.test(e.className))) return false;   // o total não fica sozinho no alto da página
-        let pv = e.previousElementSibling, q = e; while(!pv && q.parentElement && q.parentElement !== main){ q = q.parentElement; pv = q.previousElementSibling; }   // primeiro item de uma lista: olha o que vem antes da lista
-        if(pv && /^(H2|H3|THEAD)$/.test(pv.tagName)) return false;   // nem logo depois de um título ou do cabeçalho da tabela
-        if(pv && pv.tagName === 'P'){ const tx = pv.textContent.trim(), bd = [...pv.querySelectorAll('b,strong')].map(x => x.textContent).join('').trim(); if(tx && tx.length < 160 && bd.length >= tx.length * .9) return false; }   // subtítulo em negrito: vai junto com o texto de baixo
-        return true; })
-      .map(e => Math.round(Math.min(e.getBoundingClientRect().top, ...[...e.querySelectorAll('.n')].map(x => x.getBoundingClientRect().top)) - top0) - 2).filter(y => y > 0).sort((a, b) => a - b);
-    const cortes = [0]; let y = 0;
-    while(y + AREA < total){ const lim = y + AREA; let c = 0; for(const t of cand){ if(t > y + 60 && t <= lim) c = t; else if(t > lim) break; } y = c || lim; cortes.push(y); }
-    const h2c = await pdfH2c(d);   // UX-D14: roda dentro do próprio documento, com as mesmas fontes que usou para medir
-    const cv = await h2c(main, {scale:Math.max(1, Math.min(S2, Math.sqrt(15e6 / (W * total)))),   // propostas longas: resolução menor para caber no limite de memória do iPhone
-      backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:W, width:main.offsetWidth, height:total,
-      onclone:cd => cd && cd.fonts && cd.fonts.ready ? cd.fonts.ready.then(() => new Promise(ok => setTimeout(ok, 120))) : null});   // UX-D14: Sora fixa (pdfPrepara) no lugar da Helvetica
-    const k = cv.width / main.offsetWidth, pdf = new window.jspdf.jsPDF({orientation:'portrait', unit:'mm', format:'a4', compress:true});
-    const hh = hdr ? hdr.getBoundingClientRect().height : 0, sh = d.querySelector('.sheet'), sx = sh ? W / sh.getBoundingClientRect().width : 1;
-    const fr0 = ftr ? ftr.getBoundingClientRect() : null, fw = fr0 ? fr0.width * sx : 0, fh = fr0 ? fr0.height * sx : 0;
-    const faixa = !!main.querySelector('h2.bar') && (d.defaultView || window).getComputedStyle(main.querySelector('h2.bar')).clipPath !== 'none';   // modelo "faixa": número no rodapé
-    try{ await d.fonts.load('600 15px Kanit'); await d.fonts.load('200 13px Kanit'); }catch(_){}
-    for(let i = 0; i < cortes.length; i++){
-      const y0 = cortes[i], y1 = i + 1 < cortes.length ? cortes[i + 1] : total, h = y1 - y0; if(h < 4) continue;
-      const pg = d.createElement('canvas'); pg.width = W * S2; pg.height = H * S2; const cx = pg.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, pg.width, pg.height);
-      if(hdr) cx.drawImage(hdr, 0, 0, W * S2, hh * S2);
-      if(!faixa){ cx.fillStyle = '#3a3f55'; cx.font = '200 ' + Math.round(13.3 * S2) + 'px Kanit, Arial, sans-serif'; cx.textAlign = 'right';
-        cx.fillText('PÁGINA ' + String(i + 1).padStart(2, '0'), (W - 22 * MM) * S2, (41 * MM - 3 * MM) * S2); }
-      cx.drawImage(cv, 0, Math.round(y0 * k), cv.width, Math.round(h * k), 0, (faixa ? TOPO - 5 * MM : TOPO) * S2, W * S2, Math.round(h * k * (W * S2 / cv.width)));
-      // UX-D17: no BMM + Mannare o rodapé segue a proposta antiga: traço de 19 a 191 mm e o conteúdo um pouco menor, alinhado à margem do texto
-      const nw = ftr && ftr.naturalWidth || 0, nh = ftr && ftr.naturalHeight || 0, ri = faixa && nw ? (pdfDoDocumento.ri = pdfDoDocumento.ri && pdfDoDocumento.ri.img === ftr.src ? pdfDoDocumento.ri : Object.assign(pdfRodInfo(ftr), {img:ftr.src})) : null;
-      const fx = faixa ? 19 * MM : 0, fW = ri ? 172 * MM * .8 : fw, fH = ri ? nh * fW / (nw - ri.sx) : fh, fY = faixa ? H - 9 * MM - fH : H - fh;
-      if(ftr){ if(ri){ cx.drawImage(ftr, ri.sx, 0, nw - ri.sx, nh, fx * S2, fY * S2, fW * S2, fH * S2); if(ri.l0 >= 0){ const k2 = fH / nh; cx.fillStyle = ri.cor; cx.fillRect((fx + fW - 1) * S2, (fY + ri.l0 * k2) * S2, (172 * MM - fW + 1) * S2, Math.max(1, (ri.l1 - ri.l0 + 1) * k2 * S2)); } } else cx.drawImage(ftr, fx * S2, fY * S2, fW * S2, fH * S2); }
-      if(faixa){ cx.fillStyle = '#3D22E4'; cx.font = '700 ' + Math.round(14.67 * S2) + 'px ' + ((d.defaultView || window).getComputedStyle(main.querySelector('h2.bar')).fontFamily || 'Kanit, Arial, sans-serif'); cx.textAlign = 'left'; cx.textBaseline = 'middle';
-        cx.textAlign = 'right'; cx.fillText(String(i + 1), (W - 19 * MM) * S2, (fY + fH * .55) * S2); cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; }
-      if(minuta){ cx.save(); cx.translate(pg.width / 2, pg.height / 2); cx.rotate(-35 * Math.PI / 180); cx.fillStyle = 'rgba(39,75,154,.08)'; cx.font = '600 ' + Math.round(93 * S2) + 'px Kanit, Arial, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('MINUTA', 0, 0); cx.restore(); }
-      if(i) pdf.addPage(); pdf.addImage(pg.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    const bar = main.querySelector('h2.bar'), faixa = !!bar && win.getComputedStyle(bar).clipPath !== 'none';   // modelo "faixa" (BMM + Mannare)
+    const TOPO = Math.round((faixa ? 38 : 43) * MM), AREA = H - Math.round(43 * MM) - BASE, total = Math.ceil(main.scrollHeight);
+    const {grupos:G, palavras} = pdfBlocos(main, win);
+    // cabeçalho de cada tabela (para repetir na página seguinte)
+    const top0 = main.getBoundingClientRect().top, cabs = new Map();
+    main.querySelectorAll('table').forEach(t => { if(t.tHead){ const r = t.tHead.getBoundingClientRect(); cabs.set(t, {t:r.top - top0, h:r.height}); } });
+    // 4. paginação: em cada página entra o maior trecho que cabe e termina num ponto permitido
+    const pags = []; let i0 = 0, repete = null;
+    while(i0 < G.length){
+      const cab = repete && cabs.get(repete), y0 = i0 ? Math.max(G[i0 - 1].b, G[i0].t - 4) : 0, livre = AREA - (cab ? cab.h + 6 : 0);
+      let jOk = -1, jCabe = -1;
+      for(let j = i0; j < G.length; j++){ if(G[j].b - y0 > livre) break; jCabe = j;
+        if(j === G.length - 1 || (!G[j].kn && !G[j + 1].kp)) jOk = j; }
+      let j = jOk >= i0 ? jOk : jCabe, y1;
+      if(j < i0){ y1 = y0 + livre; pags.push({y0, y1, cab}); const k = G.findIndex(g => g.b > y1); G[k] = Object.assign({}, G[k], {t:y1}); i0 = k; repete = null; continue; }   // bloco maior que a página: corta onde der
+      y1 = j === G.length - 1 ? Math.max(G[j].b + 2, Math.min(total, y0 + livre)) : Math.min(G[j].b + 3, y0 + livre);
+      pags.push({y0, y1, cab});
+      repete = j + 1 < G.length && G[j].tbl && G[j + 1].tbl === G[j].tbl ? G[j].tbl : null;   // a tabela continua: repete o cabeçalho
+      i0 = j + 1;
     }
+    // 5. desenha o documento uma vez e monta as páginas
+    const h2c = await pdfH2c(d), SC = Math.max(1, Math.min(2, Math.sqrt(15e6 / (W * total))));   // propostas longas: resolução menor (memória do iPhone)
+    const cv = await h2c(main, {scale:SC, backgroundColor:'#ffffff', useCORS:true, logging:false, windowWidth:W, width:main.offsetWidth, height:total,
+      onclone:cd => cd && cd.fonts && cd.fonts.ready ? cd.fonts.ready.then(() => new Promise(ok => setTimeout(ok, 120))) : null});
+    const k = cv.width / main.offsetWidth, SO = Math.min(SC, 1.3), pdf = new window.jspdf.jsPDF({orientation:'portrait', unit:'mm', format:'a4', compress:true});
+    const mm = px => px / MM, fmt = src => /^data:image\/png/i.test(src) ? 'PNG' : 'JPEG';
+    const sh = d.querySelector('.sheet'), sx = sh ? W / sh.getBoundingClientRect().width : 1, hh = hdr ? hdr.getBoundingClientRect().height * sx : 0;
+    const fr0 = ftr ? ftr.getBoundingClientRect() : null, fw = fr0 ? fr0.width * sx : 0, fh = fr0 ? fr0.height * sx : 0;
+    // rodapé: no BMM + Mannare, traço de 19 a 191 mm e conteúdo um pouco menor (como na proposta antiga)
+    let rod = null;
+    if(ftr && ftr.naturalWidth){ const nw = ftr.naturalWidth, nh = ftr.naturalHeight;
+      if(faixa){ const ri = pdfRodInfo(ftr), fW = 172 * MM * .8, fH = nh * fW / (nw - ri.sx), c = d.createElement('canvas'); c.width = Math.round((nw - ri.sx) * .6); c.height = Math.round(nh * .6);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(ftr, ri.sx, 0, nw - ri.sx, nh, 0, 0, c.width, c.height);
+        rod = {src:c.toDataURL('image/jpeg', .9), f:'JPEG', x:19 * MM, w:fW, h:fH, y:H - 9 * MM - fH, ri, nh}; }
+      else rod = {src:ftr.src, f:fmt(ftr.src), x:0, w:fw, h:fh, y:H - fh}; }
+    // número da página: imagem pequena com a fonte do documento
+    const ff = faixa ? (win.getComputedStyle(bar).fontFamily || 'Kanit, Arial, sans-serif') : 'Kanit, Arial, sans-serif';
+    try{ await d.fonts.load('700 15px ' + ff.split(',')[0]); await d.fonts.load('200 13px Kanit'); await d.fonts.load('600 40px Kanit'); }catch(_){}
+    const numero = n => { const c = d.createElement('canvas'), x = c.getContext('2d'), t = faixa ? String(n) : 'PÁGINA ' + String(n).padStart(2, '0'), f = faixa ? '700 ' + (14.67 * 4) + 'px ' + ff : '200 ' + (13.3 * 4) + 'px Kanit, Arial, sans-serif';
+      x.font = f; const wd = Math.ceil(x.measureText(t).width) + 8; c.width = wd; c.height = Math.round((faixa ? 14.67 : 13.3) * 4 * 1.4); x.font = f; x.fillStyle = faixa ? '#3D22E4' : '#3a3f55'; x.textBaseline = 'middle'; x.fillText(t, 4, c.height / 2);
+      return {src:c.toDataURL('image/png'), w:wd / 4, h:c.height / 4}; };
+    // marca d'água MINUTA: uma imagem transparente, usada em todas as páginas
+    let wm = null; if(minuta){ const c = d.createElement('canvas'); c.width = 794; c.height = 1123; const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); x.rotate(-35 * Math.PI / 180);
+      x.fillStyle = 'rgba(39,75,154,.08)'; x.font = '600 93px Kanit, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MINUTA', 0, 0); wm = c.toDataURL('image/png'); }
+    // camada de texto (invisível): Helvetica com os caracteres que o PDF entende
+    const limpa = s => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[  ]/g, ' ').replace(/[^\x20-\x7E¡-ÿ]/g, '');
+    const marcas = new Map();
+    main.querySelectorAll('ol.al').forEach(ol => [...ol.children].forEach((li, i) => marcas.set(li, String.fromCharCode(97 + i % 26) + ') ')));
+    pdf.setFont('helvetica', 'normal');
+    pags.forEach((pg, n) => {
+      if(n) pdf.addPage();
+      if(hdr) pdf.addImage(hdr.src, fmt(hdr.src), 0, 0, 210, mm(hh), 'cab-doc', 'FAST');
+      // conteúdo da página (só a área do texto)
+      const dy = pg.cab ? pg.cab.h + 6 : 0, alt = Math.ceil(dy + pg.y1 - pg.y0), c = d.createElement('canvas'); c.width = Math.round(W * SO); c.height = Math.max(1, Math.round(alt * SO));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      if(pg.cab) x.drawImage(cv, 0, Math.round(pg.cab.t * k), cv.width, Math.round(pg.cab.h * k), 0, Math.round(3 * SO), c.width, Math.round(pg.cab.h * SO));   // cabeçalho repetido
+      x.drawImage(cv, 0, Math.round(pg.y0 * k), cv.width, Math.round((pg.y1 - pg.y0) * k), 0, Math.round(dy * SO), c.width, Math.round((pg.y1 - pg.y0) * SO));
+      pdf.addImage(c.toDataURL('image/jpeg', .7), 'JPEG', 0, mm(TOPO), 210, mm(alt), undefined, 'FAST');
+      if(rod){ pdf.addImage(rod.src, rod.f, mm(rod.x), mm(rod.y), mm(rod.w), mm(rod.h), 'rod-doc', 'FAST');
+        if(faixa && rod.ri.l0 >= 0){ const k2 = rod.h / rod.nh; pdf.setFillColor(rod.ri.cor); pdf.rect(mm(rod.x + rod.w - 1), mm(rod.y + rod.ri.l0 * k2), mm(172 * MM - rod.w + 1), Math.max(.2, mm((rod.ri.l1 - rod.ri.l0 + 1) * k2)), 'F'); } }
+      const nb = numero(n + 1);
+      if(faixa) pdf.addImage(nb.src, 'PNG', 191 - mm(nb.w) + mm(4), mm(rod ? rod.y + rod.h * .55 : H - 15 * MM) - mm(nb.h) / 2, mm(nb.w), mm(nb.h));
+      else pdf.addImage(nb.src, 'PNG', 188 - mm(nb.w) + mm(4), 38 - mm(nb.h) * .7, mm(nb.w), mm(nb.h));
+      if(wm) pdf.addImage(wm, 'PNG', 0, 0, 210, 297, 'minuta', 'FAST');
+      // texto selecionável: uma linha por vez, na posição da imagem
+      const ls = []; palavras.forEach(w => { if(w.t < pg.y0 - 1 || w.t >= pg.y1 - 1) return; let l = ls.find(q => q.bl === w.bl && Math.abs(q.t - w.t) < 3); if(!l){ l = {bl:w.bl, t:w.t, b:w.b, x:w.x, x2:w.x + w.w, txt:''}; ls.push(l); }
+        l.txt += w.txt; l.x = Math.min(l.x, w.x); l.x2 = Math.max(l.x2, w.x + w.w); l.b = Math.max(l.b, w.b); });
+      ls.sort((a, b) => a.t - b.t || a.x - b.x).forEach(l => { const li = l.bl.closest && l.bl.closest('ol.al > li'); let t = l.txt.replace(/\s+$/, '');
+        if(li && marcas.has(li)){ const pr = li.getBoundingClientRect().top - top0; if(Math.abs(pr - l.t) < 4) t = marcas.get(li) + t; }
+        t = limpa(t); if(!t.trim()) return; const hpx = l.b - l.t, pt = Math.max(4, hpx * .75 / 1.2); pdf.setFontSize(pt);
+        const wmm = pdf.getTextWidth(t), alvo = mm(l.x2 - l.x); if(!wmm) return;
+        pdf.text(t, mm(l.x), mm(TOPO + dy + (l.t - pg.y0) + hpx * .8), {renderingMode:'invisible', horizontalScale:Math.max(.3, Math.min(3, alvo / wmm))}); });
+    });
     return pdf.output('blob');
   } finally { if(desfaz) desfaz(); sheets.forEach((x, i) => { x.style.zoom = zs[i]; }); }
 }
