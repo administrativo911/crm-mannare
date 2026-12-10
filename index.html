@@ -4078,7 +4078,7 @@ html.cm-aberto body{overflow:hidden}
 /* celular: linhas de ações e abas quebram em vez de cortar o último botão */
 @media (max-width:768px){
   html.mx .mx-acts{flex-wrap:wrap!important;overflow:visible!important}
-  html.mx #view .seg{flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  html.mx #view .seg:not(.pp-wrap){flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   html.mx #view .seg::-webkit-scrollbar{display:none}
   html.mx #view .seg>button{flex:none!important;white-space:nowrap!important}
   html.mx .plcal h2,html.mx .plcal .plt,html.mx .pltop b{white-space:nowrap}
@@ -5489,6 +5489,61 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D19: tela de Propostas (período, indicadores, gráfico e lista) */
+.pp-aviso{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid var(--mu-warn-border);background:var(--mu-warn-bg);color:var(--mu-warn);border-radius:var(--sx-r-card,8px);font-size:13px}
+.pp-aviso .link{min-height:44px;padding:0 6px;font-weight:700;background:none;border:0;color:var(--color-primary);cursor:pointer;text-decoration:underline}
+.seg.pp-wrap{flex-wrap:wrap;max-width:100%}
+.pp-per{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}.pp-per .seg{margin:0;flex-wrap:wrap}
+.pp-per .seg button,.pp-sts button{min-height:44px}
+.pp-cmp{font-size:12.5px;color:var(--sx-text-3)}
+.ppks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.ppk{background:var(--sx-surface);border:1px solid var(--mu-border);border-radius:var(--sx-r-card,8px);padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ppk-l{font-size:12px;font-weight:600;color:var(--sx-text-2)}
+.ppk-v{font:600 24px/1.2 var(--font-display);color:var(--sx-text);font-variant-numeric:tabular-nums;margin-top:4px}
+.ppk-s{font-size:12px;color:var(--sx-text-3)}
+.ppk-c{margin-top:6px;font-size:12px}
+.ppk-var{color:var(--sx-text-3);font-weight:600}.ppk-var.up{color:var(--mu-ok)}.ppk-var.down{color:var(--mu-err)}
+.ppg{background:var(--sx-surface);border:1px solid var(--mu-border);border-radius:var(--sx-r-card,8px);padding:16px 18px 10px;margin:0 0 16px}
+.ppg-h{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:0 0 10px}
+.ppg-h h2{font:600 15px/1.3 var(--font-display);margin:0;color:var(--sx-text)}
+.ppg-info{font-size:12.5px;color:var(--sx-text-2)}.ppg-info b{color:var(--sx-text)}
+.ppg-area{position:relative;height:190px;margin:0 0 0 58px}
+.ppg-grade{position:absolute;inset:22px 0 26px 0;pointer-events:none}
+.ppg-l{position:absolute;left:0;right:0;border-top:1px dashed var(--mu-border)}.ppg-l span{position:absolute;right:calc(100% + 8px);top:-8px;font-size:11px;color:var(--sx-text-3);white-space:nowrap}
+.ppg-barras{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.ppg-b{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:none;border:0;padding:22px 0 26px;margin:0;cursor:pointer;min-width:0;min-height:44px;border-radius:6px;font:inherit}
+.ppg-b i{display:block;width:min(34px,72%);min-height:2px;background:var(--color-primary);border-radius:4px 4px 0 0;opacity:.45;transition:opacity .15s}
+.ppg-b.on i,.ppg-b:hover i{opacity:1}
+.ppg-b em{position:absolute;bottom:4px;left:0;right:0;font-style:normal;font-size:11px;color:var(--sx-text-3);text-align:center}
+.ppg-b.on em{color:var(--sx-text);font-weight:700}
+.ppg-v{position:absolute;left:-20px;right:-20px;text-align:center;font-size:11px;font-weight:700;color:var(--sx-text);visibility:hidden;white-space:nowrap}
+.ppg-b.on .ppg-v{visibility:visible;position:static;margin-bottom:3px}
+.ppg-b:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.pp-busca{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.pp-busca input[type=search]{flex:1 1 260px;min-height:44px}
+.pp-ord{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sx-text-2)}.pp-ord select{min-height:44px}
+.pp-sts{flex-wrap:wrap;margin:0 0 12px}
+.ppr-head,.ppr{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.2fr);gap:14px;align-items:center}
+.ppr-head{padding:0 16px 6px;font-size:11.5px;font-weight:700;color:var(--sx-text-3);text-transform:uppercase;letter-spacing:.03em}
+.pprs{display:flex;flex-direction:column;gap:8px}
+.ppr{background:var(--sx-surface);border:1px solid var(--mu-border);border-radius:var(--sx-r-card,8px);padding:12px 16px;cursor:pointer;transition:border-color .15s}
+.ppr:hover{border-color:var(--mu-border-strong)}.ppr:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.ppr>div{min-width:0}.ppr-c{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.ppr-c small{font-size:11.5px;color:var(--sx-text-3);line-height:1.35}
+.ppr-cod{font-size:12px;font-weight:700;color:var(--sx-text-2)}.ppr-nm{font-weight:700;color:var(--sx-text)}
+.ppr-cli{font-size:12.5px;color:var(--sx-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ppr-c1 .tags{margin-top:4px}
+.ppr-lb{display:none}
+.ppr-resp{display:flex;align-items:center;gap:6px}
+.ppr-val{font-weight:700;font-variant-numeric:tabular-nums}
+.ppr-mut{font-size:12.5px;color:var(--sx-text-3)}
+.ppr-c small.ppr-late{color:#B54708;font-weight:700}
+.ppr-pronta{font-size:12.5px;font-weight:700;color:var(--color-primary)}
+.ppr-proc{background:none;border:0;padding:0;min-height:44px;font:inherit;font-weight:700;color:var(--color-primary);cursor:pointer}.ppr-proc:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.ppr-c .ppr-proc+small{margin-top:-10px}
+.pp-mot{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;cursor:pointer}
+@media (max-width:1100px){.ppks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.ppr-head{display:none}.ppr{grid-template-columns:1fr 1fr;gap:10px 14px}.ppr-c1{grid-column:1/-1}.ppr-lb{display:block;font-size:11px;font-weight:700;color:var(--sx-text-3);text-transform:uppercase;letter-spacing:.03em}}
+@media (max-width:640px){.ppks{grid-template-columns:repeat(2,minmax(0,1fr))}.ppks .ppk:last-child{grid-column:1/-1}.ppg-area{margin-left:46px}.ppg-barras{gap:2px}.ppg-b em{font-size:10px}.ppk-v{font-size:20px}}
 /* UX-D11: vários empreendimentos na proposta */
 .pge{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.pge-nf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px}.pge-nf .inp{height:34px;font-size:13px}
 @media (max-width:600px){.pge-nf{grid-template-columns:1fr}}
@@ -7657,13 +7712,13 @@ const PROP_DOC_PADRAO = {
 Object.assign(PROP_ST, {
   nova:{l:'Solicitação recebida', c:'#9A9DB0'}, escopo:{l:'Alinhamento de escopo', c:'#00D2FF'}, elaboracao:{l:'Em elaboração', c:'#6666FF'},
   revisao:{l:'Aguardando aprovação', c:'#C99500'}, liberada:{l:'Aprovada p/ envio', c:'#0000FF'}, enviada:{l:'Enviada ao cliente', c:'#FDCA40'},
-  negociacao:{l:'Em negociação', c:'#000000'}, aprovada:{l:'Aceita pelo cliente', c:'#12B76A'}, recusada:{l:'Recusada / sem retorno', c:'#D92D20'}, arquivada:{l:'Arquivada', c:'#9A9DB0'}
+  negociacao:{l:'Em negociação', c:'#000000'}, aprovada:{l:'Aceita pelo cliente', c:'#12B76A'}, recusada:{l:'Recusada', c:'#D92D20'}, expirada:{l:'Expirada', c:'#B54708'}, arquivada:{l:'Arquivada', c:'#9A9DB0'}
 });
-const PROP_ORDEM = ['nova', 'escopo', 'elaboracao', 'revisao', 'liberada', 'enviada', 'negociacao', 'aprovada', 'recusada', 'arquivada'];
+const PROP_ORDEM = ['nova', 'escopo', 'elaboracao', 'revisao', 'liberada', 'enviada', 'negociacao', 'aprovada', 'recusada', 'expirada', 'arquivada'];
 const PROP_ABERTAS = ['nova', 'escopo', 'elaboracao', 'revisao', 'liberada', 'enviada', 'negociacao'];
 const PROP_PRECISA_APROV = ['enviada', 'negociacao', 'aprovada'];
 const NUCLEOS = {licenciamento:'Licenciamento', material:'Material técnico', outros:'Outros'};
-const PROP_TIPOS = ['Licenciamento', 'Alvará de construção', 'Habite-se', 'Regularização fundiária', 'Unificação / desmembramento', 'Retificação imobiliária', 'Parecer técnico', 'Material técnico', 'Outro'];
+const PROP_TIPOS = ['Licenciamento', 'Alvará de construção', 'Habite-se', 'Regularização fundiária', 'Unificação / desmembramento', 'Retificação imobiliária', 'Parecer técnico', 'Material técnico', 'Outros'];
 const EMPRESA = {razao:'MANNARE CONSULTORIA URBANÍSTICA LTDA', cnpj:'43.047.195/0001-38'};
 const numBR = v => { if(typeof v === 'number') return isFinite(v) ? v : 0; let s = String(v ?? '').trim().replace(/[^\d,.-]/g, ''); if(!s) return 0;
   if(s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
@@ -7789,7 +7844,7 @@ function migrarProp(p){
 }
 function rebuildProps(){
   const seen = new Set(), out = [];
-  (S.propsDb || []).forEach(r => { migrarProp(r); const p = mapPropCRM(r); seen.add(p.id); const proc = S.procs.find(x => x.propId === p.id && !x.renovacao); p.procId = proc ? proc.id : null; out.push(p); });
+  (S.propsDb || []).forEach(r => { migrarProp(r); if(r.tipo === 'Outro') r.tipo = 'Outros'; /* UX-D19 */ const p = mapPropCRM(r); seen.add(p.id); const proc = S.procs.find(x => x.propId === p.id && !x.renovacao); p.procId = proc ? proc.id : null; out.push(p); });
   S.procs.forEach(p => { if(p.prop && !seen.has(p.prop.id)){ seen.add(p.prop.id); out.push({...p.prop, procId:p.id, snapshot:true}); } });
   S.props = out;
 }
@@ -7809,34 +7864,171 @@ function aprovChip(p){
   if(p.aprov && p.aprov.st === 'aprovada') return `<span class="stchip" style="background:#FFF4D9"><i class="st-ausente"></i>Editada após aprovação</span>`;
   return `<span class="stchip"><i class="st-offline"></i>Não enviada p/ aprovação</span>`;
 }
+/* ---------- UX-D19: tela de Propostas com período, indicadores, gráfico "Valor aceito por mês" e lista nova ----------
+   Datas de cada proposta (campos antigos primeiro; os novos só completam, e campo ausente = vazio):
+   - data da proposta: dataProposta → dataEntrada → criadoEm;
+   - aprovação interna: aprov.em e aprov.por (ou quem aprovou em aprov.multi.ok);
+   - envio ao cliente: enviadaEm (novo) → 1º e-mail em envios → histórico (mudança de status para "Enviada");
+   - resposta do cliente: respostaEm (novo) → histórico (mudança de status para Aceita / Recusada / Expirada);
+   - motivo da perda: motivoPerda e motivoObs (novos);
+   - validade: o prazo em dias escrito no texto da proposta ("validade de 10 (dez) dias"), contado da data da proposta. */
+const PP_TZ = 'America/Fortaleza';
+const ppFmtTZ = (() => { try{ return new Intl.DateTimeFormat('en-CA', {timeZone:PP_TZ, year:'numeric', month:'2-digit', day:'2-digit'}); }catch(_){ return null; } })();
+const ppHoje = () => { try{ return ppFmtTZ ? ppFmtTZ.format(new Date()) : TODAY; }catch(_){ return TODAY; } };
+// data local de Fortaleza: data só de dia fica como está (não vira o dia anterior); data com hora é convertida
+const ppDia = v => { if(!v) return ''; const s = String(v); if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; const d = new Date(s); if(isNaN(d)) return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : '';
+  try{ return ppFmtTZ ? ppFmtTZ.format(d) : isoOf(d); }catch(_){ return isoOf(d); } };
+const ppUTC = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const ppDias = (a, b) => a && b ? Math.round((ppUTC(b) - ppUTC(a)) / 864e5) : null;
+const ppSoma = (s, n) => { const d = new Date(ppUTC(s) + n * 864e5); return d.toISOString().slice(0, 10); };
+const ppFimMes = (y, m) => new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);   // m = 1..12
+const ppMesN = s => MESN[+s.slice(5, 7) - 1];
+const ppDM = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
+const ppR0 = v => 'R$ ' + Math.round(v || 0).toLocaleString('pt-BR');   // cartões: R$ 26.000
+const PP_MOTIVOS = {preco:'Preço', prazo:'Prazo', desistiu:'Cliente desistiu', concorrente:'Fechou com outra empresa', outro:'Outro'};
+const PP_FINAIS = ['aprovada', 'recusada', 'expirada'];
+function ppLogStatus(p, para){ const lb = (PROP_ST[para] || {}).l || '';
+  const e = (p.log || []).find(x => x.tipo === 'status' && x.para === para) || (lb ? (p.log || []).find(x => (x.txt || '').indexOf('status para “' + lb.split(' /')[0]) >= 0) : null);
+  return e && e.em ? ppDia(e.em) : ''; }
+function ppValidade(p){ let n = 0; ((p.doc && p.doc.secoes) || []).some(s => { const m = /validade\s+de\s+(\d{1,3})/i.exec(String(s.texto || '').replace(/\*/g, '')); if(m) n = +m[1]; return !!m; }); return n; }
+// tudo que a tela precisa de uma proposta (calculado a cada desenho, sem gravar nada)
+function ppInfo(p, hoje){
+  const a = p.aprov || {}, dataProp = ppDia(p.dataProposta) || ppDia(p.dataEntrada) || ppDia(p.criadoEm) || hoje;
+  const envio = ppDia(p.enviadaEm) || ((p.envios || []).map(e => ppDia(e.em)).filter(Boolean).sort()[0]) || ppLogStatus(p, 'enviada') || ppLogStatus(p, 'negociacao') || '';
+  const val = ppValidade(p), vence = val ? ppSoma(dataProp, val) : '';
+  let st = p.status, resposta = PP_FINAIS.includes(st) ? (ppDia(p.respostaEm) || ppLogStatus(p, st)) : '', auto = false;
+  if((st === 'enviada' || st === 'negociacao') && vence && hoje > vence){ st = 'expirada'; resposta = vence; auto = true; }   // passou da validade sem resposta
+  if(PP_FINAIS.includes(st) && !resposta) resposta = envio || dataProp;   // propostas antigas sem a data: usa o envio (ou a data da proposta)
+  const okIds = a.st === 'aprovada' ? (a.multi && a.multi.ok ? Object.keys(a.multi.ok) : [a.por]).filter(Boolean) : [];
+  const grp = st === 'aprovada' || st === 'recusada' || st === 'expirada' ? st : (a.st === 'pendente' || st === 'revisao') ? 'aguardando' : st === 'liberada' ? 'liberada' : (st === 'enviada' || st === 'negociacao') ? 'enviada' : 'outro';
+  return {p, st, grp, auto, dataProp, envio, resposta, vence, valor:docTotal(p.doc), aprovEm:a.st === 'aprovada' ? ppDia(a.em) : '', aprovPor:okIds,
+    espera:grp === 'enviada' ? ppDias(envio || dataProp, hoje) : null};
+}
+const PP_PER = {mes:'Este mês', mespas:'Mês passado', '3m':'Últimos 3 meses', ano:'Este ano', tudo:'Tudo'};
+function ppPeriodo(k, hoje){
+  const y = +hoje.slice(0, 4), m = +hoje.slice(5, 7), d = +hoje.slice(8, 10), mm = (yy, mo) => yy + '-' + String(mo).padStart(2, '0');
+  const ant = (yy, mo, n) => { let t = yy * 12 + (mo - 1) - n; return [Math.floor(t / 12), t % 12 + 1]; };
+  if(k === 'mes'){ const [py, pm] = ant(y, m, 1), fimAnt = Math.min(d, +ppFimMes(py, pm).slice(8));
+    return {ini:mm(y, m) + '-01', fim:hoje, prev:{ini:mm(py, pm) + '-01', fim:mm(py, pm) + '-' + String(fimAnt).padStart(2, '0')}, cmp:'Comparado com 1 a ' + fimAnt + ' de ' + MESN[pm - 1]}; }
+  if(k === 'mespas'){ const [ay, am] = ant(y, m, 1), [py, pm] = ant(y, m, 2);
+    return {ini:mm(ay, am) + '-01', fim:ppFimMes(ay, am), prev:{ini:mm(py, pm) + '-01', fim:ppFimMes(py, pm)}, cmp:'Comparado com ' + MESN[pm - 1]}; }
+  if(k === '3m'){ const ini = ppSoma(hoje, -90), pfim = ppSoma(ini, -1);   // 91 dias até hoje, contra os 91 dias antes
+    return {ini, fim:hoje, prev:{ini:ppSoma(pfim, -90), fim:pfim}, cmp:'Comparado com os 3 meses anteriores'}; }
+  if(k === 'ano'){ const md = hoje.slice(5) === '02-29' ? '02-28' : hoje.slice(5);
+    return {ini:y + '-01-01', fim:hoje, prev:{ini:(y - 1) + '-01-01', fim:(y - 1) + '-' + md}, cmp:'Comparado com ' + (y - 1) + (hoje.slice(5) === '12-31' ? '' : ' (até ' + ppDM(hoje) + ')')}; }
+  return {ini:'', fim:'', prev:null, cmp:''};
+}
+const ppDentro = (s, r) => !!s && (!r || !r.ini || (s >= r.ini && s <= r.fim));
+function ppKpis(I, r){
+  const ab = I.filter(x => x.grp === 'enviada' && ppDentro(x.dataProp, r)), ac = I.filter(x => x.st === 'aprovada' && ppDentro(x.resposta, r)), dec = I.filter(x => PP_FINAIS.includes(x.st) && ppDentro(x.resposta, r));
+  const soma = l => l.reduce((t, x) => t + x.valor, 0);
+  return {abV:soma(ab), abN:ab.length, acV:soma(ac), acN:ac.length, decN:dec.length, conv:dec.length ? ac.length / dec.length : null, ticket:ac.length ? soma(ac) / ac.length : null};
+}
+// variação contra o período anterior: verde se melhorou, vermelho se piorou, nada sem base
+function ppVar(a, b, pp){
+  if(a === null || b === null || b === undefined) return '';
+  if(pp){ const dif = Math.round((a - b) * 100); if(!dif) return '<span class="ppk-var">igual ao período anterior</span>'; return `<span class="ppk-var ${dif > 0 ? 'up' : 'down'}">${dif > 0 ? '▲ +' : '▼ '}${dif} p.p.</span>`; }
+  if(!b) return ''; const v = Math.round((a - b) / b * 100); if(!v) return '<span class="ppk-var">igual ao período anterior</span>';
+  return `<span class="ppk-var ${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲ +' : '▼ '}${v}%</span>`;
+}
+function ppLerPer(){ if(ui.ppPer) return ui.ppPer; let v = ''; try{ v = localStorage.getItem('crm.propostas.periodo') || ''; }catch(_){} ui.ppPer = PP_PER[v] ? v : 'ano'; return ui.ppPer; }
+function ppGuardaPer(v){ ui.ppPer = v; try{ localStorage.setItem('crm.propostas.periodo', v); }catch(_){} }
+// gráfico: valor aceito em cada mês do ano corrente (pela data do aceite); sempre o ano inteiro
+function ppGrafico(I, hoje){
+  const y = hoje.slice(0, 4), meses = Array.from({length:12}, (_, i) => ({v:0, n:0, m:i}));
+  I.forEach(x => { if(x.st === 'aprovada' && x.resposta && x.resposta.slice(0, 4) === y){ const b = meses[+x.resposta.slice(5, 7) - 1]; b.v += x.valor; b.n++; } });
+  const totV = meses.reduce((t, b) => t + b.v, 0), totN = meses.reduce((t, b) => t + b.n, 0), max = Math.max(...meses.map(b => b.v));
+  const passo = (() => { if(!max) return 1000; const alvo = max / 3, e = Math.pow(10, Math.floor(Math.log10(alvo))), f = alvo / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; })(), topo = Math.max(passo, Math.ceil(max / passo) * passo);
+  const mil = v => 'R$ ' + (v >= 1000 ? (v / 1000).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' mil' : Math.round(v).toLocaleString('pt-BR'));
+  let sel = ui.ppMes; if(sel === undefined || sel === null){ sel = -1; meses.forEach((b, i) => { if(b.n) sel = i; }); if(sel < 0) sel = +hoje.slice(5, 7) - 1; }
+  const grade = []; for(let v = 0; v <= topo + .5; v += passo) grade.push(v);
+  const info = i => { const b = meses[i]; return `${MESN[i][0].toUpperCase() + MESN[i].slice(1)}: <b>${brl(b.v).replace(',00', '')}</b> | ${b.n} proposta${b.n === 1 ? '' : 's'} aceita${b.n === 1 ? '' : 's'} | no ano: ${brl(totV).replace(',00', '')} em ${totN}`; };
+  ppGrafico.info = info;
+  return `<section class="blk ppg" aria-labelledby="ppgT"><div class="ppg-h"><h2 id="ppgT">Valor aceito por mês | ${y}</h2><span class="ppg-info" id="ppgInfo" aria-live="polite">${info(sel)}</span></div>
+    <div class="ppg-area"><div class="ppg-grade" aria-hidden="true">${grade.map(v => `<div class="ppg-l" style="bottom:${v / topo * 100}%"><span>${mil(v)}</span></div>`).join('')}</div>
+    <div class="ppg-barras" role="group" aria-label="Valor aceito em cada mês de ${y}">${meses.map((b, i) => `<button type="button" class="ppg-b${i === sel ? ' on' : ''}" data-ppmes="${i}" aria-pressed="${i === sel}" aria-label="${MESN[i]} de ${y}: ${brl(b.v)}, ${b.n} proposta${b.n === 1 ? '' : 's'} aceita${b.n === 1 ? '' : 's'}"><span class="ppg-v">${b.v ? mil(b.v) : ''}</span><i style="height:${topo ? b.v / topo * 100 : 0}%"></i><em>${MESN[i].slice(0, 3)}</em></button>`).join('')}</div></div></section>`;
+}
+function ppStatusSub(x){
+  const pr = x.p, nomes = l => l.map(id => esc(first(id))).join(' e ');
+  if(x.st === 'aprovada'){ const d = ppDias(x.envio, x.resposta); return `aceita em ${ppDM(x.resposta)}${d !== null && d >= 0 ? `, em ${d} dia${d === 1 ? '' : 's'}` : ''}`; }
+  if(x.st === 'recusada') return pr.motivoPerda ? `motivo: ${esc((PP_MOTIVOS[pr.motivoPerda] || pr.motivoPerda).toLowerCase())}${pr.motivoPerda === 'outro' && pr.motivoObs ? ' (' + esc(pr.motivoObs) + ')' : ''}` : x.resposta ? `recusada em ${ppDM(x.resposta)}` : '';
+  if(x.st === 'expirada') return x.auto ? `venceu em ${ppDM(x.vence)} sem resposta` : `expirada em ${ppDM(x.resposta)}`;
+  if(pr.aprov && pr.aprov.st === 'pendente') return `com ${aprovFalta(pr).map(id => esc(first(id))).join(', ')}`;
+  if(pr.aprov && pr.aprov.st === 'ajustes') return 'ajustes pedidos';
+  if(x.aprovPor.length && aprovOk(pr)) return `aprovada por ${nomes(x.aprovPor)}${x.aprovEm ? ' em ' + ppDM(x.aprovEm) : ''}`;
+  if(pr.aprov && pr.aprov.st === 'aprovada') return 'editada após a aprovação';
+  return x.grp === 'outro' ? 'não enviada p/ aprovação' : '';
+}
 function renderProps(){
-  const all = S.propsDb || [], q = norm(ui.ppq || '');
-  const minha = all.filter(p => aprovFalta(p).includes(me));
-  const list = all.filter(p => (!ui.ppSt || (ui.ppSt === 'abertas' ? PROP_ABERTAS.includes(p.status) : ui.ppSt === 'minha' ? minha.includes(p) : p.status === ui.ppSt))
-    && (!q || norm([p.codigo, p.cliente, p.emp, p.tipo, rtTexto(p.doc.objeto)].join(' ')).includes(q))).sort((a, b) => PROP_ORDEM.indexOf(a.status) - PROP_ORDEM.indexOf(b.status) || String(b.codigo).localeCompare(String(a.codigo)));
-  const semProc = S.props.filter(p => p.status === 'aprovada' && !p.procId && !p.snapshot).length;
-  const valorAberto = all.filter(p => PROP_ABERTAS.includes(p.status)).reduce((a, p) => a + docTotal(p.doc), 0);
-  const rows = list.map(p => { const st = PROP_ST[p.status] || PROP_ST.nova, mp = S.props.find(x => x.id === p.id) || {}, proc = mp.procId && procById(mp.procId);
-    let acomp;
-    if(proc){ const g = progress(proc); acomp = `<div style="display:flex;gap:10px;align-items:center">${ring(g.pct, 40, PS[proc.status].c)}<div><div class="lb">Processo ${esc(pcod(proc))}</div>${pill(PS[proc.status].l, PS[proc.status].c)}</div></div>`; }
-    else if(p.status === 'aprovada') acomp = `<button class="btn sm primary" data-newproc="${p.id}">${ic('mais', 'sm')} Abrir processo</button>`;
-    else acomp = aprovChip(p);
-    return `<div class="rowc prop" data-prop="${p.id}">
-      <div><div class="sub" style="font-weight:700">${esc(p.codigo)}</div><div class="nm">${esc(p.emp || p.cliente || 'Proposta sem nome')}</div><div class="sub">${esc(p.cliente)}</div><div class="tags">${p.tipo ? tag(p.tipo, '#0000FF') : ''}${norm(p.tipo) !== norm(NUCLEOS[p.nucleo]) ? tag(NUCLEOS[p.nucleo] || 'Outros', '#9A9DB0') : ''}${p.equipeOp && eqById(p.equipeOp) ? `<span class="ctag" title="Equipe de operação">${av(p.equipeOp, true, true)} ${esc(first(p.equipeOp))}</span>` : ''}${p.cadastro && p.cadastro.st === 'pendente' ? cadPrazoHtml(p.cadastro).replace('faltam', 'cadastro: faltam') : ''}</div></div>
-      <div><div class="lb">Responsável</div><div class="vv">${av(p.resp, true)} ${esc(first(p.resp))}</div></div>
-      <div><div class="lb">Status</div>${pill(st.l, st.c)}</div>
-      <div><div class="lb">Valor</div><div class="vv">${docTotal(p.doc) ? brl(docTotal(p.doc)) : '—'}</div></div>
-      <div>${acomp}</div></div>`; }).join('');
-  const cnt = k => all.filter(p => p.status === k).length;
+  const hoje = ppHoje(), per = ppLerPer(), R = ppPeriodo(per, hoje), all = S.propsDb || [], q = norm(ui.ppq || '');
+  const I = all.map(p => ppInfo(p, hoje)), minha = all.filter(p => aprovFalta(p).includes(me));
+  const noPer = I.filter(x => ppDentro(x.dataProp, R));   // lista e etiquetas seguem o período (data da proposta)
+  const K = ppKpis(I, R), KP = R.prev ? ppKpis(I, R.prev) : null;
+  const esperando = I.filter(x => x.grp === 'enviada'), maisAntiga = esperando.reduce((m, x) => Math.max(m, x.espera || 0), 0);
+  const GRUPOS = [['', 'Todas'], ['aguardando', 'Aguardando aprovação'], ['liberada', 'Aprovada p/ envio'], ['enviada', 'Enviada ao cliente'], ['aprovada', 'Aceita pelo cliente'], ['recusada', 'Recusada'], ['expirada', 'Expirada']];
+  const cnt = g => g ? noPer.filter(x => x.grp === g).length : noPer.length;
+  if(ui.ppSt && ui.ppSt !== 'minha' && !GRUPOS.some(g => g[0] === ui.ppSt)) ui.ppSt = '';
+  const ord = ui.ppOrd || 'recentes';
+  const list = noPer.filter(x => (!ui.ppSt || (ui.ppSt === 'minha' ? minha.includes(x.p) : x.grp === ui.ppSt))
+      && (!q || norm([x.p.codigo, x.p.cliente, x.p.emp, x.p.tipo, rtTexto(x.p.doc.objeto)].join(' ')).includes(q)))
+    .sort(ord === 'valor' ? (a, b) => b.valor - a.valor : ord === 'espera' ? (a, b) => (b.espera === null ? -1 : b.espera) - (a.espera === null ? -1 : a.espera) || b.dataProp.localeCompare(a.dataProp)
+      : (a, b) => b.dataProp.localeCompare(a.dataProp) || String(b.p.codigo).localeCompare(String(a.p.codigo)));
+  const card = (rot, val, sub, vari, extra) => `<div class="blk ppk"${extra || ''}><div class="ppk-l">${rot}</div><div class="ppk-v">${val}</div><div class="ppk-s">${sub}</div>${vari ? `<div class="ppk-c">${vari}</div>` : ''}</div>`;
+  const pl = (n, s, p) => n + ' ' + (n === 1 ? s : p);
+  const cards = card('Em aberto', ppR0(K.abV), pl(K.abN, 'proposta enviada', 'propostas enviadas') + ' sem resposta', KP && ppVar(K.abV, KP.abV))
+    + card('Aceitas no período', ppR0(K.acV), pl(K.acN, 'proposta aceita', 'propostas aceitas'), KP && ppVar(K.acV, KP.acV))
+    + card('Taxa de conversão', K.conv === null ? '—' : Math.round(K.conv * 100) + '%', K.decN ? `${K.acN} de ${K.decN} decidida${K.decN === 1 ? '' : 's'}` : 'nenhuma decidida no período', KP && K.conv !== null && KP.conv !== null && ppVar(K.conv, KP.conv, true))
+    + card('Ticket médio', K.ticket === null ? '—' : ppR0(K.ticket), K.acN ? 'por proposta aceita' : 'sem aceites no período', KP && K.ticket !== null && KP.ticket !== null && ppVar(K.ticket, KP.ticket))
+    + card('Aguardando resposta', String(esperando.length), esperando.length ? `a mais antiga há ${pl(maisAntiga, 'dia', 'dias')}` : 'nenhuma enviada sem resposta', '');
+  const rows = list.map(x => { const p = x.p, st = PROP_ST[x.st] || PROP_ST.nova, mp = S.props.find(y => y.id === p.id) || {}, proc = mp.procId && procById(mp.procId), sub = ppStatusSub(x);
+    let envio = '<span class="ppr-mut">—</span>';
+    if(x.envio) envio = `<span>${fmtD(x.envio)}</span>${x.grp === 'enviada' && x.espera !== null ? `<small class="${x.espera >= 7 ? 'ppr-late' : ''}">há ${pl(x.espera, 'dia', 'dias')} sem resposta</small>` : ''}`;
+    else if(x.grp === 'liberada') envio = '<span class="ppr-pronta">Pronta para enviar</span>';
+    let pc;
+    if(proc){ const g = progress(proc); pc = `<button type="button" class="ppr-proc" data-goproc="${proc.id}">${esc(pcod(proc) || 'Processo')} ›</button><small>${esc(PS[proc.status] ? PS[proc.status].l : '')} | ${g.pct}%</small>`; }
+    else if(x.st === 'aprovada') pc = `<button class="btn sm primary" data-newproc="${p.id}">${ic('mais', 'sm')} Abrir processo</button>`;
+    else pc = '<span class="ppr-mut">Vira processo quando aceita</span>';
+    const tipo = p.tipo === 'Outro' ? 'Outros' : p.tipo || NUCLEOS[p.nucleo] || '';
+    return `<div class="ppr" data-prop="${p.id}" role="button" tabindex="0" aria-label="Abrir a proposta ${esc(p.codigo)}">
+      <div class="ppr-c1"><div class="ppr-cod">${esc(p.codigo)}</div><div class="ppr-nm">${esc(p.emp || p.cliente || 'Proposta sem nome')}</div><div class="ppr-cli" title="${esc(p.cliente)}">${esc(p.cliente || '')}</div>${tipo ? `<div class="tags">${tag(tipo, '#0000FF')}</div>` : ''}</div>
+      <div class="ppr-c"><span class="ppr-lb">Responsável</span><span class="ppr-resp">${av(p.resp, true)} ${esc(first(p.resp))}</span></div>
+      <div class="ppr-c"><span class="ppr-lb">Status</span>${pill(st.l, st.c)}${sub ? `<small>${sub}</small>` : ''}</div>
+      <div class="ppr-c"><span class="ppr-lb">Envio</span>${envio}</div>
+      <div class="ppr-c"><span class="ppr-lb">Valor</span><span class="ppr-val">${x.valor ? brl(x.valor) : '—'}</span></div>
+      <div class="ppr-c"><span class="ppr-lb">Processo</span>${pc}</div></div>`; }).join('');
   $('#view').innerHTML = `<div class="pagehead"><div><h1>Propostas</h1><p>Da solicitação ao aceite. A proposta aceita vira processo com um clique.</p></div><span class="spacer"></span><button class="btn primary" data-ppnova>${ic('mais', 'sm')} Nova proposta</button></div>
-    <div class="alerts">
-      <div class="acard ${ui.ppSt === 'minha' ? 'on' : ''}" role="button" tabindex="0" data-ppfilter="minha"><div class="top2"><span class="ico">${ic('check')}</span>${minha.length ? `<span class="w">${ic('alerta', 'sm')} Aprovar</span>` : ''}</div><div class="v">${minha.length}</div><div class="ft">Aguardando a sua aprovação <span>${ic('seta', 'sm')}</span></div></div>
-      <div class="acard ${ui.ppSt === 'abertas' ? 'on' : ''}" role="button" tabindex="0" data-ppfilter="abertas"><div class="top2"><span class="ico">${ic('doc')}</span></div><div class="v">${brl(valorAberto).replace(',00', '')}</div><div class="ft">Em aberto (${all.filter(p => PROP_ABERTAS.includes(p.status)).length} propostas) <span>${ic('seta', 'sm')}</span></div></div>
-      <div class="acard ${ui.ppSt === 'aprovada' ? 'on' : ''}" role="button" tabindex="0" data-ppfilter="aprovada"><div class="top2"><span class="ico">${ic('ok')}</span>${semProc ? `<span class="w">${ic('alerta', 'sm')} ${semProc} sem processo</span>` : ''}</div><div class="v">${cnt('aprovada')}</div><div class="ft">Aceitas pelo cliente <span>${ic('seta', 'sm')}</span></div></div>
-    </div>
-    <div class="filters"><input type="search" id="ppq" placeholder="Buscar por código, cliente, obra ou objeto" value="${esc(ui.ppq || '')}"></div>
-    <div class="seg" style="margin-bottom:14px"><button data-ppfilter="" class="${!ui.ppSt ? 'on' : ''}">Todas <span class="n">${all.length}</span></button>${PROP_ORDEM.map(k => cnt(k) ? `<button data-ppfilter="${k}" class="${ui.ppSt === k ? 'on' : ''}">${PROP_ST[k].l} <span class="n">${cnt(k)}</span></button>` : '').join('')}</div>
-    <div class="rows">${rows || `<div class="blk empty">${all.length ? 'Nenhuma proposta com esse filtro.' : 'Nenhuma proposta ainda. Clique em <b>Nova proposta</b>.'}</div>`}</div>`;
+    ${minha.length ? `<div class="pp-aviso" role="status">${ic('alerta', 'sm')} <span>${minha.length === 1 ? 'Há 1 proposta esperando a sua aprovação.' : `Há ${minha.length} propostas esperando a sua aprovação.`}</span> <button type="button" class="link" data-ppfilter="minha">${ui.ppSt === 'minha' ? 'Mostrar todas' : 'Ver agora'}</button></div>` : ''}
+    <div class="pp-per"><div class="seg pp-wrap" role="group" aria-label="Período">${Object.entries(PP_PER).map(([k, l]) => `<button type="button" data-ppper="${k}" class="${per === k ? 'on' : ''}" aria-pressed="${per === k}">${l}</button>`).join('')}</div>${R.cmp ? `<span class="pp-cmp">${R.cmp}</span>` : ''}</div>
+    <div class="ppks">${cards}</div>
+    ${ppGrafico(I, hoje)}
+    <div class="pp-busca"><input type="search" id="ppq" placeholder="Buscar por código, cliente, obra ou objeto" aria-label="Buscar propostas" value="${esc(ui.ppq || '')}">
+      <label class="pp-ord">Ordenar<select id="ppord">${[['recentes', 'Mais recentes'], ['valor', 'Maior valor'], ['espera', 'Mais tempo sem resposta']].map(([k, l]) => `<option value="${k}" ${ord === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+    <div class="seg pp-sts pp-wrap" role="group" aria-label="Status">${GRUPOS.map(([k, l]) => (k === 'aguardando' && !cnt(k)) ? '' : `<button type="button" data-ppfilter="${k}" class="${(ui.ppSt || '') === k ? 'on' : ''}" aria-pressed="${(ui.ppSt || '') === k}">${l} <span class="n">${cnt(k)}</span></button>`).join('')}${ui.ppSt === 'minha' ? `<button type="button" data-ppfilter="minha" class="on" aria-pressed="true">Esperando a sua aprovação <span class="n">${minha.length}</span></button>` : ''}</div>
+    <div class="ppr-head" aria-hidden="true"><span>Proposta</span><span>Responsável</span><span>Status</span><span>Envio</span><span>Valor</span><span>Processo</span></div>
+    <div class="pprs">${rows || `<div class="blk empty">${all.length ? 'Nenhuma proposta com esse status no período.' : 'Nenhuma proposta ainda. Clique em <b>Nova proposta</b>.'}</div>`}</div>`;
+}
+// gráfico: destaca a barra no mouse, toque ou teclado sem redesenhar a tela
+function ppMesSel(i){ ui.ppMes = i; const v = $('#view'); if(!v) return; v.querySelectorAll('.ppg-b').forEach(b => { const on = +b.dataset.ppmes === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const inf = $('#ppgInfo'); if(inf && ppGrafico.info) inf.innerHTML = ppGrafico.info(i); }
+['mouseover', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('#view .ppg-b'); if(b) ppMesSel(+b.dataset.ppmes); }));
+// recusar: pede o motivo antes de gravar
+function ppMotivoModal(p, depois){
+  $('#layer').innerHTML = `<div class="mlayer" data-mclose><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="ppmT" style="width:min(460px,100%)">
+    <div class="mhead"><b id="ppmT">Por que a proposta ${esc(p.codigo)} foi recusada?</b><span class="spacer"></span><button class="btn ghost" data-tclose aria-label="Fechar">✕</button></div>
+    <div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px">${Object.entries(PP_MOTIVOS).map(([k, l], i) => `<label class="pp-mot"><input type="radio" name="ppmot" value="${k}" ${(p.motivoPerda || 'preco') === k ? 'checked' : ''}> ${l}</label>`).join('')}
+      <label class="f">Detalhe (opcional)<input id="ppmObs" value="${esc(p.motivoObs || '')}" placeholder="Ex.: cliente achou o prazo longo"></label></div>
+    <div class="mfoot"><span class="spacer"></span><button class="btn" data-tclose>Cancelar</button><button class="btn primary" data-ppmotok>Marcar como recusada</button></div></div></div>`;
+  ppMotivoModal.depois = depois; const r = $('#layer input[name=ppmot]:checked'); if(r) r.focus();
+}
+document.addEventListener('click', e => { const ok = e.target.closest && e.target.closest('#layer [data-ppmotok]'); if(!ok) return; e.stopPropagation();
+  const r = $('#layer input[name=ppmot]:checked'), obs = ($('#ppmObs') || {}).value || ''; const f = ppMotivoModal.depois; closeTask(); if(f) f(r ? r.value : 'outro', obs.trim()); }, true);
+// mudança de status da proposta: grava as datas novas e pede o motivo da recusa
+function ppMudaStatus(p, v, motivo, obs){
+  propLog(p, `mudou o status para “${PROP_ST[v].l}”${v === 'recusada' && motivo ? ' (motivo: ' + (PP_MOTIVOS[motivo] || motivo).toLowerCase() + ')' : ''}`); Object.assign(p.log[0], {tipo:'status', de:p.status, para:v});
+  p.status = v; const hoje = ppHoje();
+  if((v === 'enviada' || v === 'negociacao') && !p.enviadaEm) p.enviadaEm = hoje;
+  if(PP_FINAIS.includes(v)) p.respostaEm = hoje; else if(p.respostaEm) p.respostaEm = '';
+  if(v === 'recusada'){ p.motivoPerda = motivo || ''; p.motivoObs = obs || ''; } else if(p.motivoPerda){ p.motivoPerda = ''; p.motivoObs = ''; }
 }
 
 /* ---------- Editor (painel lateral) ---------- */
@@ -7864,7 +8056,8 @@ function drawerProp(pr){
     <div class="sect"><h3>Operação</h3><div class="fields" style="margin:0"><label class="f">Equipe de operação<select data-pp="equipeOp"><option value="">— definir equipe</option>${equipes().map(e => `<option value="${e.id}" ${p.equipeOp === e.id ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select></label></div>
       ${equipes().length ? '' : '<p class="hint" style="margin:8px 0 0">Crie as equipes em <b>Equipe</b> para escolher aqui.</p>'}${cadInfoHtml(p)}</div>
     <div class="sect"><h3>Datas</h3><div class="fields" style="margin:0">
-      <label class="f">Entrada<input type="date" data-pp="dataEntrada" value="${p.dataEntrada || ''}"></label><label class="f">Prazo para enviar<input type="date" data-pp="prazo" value="${p.prazo || ''}"></label></div>
+      <label class="f">Entrada<input type="date" data-pp="dataEntrada" value="${p.dataEntrada || ''}"></label><label class="f">Prazo para enviar<input type="date" data-pp="prazo" value="${p.prazo || ''}"></label>
+      <label class="f">Enviada ao cliente em<input type="date" data-pp="enviadaEm" value="${ppDia(p.enviadaEm) || ''}"></label><label class="f">Resposta do cliente em<input type="date" data-pp="respostaEm" value="${ppDia(p.respostaEm) || ''}"></label>${p.status === 'recusada' ? `<label class="f">Motivo da recusa<select data-pp="motivoPerda"><option value=""></option>${Object.entries(PP_MOTIVOS).map(([k, l]) => `<option value="${k}" ${p.motivoPerda === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="f">Detalhe do motivo<input data-pp="motivoObs" value="${esc(p.motivoObs || '')}"></label>` : ''}</div>
       <label class="f" style="margin-top:12px">Observações internas<textarea data-pp="obs" rows="2">${esc(p.obs || '')}</textarea></label></div>`;
   } else if(tab === 'proposta'){
     body = editorProposta(p, ok);
@@ -8354,7 +8547,7 @@ async function enviarEmail(p){
     anexoNome:propFileName(p) + '.pdf', propId:p.id, assinatura:assinEmail()};
   if(anexoB64) em.anexoB64 = anexoB64; else em.html = propHtml(p, false, 'email');
   S.emails.push(em); (p.envios = p.envios || []).push({id:uid(), emailId:em.id, para, em:em.em, por:me});
-  if(['liberada', 'revisao'].includes(p.status)) p.status = 'enviada'; propLog(p, `enviou a proposta por e-mail para ${para}`);
+  if(['liberada', 'revisao'].includes(p.status)) p.status = 'enviada'; if(!p.enviadaEm) p.enviadaEm = ppHoje(); /* UX-D19 */ propLog(p, `enviou a proposta por e-mail para ${para}`);
   if(!p.email) p.email = para.split(',')[0].trim();
   save(); closeTask(); render(); toast('Na fila de envio. A ponte envia em até 1 minuto.');
 }
@@ -8424,6 +8617,8 @@ function propClick(e, tg){
   let el;
   if(tg.closest('[data-ppnova]')){ const p = novaProposta(); S.propsDb.push(p); rebuildProps(); save(); ui.view = 'prop'; render(); openDrawer('prop', p.id, 'dados'); return true; }
   if((el = tg.closest('[data-ppfilter]'))){ ui.ppSt = ui.ppSt === el.dataset.ppfilter && el.dataset.ppfilter ? '' : el.dataset.ppfilter; render(); return true; }
+  if((el = tg.closest('[data-ppper]'))){ ppGuardaPer(el.dataset.ppper); render(); return true; }   // UX-D19
+  if((el = tg.closest('#view [data-ppmes]'))){ ppMesSel(+el.dataset.ppmes); return true; }
   if(tg.closest('[data-impbuscar]')){ buscarImport(); return true; }
   if(tg.closest('[data-impgo]')){ importarSel(); return true; }
   if((el = tg.closest('[data-mlsend]'))){ el.disabled = true; enviarEmail(rawProp(el.dataset.mlsend)).finally(() => { el.disabled = false; }); return true; }
@@ -8488,7 +8683,8 @@ function propChange(tg){
   const mud = () => { afterContentEdit(p); rebuildProps(); save(); renderKeep(); return true; };
   if(tg.dataset.pp){ const k = tg.dataset.pp, v = tg.value;
     if(k === 'status'){ if(PROP_PRECISA_APROV.includes(v) && !aprovOk(p)){ toast('Precisa da aprovação antes'); renderDrawer(); return true; }
-      propLog(p, `mudou o status para “${PROP_ST[v].l}”`); Object.assign(p.log[0], {tipo:'status', de:p.status, para:v}); /* UX-R7 */ p.status = v; if(v === 'aprovada') cadAbrir(p); const nr = v === 'aprovada' ? garantirRecebiveis(p) : 0; save(); render(); if(nr) toast(`Proposta aceita: ${nr} recebível(is) gerado(s) no Financeiro`); return true; }
+      if(v === 'recusada'){ renderDrawer(); ppMotivoModal(p, (m, o) => { ppMudaStatus(p, 'recusada', m, o); save(); render(); }); return true; }   // UX-D19: pede o motivo
+      ppMudaStatus(p, v); /* UX-R7 + UX-D19 */ if(v === 'aprovada') cadAbrir(p); const nr = v === 'aprovada' ? garantirRecebiveis(p) : 0; save(); render(); if(nr) toast(`Proposta aceita: ${nr} recebível(is) gerado(s) no Financeiro`); return true; }
     if(k === 'aprovador'){ const ant = aprovadorDe(p); p.aprovador = v === aprovadorPadrao(p) ? '' : v; const nv = aprovadorDe(p);
       if(nv !== ant){ propLog(p, `trocou quem aprova para ${first(nv)}`); if(p.aprov && p.aprov.st === 'pendente'){ p.aprov.aprovador = nv; notifyProp(nv, `pediu a sua aprovação na proposta ${esc(p.codigo)}`, p); } }
       save(); render(); return true; }
@@ -12251,6 +12447,7 @@ document.addEventListener('input', e => {
   if(tg.id === 'fpq'){ ui.finP[tg.dataset.tipo].q = tg.value; const pos = tg.selectionStart; render(); const n = $('#fpq'); n.focus(); n.setSelectionRange(pos, pos); return; }
   if(tg.id === 'cadq'){ ui.cadQ = tg.value; const pos = tg.selectionStart; render(); const n = $('#cadq'); n.focus(); n.setSelectionRange(pos, pos); return; }
   if(tg.id === 'ppq'){ ui.ppq = tg.value; const pos = tg.selectionStart; render(); const n = $('#ppq'); n.focus(); n.setSelectionRange(pos, pos); return; }
+  if(tg.id === 'ppord'){ ui.ppOrd = tg.value; render(); const n = $('#ppord'); if(n) n.focus(); return; }   // UX-D19
   if(tg.id === 'mq'){ ui.mq = tg.value; const pos = tg.selectionStart; render(); const n = $('#mq'); n.focus(); n.setSelectionRange(pos, pos); return; }
   if(tg.id === 'lq'){ ui.lq = tg.value; const pos = tg.selectionStart; render(); const n = $('#lq'); n.focus(); n.setSelectionRange(pos, pos); return; }
   if(tg.id === 'aq'){ ui.aq = tg.value; const pos = tg.selectionStart; render(); const n = $('#aq'); n.focus(); n.setSelectionRange(pos, pos); return; }
