@@ -5489,6 +5489,20 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D26: uma barra só para rolar o quadro (a nativa fica escondida; a nossa .pk-hbar faz o papel) e o prazo da proposta */
+#view .pk-wrap .pk-board{scrollbar-width:none}
+#view .pk-wrap .pk-board::-webkit-scrollbar{display:none;height:0}
+.pz-lin{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+.pz-sect>.pz-lin>.f{width:100%;max-width:420px}
+.pz-lin input[type=number]{width:96px;flex:0 0 96px}
+.pz-lin select{width:auto;flex:1 1 auto;min-width:0}
+.pz-novo{display:flex;flex-direction:column;gap:6px}
+.pz-sect .pz-st{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:14px}
+.pz-sect .pz-res b{color:var(--navy)}
+.pz-sect .pz-fer{margin-top:8px;font-size:13px}
+.pz-sect button.link,.pz-tb button.link{border:0;background:none;padding:0;cursor:pointer;color:var(--color-primary,#1F3BFF);text-decoration:underline;font:inherit}
+.pz-tb tr.pz-off td{color:var(--mu-text-3,#8A8DA3)}
+.pz-tb tr.pz-off td:nth-child(3){text-decoration:line-through}
 /* UX-D25: painéis de BI (Indicadores) */
 .bi-abas{margin:0 0 12px}
 .bi-abas button,.bi-fil select{min-height:44px}
@@ -15159,6 +15173,126 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 })();
 </script>
 
+<script id="mannare-prazo">
+/* UX-D26: prazo dado ao cliente na proposta (dias úteis ou corridos) e data final calculada a partir do protocolo.
+   Dado novo e opcional no processo: p.prazoProp = {dias, tipo:'uteis'|'corridos', estim, calc, base}
+     estim = data estimada no cadastro (contando de hoje); calc = data calculada a partir do protocolo; base = data do protocolo usada.
+   O prazo final continua em p.prazo (o mesmo campo "Prazo do cliente" de antes). Ele só é recalculado se ainda estiver vazio,
+   igual à estimativa ou igual ao último cálculo; uma data mudada à mão é respeitada.
+   Feriados: nacionais (calculados para qualquer ano) + Ceará + Fortaleza + pontos facultativos de Carnaval e Corpus Christi.
+   Ajustes da equipe em S.cfg.feriados = {extra:[{data, nome, cidade}], fora:['aaaa-mm-dd']} */
+(function(){
+  if(typeof S === 'undefined' || typeof mkProcess !== 'function') return;
+  var nrm = function(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); };
+  var x = function(s){ return esc(String(s == null ? '' : s)); };
+  var mais = function(iso, n){ var d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n); return isoOf(d); };
+  var podeEditar = function(){ return typeof isSocio === 'function' ? isSocio() : true; };
+  var TIPO = {uteis:'dias úteis', corridos:'dias corridos'};
+
+  /* ---------- feriados ---------- */
+  function pascoa(y){ var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return y + '-' + pad(mes) + '-' + pad(dia); }
+  function padrao(y){ var e = pascoa(y);
+    return [[y + '-01-01', 'Confraternização Universal', 'Nacional'], [mais(e, -48), 'Carnaval (segunda)', 'Ponto facultativo'], [mais(e, -47), 'Carnaval (terça)', 'Ponto facultativo'],
+      [mais(e, -2), 'Sexta-feira Santa', 'Nacional'], [y + '-03-19', 'São José', 'Estadual (CE)'], [y + '-03-25', 'Data Magna do Ceará', 'Estadual (CE)'], [y + '-04-21', 'Tiradentes', 'Nacional'],
+      [y + '-05-01', 'Dia do Trabalho', 'Nacional'], [mais(e, 60), 'Corpus Christi', 'Ponto facultativo'], [y + '-08-15', 'Nossa Senhora da Assunção', 'Municipal (Fortaleza)', 'fortaleza'],
+      [y + '-09-07', 'Independência do Brasil', 'Nacional'], [y + '-10-12', 'Nossa Senhora Aparecida', 'Nacional'], [y + '-11-02', 'Finados', 'Nacional'], [y + '-11-15', 'Proclamação da República', 'Nacional'],
+      [y + '-11-20', 'Consciência Negra', 'Nacional'], [y + '-12-25', 'Natal', 'Nacional']].map(function(r){ return {data:r[0], nome:r[1], tipo:r[2], cidade:r[3] || ''}; }); }
+  var fcfg = function(){ var c = (S.cfg && S.cfg.feriados) || {}; return {extra:Array.isArray(c.extra) ? c.extra : [], fora:Array.isArray(c.fora) ? c.fora : []}; };
+  /* todos os do ano, com "vale" = se entra na conta para aquela cidade */
+  function listaAno(y, cidade){ var c = fcfg(), cid = nrm(cidade || 'fortaleza');
+    var L = padrao(y).concat(c.extra.filter(function(f){ return String(f.data || '').slice(0, 4) === String(y); }).map(function(f){ return {data:f.data, nome:f.nome || 'Feriado', tipo:f.cidade ? 'Municipal (' + f.cidade + ')' : 'Adicionado', cidade:nrm(f.cidade), extra:true}; }));
+    L.forEach(function(f){ f.desligado = c.fora.indexOf(f.data) >= 0 && !f.extra; f.outraCidade = !!f.cidade && f.cidade !== cid; f.vale = !f.desligado && !f.outraCidade; });
+    return L.sort(function(a, b){ return a.data.localeCompare(b.data); }); }
+  var cache = {};
+  function ehFeriado(iso, cidade){ var k = iso.slice(0, 4) + '|' + nrm(cidade || 'fortaleza') + '|' + JSON.stringify(fcfg());
+    if(!cache[k]){ cache = {}; cache[k] = {}; listaAno(+iso.slice(0, 4), cidade).forEach(function(f){ if(f.vale) cache[k][f.data] = f.nome; }); }
+    return cache[k][iso] || ''; }
+  function util(iso, cidade){ var w = new Date(iso + 'T12:00').getDay(); return w !== 0 && w !== 6 && !ehFeriado(iso, cidade); }
+  /* conta a partir do dia seguinte ao protocolo */
+  function somaPrazo(ini, n, tipo, cidade){ n = Math.round(+n || 0); if(!ini || n <= 0) return '';
+    if(tipo === 'corridos') return mais(ini, n);
+    var d = ini, k = 0, guarda = 0; while(k < n && guarda++ < 5000){ d = mais(d, 1); if(util(d, cidade)) k++; } return d; }
+  window.prazoCalc = {somaPrazo:somaPrazo, listaAno:listaAno, ehFeriado:ehFeriado, pascoa:pascoa};
+
+  /* ---------- cálculo no processo ---------- */
+  var cidadeDe = function(p){ return (p.imovel || {}).cidade || ''; };
+  function protDe(p){ var k = p.kpi || {}, d = p.datas || {}; return String(k.dataProt || d.iniReal || '').slice(0, 10); }
+  function recalc(p, forca){ var pp = p && p.prazoProp; if(!pp || !(+pp.dias > 0)) return false; var prot = protDe(p); if(!prot) return false;
+    var nova = somaPrazo(prot, pp.dias, pp.tipo, cidadeDe(p)); if(!nova) return false;
+    var livre = !p.prazo || p.prazo === pp.calc || p.prazo === pp.estim || forca;
+    if(!livre || (p.prazo === nova && pp.calc === nova && pp.base === prot)) return false;
+    var mudou = p.prazo !== nova || !pp.calc; pp.calc = nova; pp.base = prot; p.prazo = nova;
+    if(mudou && typeof logP === 'function') logP(p, 'calculou o prazo final: ' + fmtD(nova) + ' (' + pp.dias + ' ' + TIPO[pp.tipo || 'uteis'] + ' a partir do protocolo em ' + fmtD(prot) + ')');
+    return mudou; }
+  window.prazoRecalc = recalc;
+  if(typeof save === 'function') save = (function(base){ return function(){ try{ (S.procs || []).forEach(function(p){ if(recalc(p) && ui.drawer && ui.drawer.kind === 'proc' && ui.drawer.id === p.id) setTimeout(function(){ try{ renderDrawer(); }catch(_){} }, 0); }); }catch(_){} return base.apply(this, arguments); }; })(save);
+
+  /* ---------- prazo da proposta ---------- */
+  function daProposta(propId){ var rp = typeof rawProp === 'function' && propId ? rawProp(propId) : null, pz = rp && rp.doc && rp.doc.prazos; if(!pz || !pz.ativo) return null;
+    var soma = 0, ok = false, txt = ''; (pz.etapas || []).forEach(function(e){ var ns = String(e.prazo || '').match(/\d+/g); if(ns){ soma += Math.max.apply(null, ns.map(Number)); ok = true; } txt += ' ' + (e.prazo || ''); });
+    return ok ? {dias:soma, tipo:/corrid/.test(nrm(txt)) && !/uteis/.test(nrm(txt)) ? 'corridos' : 'uteis'} : null; }
+  function campoHtml(d, t, ctx){ return '<div class="pz-novo"><label class="f">Prazo dado na proposta<span class="pz-lin"><input type="number" min="0" step="1" inputmode="numeric" data-pzn value="' + (d || '') + '" placeholder="dias" aria-label="Quantidade de dias">'
+      + '<select data-pzt aria-label="Tipo de contagem"><option value="uteis" ' + (t !== 'corridos' ? 'selected' : '') + '>dias úteis</option><option value="corridos" ' + (t === 'corridos' ? 'selected' : '') + '>dias corridos</option></select></span></label>'
+      + '<p class="hint" style="margin:0">' + (ctx ? x(ctx) + ' ' : '') + 'Quando o processo for protocolado, o CRM calcula a data final a partir do protocolo. Até lá, o “Prazo final” acima é só uma estimativa contando de hoje.</p></div>'; }
+  function liga(idData, pre){ var dt = $(idData), lab = dt && dt.closest('label'); if(!lab || $('#layer [data-pzn]')) return;
+    var box = lab.closest('.fields') || lab; box.insertAdjacentHTML('afterend', campoHtml(pre && pre.dias, pre && pre.tipo, pre ? 'Veio das etapas da proposta; confira.' : ''));
+    var est = function(){ var n = +$('#layer [data-pzn]').value; if(n > 0){ dt.value = somaPrazo(TODAY, n, $('#layer [data-pzt]').value, ''); dt.dataset.pzest = dt.value; } };
+    $('#layer [data-pzn]').addEventListener('input', est); $('#layer [data-pzt]').addEventListener('change', est); if(pre) est(); }
+  if(typeof newProcModal === 'function') newProcModal = (function(base){ return function(propId){ var r = base.apply(this, arguments); try{ liga('#npPrazo', daProposta(propId)); }catch(_){} return r; }; })(newProcModal);
+  if(typeof avulsoModal === 'function') avulsoModal = (function(base){ return function(){ var r = base.apply(this, arguments); try{ liga('#avPrazo', null); }catch(_){} return r; }; })(avulsoModal);
+  mkProcess = (function(base){ return function(prop, modeloK, resp, prazo){ var p = base.apply(this, arguments);
+    try{ var n = $('#layer [data-pzn]'), t = $('#layer [data-pzt]'), v = n ? Math.round(+n.value) : 0;
+      if(p && v > 0) p.prazoProp = {dias:v, tipo:t && t.value === 'corridos' ? 'corridos' : 'uteis', estim:prazo || ''}; }catch(_){} return p; }; })(mkProcess);
+
+  /* ---------- no Resumo do processo ---------- */
+  function resumoHtml(p){ var pp = p.prazoProp || {}, prot = protDe(p), n = +pp.dias > 0 ? +pp.dias : 0, calc = n && prot ? somaPrazo(prot, n, pp.tipo, cidadeDe(p)) : '';
+    var st = !n ? '<span class="sub">Informe os dias prometidos ao cliente para o CRM calcular a data final.</span>'
+      : !prot ? '<span class="sub">Ainda não protocolado. Ao protocolar, o CRM calcula a data final' + (p.prazo ? ' (hoje: estimativa de ' + fmtD(p.prazo) + ')' : '') + '.</span>'
+      : p.prazo && p.prazo !== calc ? '<span class="pz-res">Protocolado em <b>' + fmtD(prot) + '</b> | pela proposta, finalizar até <b>' + fmtD(calc) + '</b>.</span><span class="sub">O prazo do cliente está em ' + fmtD(p.prazo) + ' (alterado à mão). <button type="button" class="link" data-pzusar>Usar ' + fmtD(calc) + '</button></span>'
+      : '<span class="pz-res">Protocolado em <b>' + fmtD(prot) + '</b> | finalizar até <b>' + fmtD(calc) + '</b>' + (isOpen(p) && typeof diffDays === 'function' ? ' <span class="ctag ' + (diffDays(calc) < 0 ? 'late' : '') + '">' + (diffDays(calc) < 0 ? 'atrasado ' + (-diffDays(calc)) + 'd' : diffDays(calc) === 0 ? 'vence hoje' : 'faltam ' + diffDays(calc) + 'd') + '</span>' : '') + '</span>';
+    return '<div class="sect pz-sect"><h3>Prazo do cliente</h3><div class="pz-lin"><label class="f">Prazo dado na proposta<span class="pz-lin"><input type="number" min="0" step="1" inputmode="numeric" data-pzdn value="' + (n || '') + '" placeholder="dias" aria-label="Quantidade de dias">'
+      + '<select data-pzdt aria-label="Tipo de contagem"><option value="uteis" ' + (pp.tipo !== 'corridos' ? 'selected' : '') + '>dias úteis</option><option value="corridos" ' + (pp.tipo === 'corridos' ? 'selected' : '') + '>dias corridos</option></select></span></label></div>'
+      + '<div class="pz-st">' + st + '</div>' + (pp.tipo !== 'corridos' ? '<button type="button" class="link pz-fer" data-pzfer>Feriados considerados</button>' : '') + '</div>'; }
+  if(typeof procResumoHtml === 'function') procResumoHtml = (function(base){ return function(p){ var h = base.apply(this, arguments); try{ return resumoHtml(p) + h; }catch(_){ return h; } }; })(procResumoHtml);
+
+  /* ---------- janela de feriados ---------- */
+  var anoF = null;
+  function ferModal(cidade){ var y = anoF || +TODAY.slice(0, 4), L = listaAno(y, cidade), ed = podeEditar(), cid = cidade || 'Fortaleza';
+    $('#layer').innerHTML = '<div class="mlayer" data-mclose><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="pzFT" style="width:min(620px,100%)"><div class="mhead"><b id="pzFT">Feriados de ' + y + '</b><span class="spacer"></span>'
+      + '<div class="seg"><button data-pzano="' + (y - 1) + '" aria-label="Ano anterior">' + (y - 1) + '</button><button class="on">' + y + '</button><button data-pzano="' + (y + 1) + '" aria-label="Próximo ano">' + (y + 1) + '</button></div><button class="btn ghost" data-tclose aria-label="Fechar">✕</button></div>'
+      + '<div style="padding:12px 20px;max-height:62vh;overflow:auto"><p class="sub" style="margin:0 0 10px">Dias que não contam como úteis (além de sábados e domingos), para processos em <b>' + x(cid) + '</b>.' + (ed ? ' Desmarque o que não valer e acrescente os pontos facultativos dos decretos.' : ' Só administradores alteram esta lista.') + '</p>'
+      + '<div class="bi-tscroll"><table class="bi-tb pz-tb"><thead><tr><th>Conta</th><th>Data</th><th>Nome</th><th>Tipo</th></tr></thead><tbody>'
+      + L.map(function(f){ var w = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(f.data + 'T12:00').getDay()];
+          return '<tr class="' + (f.vale ? '' : 'pz-off') + '"><td>' + (f.outraCidade ? '<span class="sub">outra cidade</span>' : f.extra ? (ed ? '<button type="button" class="link" data-pzdel="' + f.data + '|' + x(f.nome) + '">remover</button>' : '✓')
+            : '<input type="checkbox" data-pzfora="' + f.data + '" ' + (f.vale ? 'checked' : '') + ' ' + (ed ? '' : 'disabled') + ' aria-label="Contar ' + x(f.nome) + '">') + '</td><td>' + fmtD(f.data) + ' <span class="sub">' + w + '</span></td><td>' + x(f.nome) + '</td><td>' + x(f.tipo) + '</td></tr>'; }).join('')
+      + '</tbody></table></div>'
+      + (ed ? '<h4 class="cg-h4" style="margin:14px 0 6px">Acrescentar feriado ou ponto facultativo</h4><div class="fields pz-add" style="margin:0"><label class="f">Data<input type="date" data-pzad="data"></label><label class="f">Nome<input data-pzad="nome" placeholder="Ex.: ponto facultativo (decreto)"></label><label class="f">Só na cidade<input data-pzad="cidade" placeholder="em branco = todas"></label></div><div style="margin-top:8px"><button class="btn sm" data-pzadd>Acrescentar</button></div>' : '')
+      + '</div><div class="mfoot"><span class="spacer"></span><button class="btn primary" data-tclose>Fechar</button></div></div></div>';
+    ferModal.cidade = cidade; }
+  function gravaCfg(fn){ var c = fcfg(); c = {extra:c.extra.slice(), fora:c.fora.slice()}; fn(c); S.cfg = S.cfg || {}; S.cfg.feriados = c; cache = {}; save(); ferModal(ferModal.cidade); }
+
+  document.addEventListener('click', function(e){ var tg = e.target; if(!tg.closest) return; var el;
+    if(tg.closest('#drawer [data-pzfer]')){ e.stopPropagation(); var p0 = ui.drawer && procById(ui.drawer.id); anoF = +((p0 && (p0.prazo || protDe(p0))) || TODAY).slice(0, 4); ferModal(p0 ? cidadeDe(p0) : ''); return; }
+    if(tg.closest('#drawer [data-pzusar]') && ui.drawer && ui.drawer.kind === 'proc'){ e.stopPropagation(); var p1 = procById(ui.drawer.id); if(p1 && recalc(p1, true)){ save(); renderDrawer(); render(); toast('Prazo final: ' + fmtD(p1.prazo)); } return; }
+    if((el = tg.closest('#layer [data-pzano]'))){ e.stopPropagation(); anoF = +el.dataset.pzano; ferModal(ferModal.cidade); return; }
+    if((el = tg.closest('#layer [data-pzdel]'))){ e.stopPropagation(); if(!podeEditar()) return; var dl = el.dataset.pzdel.split('|'); gravaCfg(function(c){ var i = c.extra.findIndex(function(f){ return f.data === dl[0]; }); if(i >= 0) c.extra.splice(i, 1); }); toast('Removido'); return; }
+    if(tg.closest('#layer [data-pzadd]')){ e.stopPropagation(); if(!podeEditar()) return; var v = function(k){ var i = $('#layer [data-pzad="' + k + '"]'); return i ? i.value.trim() : ''; }, d = v('data');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast('Escolha a data'); return; } anoF = +d.slice(0, 4); gravaCfg(function(c){ c.extra.push({data:d, nome:v('nome') || 'Ponto facultativo', cidade:v('cidade')}); }); toast('Acrescentado'); return; }
+  }, true);
+  document.addEventListener('change', function(e){ var tg = e.target; if(!tg.matches) return;
+    if(tg.matches('#layer [data-pzfora]')){ e.stopPropagation(); if(!podeEditar()) return; var d = tg.dataset.pzfora, on = tg.checked; gravaCfg(function(c){ c.fora = c.fora.filter(function(z){ return z !== d; }); if(!on) c.fora.push(d); }); return; }
+    if(tg.matches('#drawer [data-pzdn], #drawer [data-pzdt]') && ui.drawer && ui.drawer.kind === 'proc'){ e.stopPropagation(); var p = procById(ui.drawer.id); if(!p) return;
+      var n = Math.round(+$('#drawer [data-pzdn]').value || 0), t = $('#drawer [data-pzdt]').value === 'corridos' ? 'corridos' : 'uteis';
+      if(n <= 0){ if(p.prazoProp){ delete p.prazoProp.dias; } logP(p, 'removeu o prazo dado na proposta'); save(); renderDrawer(); return; }
+      var pp = p.prazoProp = Object.assign({}, p.prazoProp || {}, {dias:n, tipo:t}); logP(p, 'definiu o prazo da proposta: ' + n + ' ' + TIPO[t]);
+      var antes = p.prazo; if(protDe(p)){ if(!p.prazo || p.prazo === pp.calc || p.prazo === pp.estim) recalc(p, true); }
+      else if(!p.prazo || p.prazo === pp.estim){ p.prazo = pp.estim = somaPrazo(TODAY, n, t, cidadeDe(p)); }
+      save(); renderDrawer(); render(); toast(p.prazo !== antes ? 'Prazo final: ' + fmtD(p.prazo) : 'Prazo da proposta salvo'); return; }
+  }, true);
+})();
+</script>
 <script id="mannare-cadastro">
 /* ==========================================================================
    Cadastros e Processos
