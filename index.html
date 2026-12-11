@@ -5387,9 +5387,9 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 :root[data-theme="dark"] #view .mcol[data-mcol="validacao"]{--pk-bg:#2D1615;--pk-bd:#6E2A25;--pk-num:#FF8B80}
 /* cabeçalho: mesma altura em todas as colunas, etiqueta encolhe sem passar por cima do número */
 #view :is(.pcol[data-col],.mcol[data-mcol]) .mh{display:flex!important;align-items:center!important;gap:6px!important;min-height:46px;flex-wrap:nowrap!important;padding-top:0!important;padding-bottom:8px!important}
-#view :is(.pcol[data-col],.mcol[data-mcol]) .mst{display:inline-flex!important;align-items:center!important;gap:6px!important;background:var(--pk-pill)!important;color:var(--pk-tx)!important;padding:5px 9px 5px 7px!important;margin:0!important;border-radius:8px!important;font-weight:600!important;font-size:11.5px!important;letter-spacing:.01em!important;text-transform:uppercase!important;line-height:14px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none;flex:0 1 auto;min-width:0;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis}
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mst{display:inline-block!important;vertical-align:middle;background:var(--pk-pill)!important;color:var(--pk-tx)!important;padding:5px 9px 5px 7px!important;margin:0!important;border-radius:8px!important;font-weight:600!important;font-size:11.5px!important;letter-spacing:.01em!important;text-transform:uppercase!important;line-height:14px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none;flex:0 1 auto;min-width:0;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis}
 /* ícone de avanço: desenhado em SVG (contorno + fatia), na cor do texto da etiqueta */
-#view :is(.pcol[data-col],.mcol[data-mcol]) .mst::before{content:''!important;display:block!important;flex:none!important;align-self:center!important;box-sizing:border-box!important;width:14px!important;height:14px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;opacity:1!important;background:currentColor!important;-webkit-mask:var(--pk-ic) center/14px 14px no-repeat;mask:var(--pk-ic) center/14px 14px no-repeat}
+#view :is(.pcol[data-col],.mcol[data-mcol]) .mst::before{content:''!important;display:inline-block!important;vertical-align:-3px;flex:none!important;box-sizing:border-box!important;width:14px!important;height:14px!important;margin:0 6px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;opacity:1!important;background:currentColor!important;-webkit-mask:var(--pk-ic) center/14px 14px no-repeat;mask:var(--pk-ic) center/14px 14px no-repeat}
 #view :is(.pcol[data-col],.mcol[data-mcol]) .mh .mcnt{color:color-mix(in srgb,var(--pk-num) 78%,var(--mu-tinta))!important;font-weight:700!important;font-size:13px!important;line-height:1!important;flex:none;min-width:12px}
 #view :is(.pcol[data-col],.mcol[data-mcol]) :is(.pk-add,.pk-fecha){color:var(--pk-num)!important;flex:none}
 #view :is(.pcol[data-col],.mcol[data-mcol]) :is(.pk-add,.pk-fecha):hover{background:color-mix(in srgb,var(--mu-surface) 70%,transparent)!important}
@@ -5489,6 +5489,66 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D25: painéis de BI (Indicadores) */
+.bi-abas{margin:0 0 12px}
+.bi-abas button,.bi-fil select{min-height:44px}
+.bi-fil{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 16px}
+.bi-fil .pp-cmp{align-self:center}
+.biks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.bik{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;background:var(--sx-surface);border:1px solid var(--mu-border);border-radius:var(--sx-r-card,8px);padding:14px 16px;cursor:pointer;min-width:0;color:var(--sx-text)}
+.bik:hover:not(.sem){border-color:var(--mu-border-strong)}.bik:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}.bik.sem{cursor:default}
+.bik-l{font-size:12px;font-weight:600;color:var(--sx-text-2)}.bik-v{font:600 24px/1.2 var(--font-display);margin-top:4px;font-variant-numeric:tabular-nums}
+.bik-s,.bik-m{font-size:12px;color:var(--sx-text-3)}.bik-c{margin-top:6px;font-size:12px}
+.bi-var{color:var(--sx-text-3);font-weight:600}.bi-var.up{color:var(--mu-ok)}.bi-var.down{color:var(--mu-err)}
+.bi-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bi-sec{background:var(--sx-surface);border:1px solid var(--mu-border);border-radius:var(--sx-r-card,8px);padding:16px 18px;margin:0 0 14px;min-width:0}
+.bi-sh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 12px}
+.bi-sh h2{font:600 15px/1.3 var(--font-display);margin:0;color:var(--sx-text)}.bi-sh p{margin:2px 0 0;font-size:12.5px;color:var(--sx-text-2)}
+.bi-h3{font:600 13px/1.3 var(--font-display);margin:16px 0 8px}
+.bi-bars{display:flex;flex-direction:column;gap:6px}
+.bi-bar{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:10px;align-items:center;background:none;border:0;padding:6px 4px;border-radius:6px;font:inherit;color:var(--sx-text);text-align:left;cursor:pointer;min-height:44px}
+.bi-bar:hover:not(.sem){background:var(--mu-sunken)}.bi-bar.sem{cursor:default}.bi-bar:focus-visible{outline:2px solid var(--color-primary);outline-offset:1px}
+.bi-bl{display:flex;align-items:center;gap:6px;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bi-bl i{width:8px;height:8px;border-radius:2px;flex:none}
+.bi-bt{position:relative;display:flex;height:14px;background:var(--mu-sunken);border-radius:4px;overflow:hidden}.bi-bt b{display:block;height:100%}
+.bi-bv{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.bi-bv small{font-weight:500;color:var(--sx-text-3)}
+.bi-sla{position:absolute;top:-2px;bottom:-2px;width:0;border-left:2px dashed var(--mu-err)}
+.bi-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:12px;color:var(--sx-text-2)}.bi-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bi-sl{display:inline-block;width:14px;border-top:2px dashed var(--mu-err);vertical-align:middle}
+.bi-cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:180px;align-items:end}
+.bi-col{display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}.bi-cb{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--mu-border)}
+.bi-cb i{display:block;width:min(10px,30%);min-height:1px;border-radius:2px 2px 0 0}.bi-col em{font-style:normal;font-size:11px;color:var(--sx-text-3);margin-top:4px}
+.bi-nota{font-size:12.5px;color:var(--sx-text-2);margin:10px 0 0}
+.bi-vazio{font-size:13px;color:var(--sx-text-3);margin:0}
+.bi-back{margin:0 0 8px;min-height:36px}
+.bi-li{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}.bi-li li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.bi-neg{color:var(--mu-err)}.bi-aten{color:#B54708}
+.bi-tscroll{overflow-x:auto}.bi-tb{width:100%;border-collapse:collapse;font-size:13px}.bi-tb th{text-align:left;font-size:11.5px;font-weight:700;color:var(--sx-text-3);text-transform:uppercase;letter-spacing:.03em;padding:6px 8px;border-bottom:1px solid var(--mu-border)}
+.bi-tb td{padding:8px;border-bottom:1px solid var(--mu-border-soft);vertical-align:middle}.bi-sub2{font-size:12px;color:var(--sx-text-3)}.bi-dica{font-size:12px;color:var(--sx-text-3)}
+.bi-q{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--mu-sunken);overflow:hidden;vertical-align:middle;margin-right:6px}.bi-q i{display:block;height:100%}
+.bi-sug{font-style:normal;font-size:11px;font-weight:600;color:#B54708;background:var(--mu-warn-bg);border-radius:4px;padding:1px 5px}
+.bi-ets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.bi-et{background:var(--mu-sunken);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}.bi-eth{display:flex;align-items:center;gap:8px}
+.bi-pr{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:var(--sx-surface);border:1px solid var(--mu-border);border-radius:6px;padding:8px 10px;font:inherit;cursor:pointer;min-height:44px;color:var(--sx-text)}
+.bi-pr span,.bi-pr small{font-size:12px;color:var(--sx-text-3)}.bi-pr:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.bi-lista{border-color:var(--color-primary)}
+.bik.sem,.bi-bar[disabled]{opacity:1}
+.bi-sec button.link,.bi-fil button.link{background:none;border:0;padding:4px 2px;min-height:32px;font:inherit;font-weight:600;color:var(--color-primary);text-decoration:underline;cursor:pointer}
+.bi-sec button.link:focus-visible{outline:2px solid var(--color-primary);outline-offset:1px;border-radius:4px}
+@media (max-width:1100px){.biks{grid-template-columns:repeat(3,minmax(0,1fr))}.bi-g2{grid-template-columns:1fr}}
+@media (max-width:640px){.biks{grid-template-columns:repeat(2,minmax(0,1fr))}.bi-bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) auto}.bi-cols{gap:2px}.bik-v{font-size:20px}.bi-tq th:nth-child(5),.bi-tq td:nth-child(5){display:none}.bi-tq td{white-space:nowrap}.bi-tq td:first-child{white-space:normal}}
+/* UX-D24: pílula com reticências dentro dela, seta do quadro centralizada e sem cobrir o "+" da coluna, barra para rolar o quadro para os lados */
+.pill{max-width:100%;min-width:0}.pill .pill-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view .pk-nav{top:50%;margin-top:-18px;font-size:0;padding:0}
+#view .pk-nav svg{width:18px;height:18px;display:block}
+#view .pk-nav.prev{left:6px}#view .pk-nav.next{right:6px}
+#view .pk-hbar{position:relative;height:14px;margin:6px 4px 0;border-radius:999px;background:var(--mu-sunken);cursor:pointer;touch-action:none}
+#view .pk-hbar[hidden]{display:none}
+#view .pk-hbar i{position:absolute;top:3px;bottom:3px;left:0;min-width:40px;border-radius:999px;background:var(--mu-border-strong);transition:background-color .15s}
+#view .pk-hbar:hover i,#view .pk-hbar.on i{background:var(--mu-text-3,#8A8DA3)}
+#view .pk-hbar:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+/* UX-D23: quadros (Processos e Material técnico) com altura fixa: a página não cresce; cada coluna rola por dentro, com o título parado no topo */
+#view .pk-wrap .pboard,#view .pk-wrap .mboard,#view .pmain>.mboard{height:var(--pk-h,auto);align-items:stretch;box-sizing:border-box;padding-bottom:12px}
+#view .pk-wrap .pcol,#view .pk-wrap .mcol,#view .pmain>.mboard .mcol{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mu-border-strong) transparent}
+#view .pk-wrap .pcol>.mh,#view .pk-wrap .mcol>.mh,#view .pmain>.mboard .mcol>.mh{position:sticky;top:calc(-1 * var(--space-3,12px));z-index:3;background:var(--pk-bg,var(--mu-surface));margin-top:calc(-1 * var(--space-3,12px));padding-top:var(--space-3,12px)}
 /* UX-D19: tela de Propostas (período, indicadores, gráfico e lista) */
 .pp-aviso{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid var(--mu-warn-border);background:var(--mu-warn-bg);color:var(--mu-warn);border-radius:var(--sx-r-card,8px);font-size:13px}
 .pp-aviso .link{min-height:44px;padding:0 6px;font-weight:700;background:none;border:0;color:var(--color-primary);cursor:pointer;text-decoration:underline}
@@ -5833,7 +5893,7 @@ const ST_ICO_P = {"inbox": "<path d=\"M4 13h4l1 3h6l1-3h4M4 13l2-8h12l2 8v6H4z\"
 const ST_ICO = {"solicitacao recebida": "inbox", "alinhamento de escopo": "chat", "em elaboracao": "pencil", "aguardando aprovacao": "hourglass", "aprovada p/ envio": "check", "enviada ao cliente": "send", "em negociacao": "swap", "aceita pelo cliente": "checkc", "recusada / sem retorno": "xc", "recusada": "xc", "arquivada": "archive", "arquivado": "archive", "nao iniciado": "dashed", "documentacao": "file", "protocolo": "stamp", "analise": "search", "notificacao devolvida": "reply", "notificado": "bell", "concluido": "checkc", "concluida": "checkc", "entregue": "checkc", "pago": "checkc", "vigente": "checkc", "feita": "checkc", "a fazer": "dashed", "em andamento": "play", "aguardando terceiros": "hourglass", "aguardando dados": "hourglass", "em revisao": "eye", "pausado": "pause", "ajustes": "sliders", "validacao interna": "shield", "vencida": "alert", "fora do prazo legal": "alert", "nf atrasada": "alert", "atrasado": "alert", "vencido": "alert", "preparar renovacao": "calendar", "renovacao em andamento": "refresh", "pendente": "clock", "a faturar": "dashed", "nf emitida": "receipt", "nf enviada": "send", "nota de debito enviada": "send", "cancelada": "ban", "cancelado": "ban", "agendado": "calendar", "vencendo": "clock", "proximo ao vencimento": "clock", "a pagar": "inbox", "pedido recebido": "inbox"};
 const stIco = l => { const k = ST_ICO[String(l || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()], d = k && ST_ICO_P[k];
   return d ? '<svg class="st-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>' : '<i></i>'; };
-const pill = (l, c) => { const [bg, fg, bd] = tone(c); return `<span class="pill" style="${tomVars(bg, fg, bd)}">${stIco(l)}${esc(l)}</span>`; };
+const pill = (l, c) => { const [bg, fg, bd] = tone(c); return `<span class="pill" style="${tomVars(bg, fg, bd)}" title="${esc(l)}">${stIco(l)}<span class="pill-t">${esc(l)}</span></span>`; };   // UX-D24
 const tag = (l, c) => { const [bg, fg, bd] = tone(c); return `<span class="tag" style="${tomVars(bg, fg, bd)}">${esc(l)}</span>`; };
 const SERV_C = {alvara:'#0000FF', licenca:'#12B76A', habitese:'#00D2FF', registro:'#FDCA40', material:'#6666FF'};
 function ring(pct, size, color, label, track){
@@ -8051,7 +8111,7 @@ function drawerProp(pr){
     </div>
     <div class="sect"><h3>Cliente</h3><div class="fields" style="margin:0">
       ${f('cliente', 'Cliente (razão social ou nome)', 'list="dlCli" autocomplete="off"')}${f('cnpj', 'CNPJ / CPF', 'spellcheck="false" autocapitalize="characters"')}${f('grupo', 'Grupo (pasta no Processos)', 'placeholder="igual ao cliente se ficar vazio"')}${f('emp', 'Obra / empreendimento', 'list="dlEmp" autocomplete="off"')}
-      ${f('contato', 'Contato (A/C)')}${f('email', 'E-mail', 'type="email" spellcheck="false" autocapitalize="off"')}${f('telefone', 'Telefone', 'type="tel" inputmode="tel"')}${f('origem', 'Origem (indicação, site…)')}</div>${(() => { const c = findCli(p.cliente, p.cnpj), s = findSpe(p.cliente, p.cnpj);
+      ${f('contato', 'Contato (A/C)')}${f('email', 'E-mail', 'type="email" spellcheck="false" autocapitalize="off"')}${f('telefone', 'Telefone', 'type="tel" inputmode="tel"')}${`<label class="f">Origem<select data-pp="origem"><option value=""></option>${['Indicação', 'Site', 'Instagram', 'Cliente recorrente', 'Parceiro', 'Outro'].concat(p.origem && !['Indicação', 'Site', 'Instagram', 'Cliente recorrente', 'Parceiro', 'Outro'].includes(p.origem) ? [p.origem] : []).map(o => `<option ${o === p.origem ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`}</div>${(() => { const c = findCli(p.cliente, p.cnpj), s = findSpe(p.cliente, p.cnpj);
         return (s ? `<p class="hint" style="margin:10px 0 0">Contratante: <b>SPE ${esc(s.emp.razao || s.emp.nome)}</b>${s.emp.cnpj ? ' | CNPJ ' + esc(s.emp.cnpj) : ''}, empreendimento <b>${esc(s.emp.nome)}</b> do cliente <b>${esc(s.cli.nome)}</b>.</p>` : '')
           + (p.cliente && !c ? `<p class="hint" style="margin:10px 0 0">“${esc(p.cliente)}” ainda não está nos Cadastros. <a class="link" data-clinovo>Cadastrar com os dados desta proposta</a></p>` : '')
           + `<datalist id="dlCli">${(S.clis || []).map(c => `<option value="${esc(c.nome)}" label="${esc([c.cnpj, c.grupo].filter(Boolean).join(' | '))}">`).join('')}${(S.clis || []).flatMap(c => spesDe(c).filter(e => temSpe(e) && e.razao).map(e => `<option value="${esc(e.razao)}" label="${esc('SPE do ' + (e.nome || 'empreendimento') + ' | ' + c.nome)}">`)).join('')}</datalist>`
@@ -12822,6 +12882,17 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   }
   ['renderTask', 'renderMat', 'renderDrawer'].forEach(function(n){ if(typeof window[n] === 'function'){ var b = window[n]; window[n] = function(){ var r = b.apply(this, arguments); try{ rolar(); }catch(_){} return r; }; } });
   if(window.cgRender) cgRender.depois(function(){ try{ rolar(); }catch(_){} });
+  /* UX-D23: altura do quadro = do topo dele até o fim da tela (menos a barra de baixo do celular) */
+  function pkAltura(){ var v = document.getElementById('view'); if(!v) return; var tab = document.querySelector('nav.mu-tab'), tb = tab && getComputedStyle(tab).display !== 'none' && getComputedStyle(tab).position === 'fixed' ? tab.getBoundingClientRect().height : 0;
+    var tela = false;
+    v.querySelectorAll('.pboard,.mboard').forEach(function(b){ var topo = b.getBoundingClientRect().top + (window.scrollY || 0), alto = window.innerHeight - topo - tb - 12;
+      if(alto < window.innerHeight * .6){ var hb = b.nextElementSibling; alto = window.innerHeight - tb - 16 - (hb && hb.classList.contains('pk-hbar') && !hb.hidden ? hb.offsetHeight + 8 : 0); tela = true; }   // tela pequena (celular): o quadro ocupa a tela toda ao rolar a página até ele
+      b.style.setProperty('--pk-h', Math.max(340, Math.round(alto)) + 'px'); });
+    if(tela) return;
+    var sobra = document.documentElement.scrollHeight - window.innerHeight; if(sobra > 0) v.querySelectorAll('.pboard,.mboard').forEach(function(b){ var h = parseFloat(b.style.getPropertyValue('--pk-h')) || 0; if(h > 340) b.style.setProperty('--pk-h', Math.max(340, Math.round(h - sobra)) + 'px'); }); }   // o que vem abaixo do quadro (dica) também cabe na tela
+  window.pkAltura = pkAltura;
+  if(window.cgRender) cgRender.depois(function(){ try{ pkAltura(); }catch(_){} });
+  var pkT = 0; window.addEventListener('resize', function(){ clearTimeout(pkT); pkT = setTimeout(function(){ try{ pkAltura(); }catch(_){} }, 120); });
 
   /* ---------- reserva: o CRM do próprio autor publica os programados dele que passaram da hora ----------
      Quem publica normalmente é a ponte do Apps Script (a cada minuto). O navegador só entra 2 min depois da hora,
@@ -13620,11 +13691,24 @@ window.gateArte = function(){
     var esq = b.scrollLeft > 4, dir = b.scrollLeft + b.clientWidth < b.scrollWidth - 4;
     w.classList.toggle('mais-esq', esq); w.classList.toggle('mais-dir', dir);
     w.querySelector('.pk-nav.prev').hidden = !esq; w.querySelector('.pk-nav.next').hidden = !dir;
+    var hb = w.querySelector('.pk-hbar'); if(hb){ var vis = b.clientWidth / Math.max(1, b.scrollWidth); hb.hidden = vis >= .995; var tw = hb.clientWidth, th = Math.max(40, tw * vis), max = Math.max(1, b.scrollWidth - b.clientWidth);   // UX-D24
+      var i = hb.querySelector('i'); i.style.width = th + 'px'; i.style.transform = 'translateX(' + ((tw - th) * Math.min(1, b.scrollLeft / max)) + 'px)'; hb.setAttribute('aria-valuenow', Math.round(b.scrollLeft / max * 100)); }
   }
   function liga(){
     var w = document.querySelector('#view .pk-wrap'); if(!w || w.dataset.ok) return; w.dataset.ok = '1';
     var b = w.querySelector('.pk-board'), passo = function(){ return (b.querySelector('.pcol, .mcol') || b).clientWidth + 16; };
     b.addEventListener('scroll', function(){ atualiza(w); }, {passive:true});
+    /* UX-D24 */
+    var chev = function(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+    w.querySelector('.pk-nav.prev').innerHTML = chev(-1); w.querySelector('.pk-nav.next').innerHTML = chev(1);
+    var hb = document.createElement('div'); hb.className = 'pk-hbar'; hb.tabIndex = 0; hb.setAttribute('role', 'scrollbar'); hb.setAttribute('aria-orientation', 'horizontal'); hb.setAttribute('aria-label', 'Rolar o quadro para os lados'); hb.setAttribute('aria-valuemin', '0'); hb.setAttribute('aria-valuemax', '100'); hb.innerHTML = '<i></i>';
+    b.insertAdjacentElement('afterend', hb);
+    var arr = null, vaiPara = function(x){ var r = hb.getBoundingClientRect(), th = hb.querySelector('i').offsetWidth, f = Math.max(0, Math.min(1, (x - r.left - (arr ? arr.dx : th / 2)) / Math.max(1, r.width - th))); b.scrollLeft = f * (b.scrollWidth - b.clientWidth); };
+    hb.addEventListener('pointerdown', function(e){ var i = hb.querySelector('i'), ir = i.getBoundingClientRect(); arr = {dx:e.target === i ? e.clientX - ir.left : i.offsetWidth / 2}; hb.classList.add('on'); try{ hb.setPointerCapture(e.pointerId); }catch(_){} vaiPara(e.clientX); e.preventDefault(); });
+    hb.addEventListener('pointermove', function(e){ if(arr) vaiPara(e.clientX); });
+    var solta = function(){ arr = null; hb.classList.remove('on'); }; hb.addEventListener('pointerup', solta); hb.addEventListener('pointercancel', solta);
+    hb.addEventListener('keydown', function(e){ var k = e.key, d = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0; if(k === 'Home') b.scrollLeft = 0; else if(k === 'End') b.scrollLeft = b.scrollWidth; else if(d) b.scrollBy({left:d * passo(), behavior:'smooth'}); else return; e.preventDefault(); });
+    if(window.pkAltura) try{ pkAltura(); }catch(_){}
     w.querySelector('.pk-nav.prev').addEventListener('click', function(){ b.scrollBy({left:-passo(), behavior:'smooth'}); });
     w.querySelector('.pk-nav.next').addEventListener('click', function(){ b.scrollBy({left:passo(), behavior:'smooth'}); });
     atualiza(w); requestAnimationFrame(function(){ atualiza(w); });
@@ -14723,6 +14807,355 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && ov){ e.stopPropagation(); fecharCfg(); } }, true);
 
   if(typeof DB !== 'undefined' && DB.ready) render();
+})();
+</script>
+<script id="mannare-bi">
+/* ==========================================================================
+   UX-D25: painéis de BI no menu Indicadores (Diretoria, Coordenação, Analista, Material técnico; a aba Consultoria é a tela antiga)
+   Campos novos no processo (opcionais; processo antigo continua abrindo, campo ausente = vazio):
+     p.categoria, p.subtipo, p.orgaoTipo, p.resultado ('deferido' | 'indeferido' | 'cancelado')
+   Na proposta: origem passa a ser escolhida numa lista (o texto antigo continua valendo).
+   Configuração: S.cfg.bi = {metaPrazo, slaOrgao, prob:{status:%}}
+   Nada é estimado: sem a data ou o campo, o processo fica fora do cálculo e aparece em "Qualidade dos dados".
+   ========================================================================== */
+(function(){
+  if(typeof S === 'undefined') return;
+  var DIA = 864e5;
+  var CATS = {
+    'Licenciamento':['Consulta prévia/viabilidade', 'Uso do solo', 'Alvará de construção', 'Alvará de reforma/demolição', 'Habite-se', 'Alvará de funcionamento', 'LP', 'LI', 'LO', 'Renovação de licença', 'Dispensa ambiental', 'AVCB/CLCB', 'Outorga', 'IPHAN'],
+    'Incorporação':['Estudo de viabilidade', 'Registro do memorial', 'Patrimônio de afetação', 'Instituição de condomínio', 'Averbação de construção', 'Individualização de matrículas', 'Parcelamento do solo'],
+    'Regularização':['REURB-S', 'REURB-E', 'Usucapião extrajudicial', 'Retificação de área', 'Georreferenciamento/SIGEF', 'Desmembramento/unificação', 'Regularização de edificação'],
+    'Material técnico':['Retificação', 'Remembramento', 'Desdobro']
+  };
+  var CAT_COR = {'Licenciamento':'#1F3BFF', 'Incorporação':'#7A5AF8', 'Regularização':'#00A9CC', 'Material técnico':'#E0A800', 'Sem categoria':'#9A9DB0'};
+  var ORG_T = ['Prefeitura', 'Órgão ambiental', 'Cartório de RI', 'Bombeiros', 'IPHAN', 'Outro'];
+  var RES = {deferido:{l:'Finalizado-deferido', c:'#12B76A'}, indeferido:{l:'Indeferido', c:'#D92D20'}, cancelado:{l:'Cancelado', c:'#71717A'}};
+  var ORIGENS = ['Indicação', 'Site', 'Instagram', 'Cliente recorrente', 'Parceiro', 'Outro'];
+  var PROB_PAD = {nova:10, escopo:20, elaboracao:30, revisao:40, liberada:50, enviada:50, negociacao:70};
+  var bcfg = function(){ return (S.cfg && S.cfg.bi) || {}; };
+  var metaPrazo = function(){ return +bcfg().metaPrazo || 85; }, slaOrgao = function(){ return +bcfg().slaOrgao || 60; };
+  var prob = function(st){ var p = (bcfg().prob || {})[st]; return p === undefined || p === '' ? (PROB_PAD[st] || 0) : +p; };
+  var nrm = function(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+  var hoje = function(){ return typeof ppHoje === 'function' ? ppHoje() : TODAY; };
+  var dia = function(v){ return typeof ppDia === 'function' ? ppDia(v) : String(v || '').slice(0, 10); };
+  var dd = function(a, b){ return a && b ? Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / DIA) : null; };
+  var soma = function(a){ return a.reduce(function(x, y){ return x + y; }, 0); };
+  var media = function(a){ return a.length ? soma(a) / a.length : null; };
+  var mediana = function(a){ if(!a.length) return null; var s = a.slice().sort(function(x, y){ return x - y; }), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  var fDias = function(v){ return v === null || v === undefined ? '—' : Math.round(v) + (Math.round(v) === 1 ? ' dia' : ' dias'); };
+  var fPct = function(v){ return v === null || v === undefined || isNaN(v) ? '—' : Math.round(v * 100) + '%'; };
+  var r0 = function(v){ return 'R$ ' + Math.round(v || 0).toLocaleString('pt-BR'); };
+  var mil = function(v){ return v >= 1000 ? 'R$ ' + (v / 1000).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' mil' : r0(v); };
+  var ehAdmin = function(){ return typeof isSocio === 'function' && isSocio(); };
+
+  /* ---------- sugestões a partir do que o processo já tem (o usuário confere) ---------- */
+  var REGRAS = [
+    [/reurb.?s\b/, 'Regularização', 'REURB-S'], [/reurb.?e\b/, 'Regularização', 'REURB-E'], [/reurb/, 'Regularização', ''],
+    [/usucapi/, 'Regularização', 'Usucapião extrajudicial'], [/georref|sigef/, 'Regularização', 'Georreferenciamento/SIGEF'],
+    [/regulariza.*(edifica|constru|obra|imovel)/, 'Regularização', 'Regularização de edificação'],
+    [/loteamento|parcelamento/, 'Incorporação', 'Parcelamento do solo'],
+    [/patrimonio de afeta|afetacao/, 'Incorporação', 'Patrimônio de afetação'], [/institui.*condom/, 'Incorporação', 'Instituição de condomínio'],
+    [/averba/, 'Incorporação', 'Averbação de construção'], [/individualiza/, 'Incorporação', 'Individualização de matrículas'],
+    [/incorpora|memorial de incorpora/, 'Incorporação', 'Registro do memorial'],
+    [/habite/, 'Licenciamento', 'Habite-se'], [/funcionamento/, 'Licenciamento', 'Alvará de funcionamento'],
+    [/reforma|demoli/, 'Licenciamento', 'Alvará de reforma/demolição'], [/alvara.*constru|constru.*alvara/, 'Licenciamento', 'Alvará de construção'],
+    [/avcb|clcb|bombeir/, 'Licenciamento', 'AVCB/CLCB'], [/outorga/, 'Licenciamento', 'Outorga'], [/iphan/, 'Licenciamento', 'IPHAN'],
+    [/licenca previa|\blp\b/, 'Licenciamento', 'LP'], [/licenca de instala|\bli\b/, 'Licenciamento', 'LI'], [/licenca de opera|\blo\b/, 'Licenciamento', 'LO'],
+    [/renova.*licen/, 'Licenciamento', 'Renovação de licença'], [/dispensa|isencao ambiental/, 'Licenciamento', 'Dispensa ambiental'],
+    [/uso do solo|uso e ocupa/, 'Licenciamento', 'Uso do solo'], [/consulta previa|viabilidade|adequabilidade/, 'Licenciamento', 'Consulta prévia/viabilidade'],
+    [/retifica/, 'Regularização', 'Retificação de área'], [/desmembr|unifica|remembr|desdobr/, 'Regularização', 'Desmembramento/unificação']
+  ];
+  var MAT_SUB = [[/retifica|\bret\b/, 'Retificação'], [/remembr/, 'Remembramento'], [/desdobr/, 'Desdobro']];
+  function sugCat(p){
+    var txt = nrm([p.servico, (MODELOS[p.modelo] || {}).nome, p.codigo].join(' '));
+    if(p.modelo === 'material'){ var ms = MAT_SUB.find(function(r){ return r[0].test(txt); }); return ['Material técnico', ms ? ms[1] : '']; }
+    var r = REGRAS.find(function(x){ return x[0].test(txt); }); if(r) return [r[1], r[2]];
+    if(p.modelo === 'alvara') return ['Licenciamento', 'Alvará de construção'];
+    if(p.modelo === 'habitese') return ['Licenciamento', 'Habite-se'];
+    if(p.modelo === 'licenca') return ['Licenciamento', ''];   // LP, LI, LO, renovação ou dispensa: a equipe escolhe
+    if(p.modelo === 'registro') return ['Incorporação', 'Parcelamento do solo'];
+    return ['', ''];
+  }
+  function sugOrgT(o){ var t = nrm(o); if(!t) return '';
+    if(/semace|\bsema\b|ibama|ambient|conpam/.test(t)) return 'Órgão ambiental'; if(/cartorio|registro de imov|\bri\b|oficio/.test(t)) return 'Cartório de RI';
+    if(/bombeir|cbm/.test(t)) return 'Bombeiros'; if(/iphan/.test(t)) return 'IPHAN';
+    if(/seuma|prefeit|sefin|sedur|seinf|agefis|semurb|munic|secretaria/.test(t)) return 'Prefeitura'; return 'Outro'; }
+  function catDe(p){ if(p.categoria) return {cat:p.categoria, sub:p.subtipo || '', sug:false}; var s = sugCat(p); return {cat:s[0], sub:s[0] ? s[1] : '', sug:!!s[0]}; }
+  function orgTDe(p){ return p.orgaoTipo ? {v:p.orgaoTipo, sug:false} : {v:sugOrgT(p.orgao), sug:!!sugOrgT(p.orgao)}; }
+  function resDe(p){ if(p.resultado) return {v:p.resultado, sug:false}; if(p.status === 'concluido') return {v:'deferido', sug:true}; return {v:'', sug:false}; }
+  window.biClass = {catDe:catDe, CATS:CATS};
+
+  /* ---------- tudo que o painel precisa de cada processo ---------- */
+  function datasDe(p){
+    var ev = []; (p.log || []).forEach(function(l){ var para = l.tipo === 'status' && l.para ? l.para : null;
+      if(!para){ var m = /^mudou o status do processo para “(.+)”/.exec(l.txt || ''); if(m){ var s = PROC_ST.find(function(x){ return x.l === m[1]; }); para = s && s.k; } }
+      if(para && l.em) ev.push({em:l.em, st:para}); });
+    ev.sort(function(a, b){ return String(a.em).localeCompare(String(b.em)); });
+    var ult = ev.length ? ev[ev.length - 1] : null, fim = null;
+    if(!isOpen(p)){ for(var i = ev.length - 1; i >= 0; i--){ if(ev[i].st === p.status){ fim = dia(ev[i].em); break; } } if(!fim && p.datas && p.datas.fimReal) fim = p.datas.fimReal; }
+    var prot = (p.kpi && p.kpi.dataProt) || (ev.find(function(e){ return e.st === 'analise'; }) || {}).em || (p.datas && p.datas.iniReal) || '';
+    return {ev:ev, fim:fim, prot:dia(prot), entrouEtapa:dia(ult ? ult.em : p.criadoEm) || ''};
+  }
+  function info(p){
+    var c = catDe(p), o = orgTDe(p), r = resDe(p), d = datasDe(p), pr = typeof rawProp === 'function' && p.propId ? rawProp(p.propId) : null, pi = pr && typeof ppInfo === 'function' ? ppInfo(pr, hoje()) : null;
+    var contr = pi && pi.st === 'aprovada' ? pi.resposta : '';
+    var notas = p.notas || [], mun = String((p.imovel || {}).cidade || '').trim();
+    return {p:p, cat:c.cat || 'Sem categoria', sub:c.sub || '', catSug:c.sug, orgT:o.v, orgTSug:o.sug, res:r.v, resSug:r.sug, aberto:isOpen(p), mun:mun, munN:nrm(mun), resp:p.resp || '',
+      contr:contr, contrOrig:contr ? 'aceite' : '', fim:d.fim, prot:d.prot, etapaDesde:d.entrouEtapa, prazo:p.prazo || '', exig:notas.length, notas:notas,
+      orgao:String(p.orgao || '').trim(), valor:pr ? docTotal(pr.doc || {}) : 0};
+  }
+  var bUI = function(){ return ui.bi = ui.bi || {tab:'diretoria', per:'ano', cat:'', sub:'', mun:'', resp:'', drill:'', lista:null}; };
+  function filtrados(){ var u = bUI();
+    return (S.procs || []).map(info).filter(function(x){ return (!u.cat || x.cat === u.cat) && (!u.sub || x.sub === u.sub) && (!u.mun || x.munN === nrm(u.mun)) && (!u.resp || x.resp === u.resp); }); }
+  var noR = function(s, R){ return typeof ppDentro === 'function' ? ppDentro(s, R) : !!s; };
+
+  /* ---------- KPIs ---------- */
+  function ops(L, R){
+    var fins = L.filter(function(x){ return !x.aberto && x.fim && noR(x.fim, R); }), def = fins.filter(function(x){ return x.res === 'deferido'; }), ind = fins.filter(function(x){ return x.res === 'indeferido'; });
+    var lt = def.filter(function(x){ return x.contr; }).map(function(x){ return dd(x.contr, x.fim); }).filter(function(v){ return v !== null && v >= 0; });
+    var comPrazo = def.filter(function(x){ return x.prazo; }), noPrazo = comPrazo.filter(function(x){ return x.fim <= x.prazo; });
+    return {fins:fins, def:def, ind:ind, ltMed:media(lt), ltMediana:mediana(lt), ltN:lt.length, ltBase:def.filter(function(x){ return x.contr; }),
+      prazo:comPrazo.length ? noPrazo.length / comPrazo.length : null, prazoN:comPrazo.length, prazoOk:noPrazo, prazoBase:comPrazo,
+      semExig:def.length ? def.filter(function(x){ return !x.exig; }).length / def.length : null, semExigL:def.filter(function(x){ return !x.exig; }), exigMed:def.length ? media(def.map(function(x){ return x.exig; })) : null,
+      deferimento:def.length + ind.length ? def.length / (def.length + ind.length) : null};
+  }
+  function financeiro(){
+    var recs = S.recs || [], fat = recs.filter(function(r){ return !isND(r) && r.status === 'a faturar'; }), reemb = recs.filter(function(r){ return isND(r) && recOpen(r); });
+    return {aFaturar:soma(fat.map(function(r){ return numBR(r.valorBruto); })), aFaturarN:fat.length, reemb:soma(reemb.map(function(r){ return numBR(r.valorBruto); })), reembN:reemb.length};
+  }
+  function porMes(){ var y = hoje().slice(0, 4), M = Array.from({length:12}, function(_, i){ return {m:i, c:0, f:0, r:0}; }), hj = hoje();
+    (S.propsDb || []).forEach(function(pp){ var i = ppInfo(pp, hj); if(i.st === 'aprovada' && i.resposta && i.resposta.slice(0, 4) === y) M[+i.resposta.slice(5, 7) - 1].c += i.valor; });
+    (S.recs || []).forEach(function(r){ if(isND(r)) return; var e = dia(r.emissao); if(e && e.slice(0, 4) === y) M[+e.slice(5, 7) - 1].f += numBR(r.valorBruto);
+      var pg = dia(r.dataPagamento); if(r.status === 'pago' && pg && pg.slice(0, 4) === y) M[+pg.slice(5, 7) - 1].r += numBR(r.valorPago || r.valorBruto); });
+    return M; }
+  function comercial(R){
+    var hj = hoje(), I = (S.propsDb || []).map(function(pp){ return ppInfo(pp, hj); }), u = bUI();
+    if(u.resp) I = I.filter(function(x){ return x.p.resp === u.resp; });
+    var criadas = I.filter(function(x){ return noR(x.dataProp, R); }), env = criadas.filter(function(x){ return x.envio || ['enviada', 'negociacao', 'aprovada', 'recusada', 'expirada'].indexOf(x.st) >= 0; }), ac = criadas.filter(function(x){ return x.st === 'aprovada'; });
+    var orig = {}; criadas.forEach(function(x){ var o = String(x.p.origem || '').trim(), k = !o ? 'Sem origem' : ORIGENS.find(function(z){ return nrm(z) === nrm(o); }) || 'Outro'; orig[k] = (orig[k] || 0) + 1; });
+    var aceitas = I.filter(function(x){ return x.st === 'aprovada' && noR(x.resposta, R); }), ciclo = aceitas.map(function(x){ return dd(x.dataProp, x.resposta); }).filter(function(v){ return v !== null && v >= 0; });
+    var tk = {}; aceitas.forEach(function(x){ var c = sugCat({servico:x.p.tipo + ' ' + (x.p.emp || ''), modelo:x.p.modelo})[0] || 'Sem categoria'; (tk[c] = tk[c] || []).push(x.valor); });
+    var abertas = I.filter(function(x){ return PROP_ABERTAS.indexOf(x.st) >= 0 && x.st !== 'expirada'; }), pond = soma(abertas.map(function(x){ return x.valor * prob(x.p.status) / 100; }));
+    return {criadas:criadas, env:env, ac:ac, orig:orig, ciclo:media(ciclo), cicloN:ciclo.length, ticket:tk, pond:pond, pipe:soma(abertas.map(function(x){ return x.valor; })), abertasN:abertas.length};
+  }
+  function matInfo(m){
+    var ev = (m.log || []).filter(function(l){ return l.tipo === 'status'; }), entregue = m.status === 'entregue' ? dia(((ev.filter(function(l){ return l.para === 'entregue'; }).pop() || {}).em) || '') : '';
+    var voltas = ev.filter(function(l){ return l.de === 'validacao' && l.para === 'ajustes'; }).length + (m.validacao && m.validacao.resultado === 'ajustes' && !ev.length ? 1 : 0);
+    var notas = (m.notas || []).length;
+    return {m:m, entregue:entregue, voltas:voltas, notas:notas, sem:!voltas && !notas, tipo:m.tipo || 'Sem tipo'};
+  }
+
+  /* ---------- peças visuais ---------- */
+  var biPill = function(st){ var s = PS[st] || {l:st, c:'#9A9DB0'}; return pill(s.l, s.c); };
+  function card(o){ var dl = o.ids ? ' data-bilist="' + esc(JSON.stringify({t:o.t, ids:o.ids})) + '"' : '';
+    var tg = o.ids ? 'button' : 'div';   // sem lista para abrir: não é botão
+    return '<' + tg + (o.ids ? ' type="button"' : '') + ' class="bik' + (o.ids ? '' : ' sem') + '"' + dl + '><span class="bik-l">' + o.t + '</span><span class="bik-v">' + o.v + '</span><span class="bik-s">' + (o.s || '') + '</span>' + (o.var ? '<span class="bik-c">' + o.var + '</span>' : '') + (o.meta ? '<span class="bik-m">' + o.meta + '</span>' : '') + '</' + tg + '>'; }
+  function vari(a, b, menor, pp){ if(a === null || b === null || a === undefined || b === undefined) return '';
+    var d = pp ? Math.round((a - b) * 100) : b ? Math.round((a - b) / b * 100) : null; if(d === null) return ''; if(!d) return '<span class="bi-var">igual ao período anterior</span>';
+    var melhor = menor ? d < 0 : d > 0; return '<span class="bi-var ' + (melhor ? 'up' : 'down') + '">' + (d > 0 ? '▲ +' : '▼ ') + d + (pp ? ' p.p.' : '%') + ' vs. anterior</span>'; }
+  function barras(itens, fmt, opt){ opt = opt || {}; var max = Math.max.apply(null, itens.map(function(i){ return i.v; }).concat([opt.linha || 0, 1]));
+    if(!itens.length) return '<p class="bi-vazio">Sem dados no período.</p>';
+    return '<div class="bi-bars">' + itens.map(function(i){ var lista = i.ids ? ' data-bilist="' + esc(JSON.stringify({t:i.lt || i.l, ids:i.ids})) + '"' : '';
+      var tg = i.ids ? 'button' : 'div';
+      return '<' + tg + (i.ids ? ' type="button"' : ' role="group"') + ' class="bi-bar' + (i.ids ? '' : ' sem') + '"' + lista + ' aria-label="' + esc(i.l + ': ' + fmt(i.v)) + '"><span class="bi-bl">' + (i.cor ? '<i style="background:' + i.cor + '"></i>' : '') + esc(i.l) + '</span><span class="bi-bt">'
+        + (i.seg ? i.seg.map(function(sg){ return '<b style="width:' + (sg.v / max * 100) + '%;background:' + sg.c + '" title="' + esc(sg.l + ': ' + sg.v) + '"></b>'; }).join('') : '<b style="width:' + (i.v / max * 100) + '%;background:' + (i.cor || 'var(--color-primary)') + '"></b>')
+        + (opt.linha ? '<em class="bi-sla" style="left:' + (opt.linha / max * 100) + '%" title="' + esc(opt.linhaRot || '') + '"></em>' : '') + '</span><span class="bi-bv">' + fmt(i.v) + (i.extra ? ' <small>' + i.extra + '</small>' : '') + '</span></' + tg + '>'; }).join('')
+      + (opt.linha ? '<p class="bi-leg"><span class="bi-sl"></span> ' + esc(opt.linhaRot) + '</p>' : '') + (opt.leg ? '<p class="bi-leg">' + opt.leg.map(function(l){ return '<span><i style="background:' + l[1] + '"></i>' + l[0] + '</span>'; }).join('') + '</p>' : '') + '</div>'; }
+  function colunasMes(M){ var max = Math.max.apply(null, M.map(function(m){ return Math.max(m.c, m.f, m.r); }).concat([1])), S3 = [['c', 'Contratado', '#1F3BFF'], ['f', 'Faturado', '#00A9CC'], ['r', 'Recebido', '#12B76A']];
+    return '<div class="bi-cols" role="img" aria-label="Contratado, faturado e recebido por mês">' + M.map(function(m){ return '<div class="bi-col" title="' + esc(MESN[m.m] + ': contratado ' + r0(m.c) + ', faturado ' + r0(m.f) + ', recebido ' + r0(m.r)) + '"><div class="bi-cb">' + S3.map(function(s){ return '<i style="height:' + (m[s[0]] / max * 100) + '%;background:' + s[2] + '"></i>'; }).join('') + '</div><em>' + MESN[m.m].slice(0, 3) + '</em></div>'; }).join('') + '</div>'
+      + '<p class="bi-leg">' + S3.map(function(s){ return '<span><i style="background:' + s[2] + '"></i>' + s[1] + ' ' + mil(soma(M.map(function(m){ return m[s[0]]; }))) + '</span>'; }).join('') + '</p>'; }
+  var sec = function(t, sub, corpo, acoes){ return '<section class="bi-sec"><div class="bi-sh"><div><h2>' + t + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acoes || '') + '</div>' + corpo + '</section>'; };
+  var ids = function(l){ return l.map(function(x){ return (x.p || x).id; }); };
+
+  /* ---------- painéis ---------- */
+  function painelDiretoria(L, R, RP){
+    var o = ops(L, R), op = RP ? ops(L, RP) : null, f = financeiro(), at = L.filter(function(x){ return x.aberto; }), co = comercial(R);
+    var porCat = Object.keys(CATS).concat(['Sem categoria']).map(function(c){ var a = at.filter(function(x){ return x.cat === c; }), fi = o.def.filter(function(x){ return x.cat === c; });
+      return {l:c, v:a.length + fi.length, cor:CAT_COR[c], seg:[{v:a.length, c:'#1F3BFF', l:'Ativos'}, {v:fi.length, c:'#12B76A', l:'Finalizados no período'}], extra:a.length + ' ativos | ' + fi.length + ' finalizados', ids:ids(a.concat(fi)), lt:'Processos: ' + c}; }).filter(function(i){ return i.v; });
+    var fun = [['Propostas criadas', co.criadas.length], ['Enviadas ao cliente', co.env.length], ['Aceitas', co.ac.length]];
+    return '<div class="biks">' + card({t:'Processos ativos', v:String(at.length), s:'em andamento agora', ids:ids(at)})
+      + card({t:'Lead time (contratação → conclusão)', v:fDias(o.ltMed), s:o.ltN ? 'mediana ' + fDias(o.ltMediana) + ' | ' + o.ltN + ' processo' + (o.ltN === 1 ? '' : 's') : 'sem processos com as duas datas', var:op && vari(o.ltMed, op.ltMed, true), ids:ids(o.ltBase)})
+      + card({t:'% concluídos no prazo prometido', v:fPct(o.prazo), s:o.prazoN ? o.prazoOk.length + ' de ' + o.prazoN + ' com prazo' : 'nenhum concluído com prazo no período', meta:'meta ' + metaPrazo() + '%', var:op && vari(o.prazo, op.prazo, false, true), ids:ids(o.prazoBase)})
+      + card({t:'Aprovação sem exigência', v:fPct(o.semExig), s:o.def.length ? o.semExigL.length + ' de ' + o.def.length + ' finalizados | média ' + (o.exigMed === null ? '—' : o.exigMed.toFixed(1).replace('.', ',')) + ' exigência/processo' : 'nenhum finalizado no período', var:op && vari(o.semExig, op.semExig, false, true), ids:ids(o.def)})
+      + card({t:'Receita a faturar', v:r0(f.aFaturar), s:f.aFaturarN + ' parcela' + (f.aFaturarN === 1 ? '' : 's') + ' sem NF', ids:null}) + '</div>'
+      + '<div class="bi-g2">' + sec('Volume por categoria', 'Ativos agora e finalizados (deferidos) no período. Toque numa barra para ver os processos.', barras(porCat, String, {leg:[['Ativos', '#1F3BFF'], ['Finalizados', '#12B76A']]}))
+      + sec('Funil comercial', 'Propostas criadas no período e até onde chegaram.', barras(fun.map(function(x, i){ return {l:x[0], v:x[1], cor:['#9A9DB0', '#00A9CC', '#12B76A'][i]}; }), String)
+        + '<p class="bi-nota">Pipeline em aberto: <b>' + r0(co.pipe) + '</b> | ponderado pela probabilidade: <b>' + r0(co.pond) + '</b></p>') + '</div>'
+      + sec('Receita mensal | ' + hoje().slice(0, 4), 'Contratado pela data do aceite; faturado pela emissão da NF; recebido pela data do pagamento. Reembolsos ficam de fora.', colunasMes(porMes()));
+  }
+  function painelCoordenacao(L, R){
+    var u = bUI(), o = ops(L, R), at = L.filter(function(x){ return x.aberto; });
+    var grupos = u.drill ? (CATS[u.drill] || []).concat(['']).map(function(s){ return {k:s, l:s || 'Sem subtipo', f:function(x){ return x.cat === u.drill && x.sub === s; }}; }) : Object.keys(CATS).concat(['Sem categoria']).map(function(c){ return {k:c, l:c, f:function(x){ return x.cat === c; }}; });
+    var vol = grupos.map(function(g){ var a = at.filter(g.f), fi = o.def.filter(g.f); return {l:g.l, v:a.length + fi.length, seg:[{v:a.length, c:'#1F3BFF', l:'Ativos'}, {v:fi.length, c:'#12B76A', l:'Finalizados'}], extra:a.length + ' | ' + fi.length, ids:ids(a.concat(fi)), cor:CAT_COR[g.l] || '#1F3BFF', lt:(u.drill ? u.drill + ' › ' : '') + g.l, cat:u.drill ? '' : g.k}; }).filter(function(i){ return i.v; });
+    var volHtml = (u.drill ? '<button type="button" class="link bi-back" data-bidrill="">← Todas as categorias</button>' : '') + barras(vol, String, {leg:[['Ativos', '#1F3BFF'], ['Finalizados no período', '#12B76A']]})
+      + (u.drill ? '' : '<p class="bi-nota">Para abrir os subtipos: ' + vol.filter(function(v){ return v.cat && v.cat !== 'Sem categoria'; }).map(function(v){ return '<button type="button" class="link" data-bidrill="' + esc(v.cat) + '">' + esc(v.cat) + '</button>'; }).join(' | ') + '</p>');
+    var porOrg = {}; o.def.forEach(function(x){ if(!x.prot || !x.fim) return; var k = x.orgao || x.orgT || 'Sem órgão'; (porOrg[k] = porOrg[k] || []).push(x); });
+    var tOrg = Object.keys(porOrg).map(function(k){ var t = porOrg[k].map(function(x){ return dd(x.prot, x.fim); }).filter(function(v){ return v !== null && v >= 0; }); return {l:k, v:media(t) || 0, extra:'mediana ' + fDias(mediana(t)) + ' | ' + t.length, ids:ids(porOrg[k]), cor:(media(t) || 0) > slaOrgao() ? '#D92D20' : '#1F3BFF'}; }).sort(function(a, b){ return b.v - a.v; });
+    var porMun = {}; o.def.forEach(function(x){ if(!x.prot || !x.fim) return; var k = x.mun || 'Sem município'; (porMun[k] = porMun[k] || []).push(x); });
+    var tMun = Object.keys(porMun).map(function(k){ var t = porMun[k].map(function(x){ return dd(x.prot, x.fim); }).filter(function(v){ return v !== null && v >= 0; }); return {l:k, v:media(t) || 0, extra:'mediana ' + fDias(mediana(t)), ids:ids(porMun[k]), cor:(media(t) || 0) > slaOrgao() ? '#D92D20' : '#00A9CC'}; }).sort(function(a, b){ return b.v - a.v; });
+    var prot = L.filter(function(x){ return x.prot; }), exOrg = {}; prot.forEach(function(x){ var k = x.orgao || x.orgT || 'Sem órgão'; exOrg[k] = exOrg[k] || {t:[], c:[]}; exOrg[k].t.push(x); if(x.exig) exOrg[k].c.push(x); });
+    var taxaOrg = Object.keys(exOrg).map(function(k){ var e = exOrg[k]; return {l:k, v:e.c.length / e.t.length, extra:e.c.length + ' de ' + e.t.length, ids:ids(e.c), cor:'#F2711C'}; }).sort(function(a, b){ return b.v - a.v; });
+    var hj = hoje(), fx = [['0–15 dias', 0, 15], ['16–30 dias', 16, 30], ['31–60 dias', 31, 60], ['60+ dias', 61, 1e9]], aging = fx.map(function(f, i){ var l = at.filter(function(x){ var d = dd(x.etapaDesde, hj); return d !== null && d >= f[1] && d <= f[2]; }); return {l:f[0], v:l.length, ids:ids(l), cor:['#12B76A', '#E0A800', '#F2711C', '#D92D20'][i], lt:'Parados na mesma etapa há ' + f[0]}; });
+    var carga = {}; at.forEach(function(x){ (carga[x.resp || ''] = carga[x.resp || ''] || []).push(x); });
+    var cargaL = Object.keys(carga).map(function(r){ return {l:r ? (U[r] ? U[r].nome : r) : 'Sem responsável', v:carga[r].length, ids:ids(carga[r]), lt:'Ativos de ' + (r ? first(r) : 'ninguém')}; }).sort(function(a, b){ return b.v - a.v; });
+    return sec('Volume por Categoria › Subtipo', 'Ativos agora e finalizados (deferidos) no período. ' + (o.ind.length ? o.ind.length + ' indeferido(s) e ' : '') + o.fins.filter(function(x){ return x.res === 'cancelado'; }).length + ' cancelado(s) no período.', volHtml)
+      + '<div class="bi-g2">' + sec('Tempo no órgão (protocolo → conclusão)', 'Média por órgão, processos deferidos no período. Vermelho: acima do SLA.', barras(tOrg, fDias, {linha:slaOrgao(), linhaRot:'SLA de ' + slaOrgao() + ' dias'}))
+      + sec('Tempo por município', 'Mesma regra, por município do imóvel.', barras(tMun, fDias, {linha:slaOrgao(), linhaRot:'SLA de ' + slaOrgao() + ' dias'})) + '</div>'
+      + '<div class="bi-g2">' + sec('Aging: parados na mesma etapa', 'Processos ativos, contando desde a última mudança de etapa.', barras(aging, String)) + sec('Taxa de exigência por órgão', 'Processos protocolados que receberam ao menos uma notificação ou nota devolutiva.', barras(taxaOrg, fPct)) + '</div>'
+      + '<div class="bi-g2">' + sec('Carga por responsável', 'Processos ativos de cada pessoa.', barras(cargaL, String)) + riscos(L) + '</div>'
+      + qualidade(L);
+  }
+  function riscos(L){
+    var hj = hoje(), lics = (S.lics || []).filter(function(l){ return l.validade && /^\d{4}-\d{2}-\d{2}/.test(l.validade); }), fx = [[30, '#D92D20'], [60, '#F2711C'], [120, '#E0A800']];
+    var lic = fx.map(function(f, i){ var a = i ? fx[i - 1][0] : -1e9; var l = lics.filter(function(x){ var d = dd(hj, x.validade.slice(0, 10)); return d !== null && d > a && d <= f[0]; }); return {l:'Até ' + f[0] + ' dias' + (i ? '' : ' (e vencidas)'), v:l.length, cor:f[1], ids:l.map(function(x){ return x.procId; }).filter(Boolean), lt:'Licenças vencendo em até ' + f[0] + ' dias'}; });
+    var ex = []; L.forEach(function(x){ x.notas.forEach(function(n){ var c = ntConta(n); if(n.prazo && !n.respEm && !(c.t && c.f === c.t)){ var d = dd(hj, n.prazo); if(d !== null && d <= 15) ex.push({x:x, n:n, d:d}); } }); });
+    ex.sort(function(a, b){ return a.d - b.d; });
+    return sec('Prazos e riscos', 'Licenças e condicionantes vencendo; exigências com resposta nos próximos 15 dias.', barras(lic, String)
+      + '<h3 class="bi-h3">Exigências com prazo de resposta até 15 dias</h3>' + (ex.length ? '<ul class="bi-li">' + ex.slice(0, 12).map(function(e){ return '<li><button type="button" class="link" data-biopen="' + e.x.p.id + '">' + esc(pcod(e.x.p)) + '</button> ' + esc(NT_TIPO[e.n.tipo] || 'Exigência') + ' ' + (e.n.num || '') + (e.n.orgao ? ' | ' + esc(e.n.orgao) : '') + ' <b class="' + (e.d < 0 ? 'bi-neg' : e.d <= 3 ? 'bi-aten' : '') + '">' + (e.d < 0 ? 'venceu há ' + fDias(-e.d) : e.d === 0 ? 'vence hoje' : 'em ' + fDias(e.d)) + '</b></li>'; }).join('') + '</ul>' : '<p class="bi-vazio">Nenhuma exigência com prazo nos próximos 15 dias.</p>'));
+  }
+  function qualidade(L){
+    var at = L.filter(function(x){ return x.aberto; }), fe = L.filter(function(x){ return !x.aberto; }), pr = L.filter(function(x){ return ['protocolo', 'analise', 'notifdev', 'notificado'].indexOf(x.p.status) >= 0 || !x.aberto; });
+    var item = function(rot, base, ok, dica){ var n = base.length, k = base.filter(ok).length, v = n ? k / n : null, falta = base.filter(function(x){ return !ok(x); });
+      return '<tr><td>' + rot + '</td><td><span class="bi-q"><i style="width:' + (v === null ? 0 : v * 100) + '%;background:' + (v === null ? '#C4C6D3' : v >= .9 ? '#12B76A' : v >= .6 ? '#E0A800' : '#D92D20') + '"></i></span> ' + fPct(v) + '</td><td>' + k + ' de ' + n + '</td><td>' + (falta.length ? '<button type="button" class="link" data-bilist="' + esc(JSON.stringify({t:'Sem ' + rot.toLowerCase(), ids:ids(falta)})) + '">ver ' + falta.length + '</button>' : '') + '</td><td class="bi-dica">' + dica + '</td></tr>'; };
+    var sugs = L.filter(function(x){ return x.catSug || x.orgTSug; }).length;
+    return sec('Qualidade dos dados', 'Quanto dos campos está preenchido. Sugestão automática não conta como preenchido até alguém confirmar.',
+      '<div class="bi-tscroll"><table class="bi-tb bi-tq"><thead><tr><th>Campo</th><th>Preenchido</th><th>Processos</th><th></th><th>Onde preencher</th></tr></thead><tbody>'
+      + item('Categoria', L, function(x){ return !!x.p.categoria; }, 'Processo › Resumo › Classificação')
+      + item('Subtipo', L, function(x){ return !!x.p.subtipo; }, 'Processo › Resumo › Classificação')
+      + item('Município', L, function(x){ return !!x.mun; }, 'Processo › Descrição e imóvel › Cidade')
+      + item('Tipo de órgão', L, function(x){ return !!x.p.orgaoTipo; }, 'Processo › Resumo › Classificação')
+      + item('Prazo prometido (ativos)', at, function(x){ return !!x.prazo; }, 'Cabeçalho do processo › Prazo')
+      + item('Data de contratação', L, function(x){ return !!x.contr; }, 'Vem do aceite da proposta')
+      + item('Data de protocolo', pr, function(x){ return !!x.prot; }, 'Processo › Indicadores › Data do protocolo')
+      + item('Resultado (fechados)', fe, function(x){ return !!x.p.resultado; }, 'Perguntado ao concluir ou arquivar')
+      + '</tbody></table></div>' + (sugs && ehAdmin() ? '<p class="bi-nota">' + sugs + ' processo' + (sugs === 1 ? '' : 's') + ' com categoria ou tipo de órgão sugeridos pelo modelo e pelo nome do serviço. <button type="button" class="btn sm" data-bisugok>Conferir e aplicar sugestões</button></p>' : ''));
+  }
+  function painelAnalista(L){
+    var u = bUI(), quem = u.resp || me, hj = hoje(), lim = typeof ppSoma === 'function' ? ppSoma(hj, 7) : hj, itens = [];
+    L.filter(function(x){ return x.resp === quem || (x.p.respExtra || []).indexOf(quem) >= 0; }).forEach(function(x){
+      if(x.aberto && x.prazo && x.prazo <= lim) itens.push({d:x.prazo, t:'Prazo do processo', p:x.p});
+      x.notas.forEach(function(n){ var c = ntConta(n); if(n.prazo && !n.respEm && !(c.t && c.f === c.t) && n.prazo <= lim) itens.push({d:n.prazo, t:'Responder ' + (NT_TIPO[n.tipo] || 'exigência').toLowerCase() + ' ' + (n.num || ''), p:x.p}); }); });
+    (S.procs || []).forEach(function(p){ (p.tarefas || []).forEach(function(t){ var r = [].concat(t.resp || []); if(t.status !== 'concluida' && t.prazo && t.prazo <= lim && r.indexOf(quem) >= 0) itens.push({d:t.prazo, t:'Tarefa: ' + t.titulo, p:p}); }); });
+    (S.mats || []).forEach(function(m){ var r = [].concat(m.resp || []); if(m.status !== 'entregue' && m.prazo && m.prazo <= lim && r.indexOf(quem) >= 0) itens.push({d:m.prazo, t:'Material: ' + (m.titulo || m.codigo), mat:m}); });
+    itens.sort(function(a, b){ return a.d.localeCompare(b.d); });
+    var meus = L.filter(function(x){ return x.aberto && x.resp === quem; });
+    var etapas = PROC_ST.filter(function(s){ return ['arquivado', 'concluido'].indexOf(s.k) < 0; }).map(function(s){ var l = meus.filter(function(x){ return x.p.status === s.k; }); return l.length ? '<div class="bi-et"><div class="bi-eth">' + biPill(s.k) + ' <b>' + l.length + '</b></div>' + l.map(function(x){ return '<button type="button" class="bi-pr" data-biopen="' + x.p.id + '"><b>' + esc(pcod(x.p)) + '</b><span>' + esc(x.cat + (x.sub ? ' › ' + x.sub : '')) + '</span>' + (x.prazo ? '<small>prazo ' + fmtD(x.prazo) + '</small>' : '') + '</button>'; }).join('') + '</div>' : ''; }).join('');
+    return sec('Vence esta semana', (quem === me ? 'Seus' : 'De ' + esc(first(quem)) + ':') + ' prazos de processo, exigências, tarefas e materiais até ' + fmtD(lim) + ', com os atrasados primeiro.',
+        itens.length ? '<ul class="bi-li bi-vence">' + itens.map(function(i){ var d = dd(hj, i.d); return '<li><b class="' + (d < 0 ? 'bi-neg' : d <= 1 ? 'bi-aten' : '') + '">' + (d < 0 ? 'atrasado ' + fDias(-d) : d === 0 ? 'hoje' : d === 1 ? 'amanhã' : fmtD(i.d)) + '</b> ' + esc(i.t) + (i.p ? ' <button type="button" class="link" data-biopen="' + i.p.id + '">' + esc(pcod(i.p)) + '</button>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="bi-vazio">Nada vencendo nos próximos 7 dias.</p>')
+      + sec('Processos por etapa', meus.length + ' processo' + (meus.length === 1 ? '' : 's') + ' ativo' + (meus.length === 1 ? '' : 's') + '.', etapas ? '<div class="bi-ets">' + etapas + '</div>' : '<p class="bi-vazio">Nenhum processo ativo.</p>');
+  }
+  function painelMaterial(R, RP){
+    var u = bUI(), ms = (S.mats || []).filter(function(m){ return !u.resp || [].concat(m.resp || []).indexOf(u.resp) >= 0; }).map(matInfo);
+    var ent = ms.filter(function(x){ return x.entregue && noR(x.entregue, R); }), entP = RP ? ms.filter(function(x){ return x.entregue && noR(x.entregue, RP); }) : null;
+    var sem = ent.filter(function(x){ return x.sem; }), int = ent.filter(function(x){ return x.voltas; }), ext = ent.filter(function(x){ return x.notas; });
+    var taxa = ent.length ? sem.length / ent.length : null, taxaP = entP && entP.length ? entP.filter(function(x){ return x.sem; }).length / entP.length : null;
+    var tipos = {}; ent.forEach(function(x){ var t = tipos[x.tipo] = tipos[x.tipo] || {t:0, s:0}; t.t++; if(x.sem) t.s++; });
+    var lista = function(l){ return {t:'', ids:[]}; };
+    return '<div class="biks">' + card({t:'Aprovados sem pendência', v:fPct(taxa), s:ent.length ? sem.length + ' de ' + ent.length + ' entregues no período' : 'nenhum material entregue no período', var:vari(taxa, taxaP, false, true), ids:null})
+      + card({t:'Com pendência', v:String(int.concat(ext.filter(function(x){ return !x.voltas; })).length), s:'voltaram da validação ou tiveram notificação', ids:null})
+      + card({t:'Voltaram da validação interna', v:String(int.length), s:int.length ? soma(int.map(function(x){ return x.voltas; })) + ' retorno(s) para Ajustes' : 'nenhum retorno', ids:null})
+      + card({t:'Com notificação do órgão', v:String(ext.length), s:ext.length ? soma(ext.map(function(x){ return x.notas; })) + ' notificação(ões) / nota(s) devolutiva(s)' : 'nenhuma', ids:null}) + '</div>'
+      + sec('Por tipo de material', 'Entregues no período: sem pendência × com pendência.', barras(Object.keys(tipos).map(function(k){ return {l:k, v:tipos[k].t, seg:[{v:tipos[k].s, c:'#12B76A', l:'Sem pendência'}, {v:tipos[k].t - tipos[k].s, c:'#F2711C', l:'Com pendência'}], extra:tipos[k].s + ' sem | ' + (tipos[k].t - tipos[k].s) + ' com'}; }), String, {leg:[['Sem pendência', '#12B76A'], ['Com pendência', '#F2711C']]}))
+      + sec('Materiais entregues no período', 'Pendência interna = voltou da Validação interna para Ajustes. Pendência do órgão = notificação ou nota devolutiva registrada no material.',
+        ent.length ? '<div class="bi-tscroll"><table class="bi-tb"><thead><tr><th>Material</th><th>Tipo</th><th>Entregue em</th><th>Validação interna</th><th>Órgão</th><th>Resultado</th></tr></thead><tbody>' + ent.map(function(x){ return '<tr><td><button type="button" class="link" data-bimat="' + x.m.id + '">' + esc(x.m.codigo || '') + ' ' + esc(x.m.titulo || '') + '</button></td><td>' + esc(x.tipo) + '</td><td>' + fmtD(x.entregue) + '</td><td>' + (x.voltas ? x.voltas + ' retorno(s)' : 'aprovado de primeira') + '</td><td>' + (x.notas ? x.notas + ' pendência(s)' : '—') + '</td><td>' + (x.sem ? pill('Sem pendência', '#12B76A') : pill('Com pendência', '#F2711C')) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="bi-vazio">Nenhum material entregue no período.</p>');
+  }
+  function listaHtml(){ var u = bUI(); if(!u.lista) return '';
+    var L = u.lista.ids.map(procById).filter(Boolean).map(info);
+    return '<section class="bi-sec bi-lista" aria-live="polite"><div class="bi-sh"><div><h2>' + esc(u.lista.t) + '</h2><p>' + L.length + ' processo' + (L.length === 1 ? '' : 's') + '</p></div><button type="button" class="btn sm" data-bilistx>Fechar lista</button></div>'
+      + (L.length ? '<div class="bi-tscroll"><table class="bi-tb"><thead><tr><th>Processo</th><th>Categoria › Subtipo</th><th>Status</th><th>Responsável</th><th>Município</th><th>Prazo</th></tr></thead><tbody>' + L.map(function(x){ var pr = propDoProcesso(x.p);
+        return '<tr><td><button type="button" class="link" data-biopen="' + x.p.id + '"><b>' + esc(pcod(x.p)) + '</b></button><div class="bi-sub2">' + esc(pr.emp || '') + '</div></td><td>' + esc(x.cat) + (x.sub ? ' › ' + esc(x.sub) : '') + (x.catSug ? ' <em class="bi-sug">sugerido</em>' : '') + '</td><td>' + biPill(x.p.status) + (x.res && !x.aberto ? ' ' + pill(RES[x.res].l, RES[x.res].c) : '') + '</td><td>' + esc(x.resp ? first(x.resp) : '—') + '</td><td>' + esc(x.mun || '—') + '</td><td>' + (x.prazo ? fmtD(x.prazo) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="bi-vazio">Nenhum processo.</p>') + '</section>'; }
+
+  var ABAS = [['diretoria', 'Diretoria'], ['coordenacao', 'Coordenação'], ['analista', 'Analista'], ['material', 'Material técnico'], ['consultoria', 'Consultoria']];
+  function abasHtml(){ var u = bUI(); return '<div class="seg bi-abas pp-wrap" role="tablist" aria-label="Painéis">' + ABAS.map(function(a){ return '<button type="button" role="tab" data-bitab="' + a[0] + '" class="' + (u.tab === a[0] ? 'on' : '') + '" aria-selected="' + (u.tab === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>'; }
+  function filtrosHtml(R){ var u = bUI(), muns = {}; (S.procs || []).forEach(function(p){ var c = String((p.imovel || {}).cidade || '').trim(); if(c) muns[nrm(c)] = c; });
+    var sel = function(k, rot, ops){ return '<label class="cg-sel">' + rot + '<select data-bif="' + k + '">' + ops.map(function(o){ return '<option value="' + esc(o[0]) + '" ' + (u[k] === o[0] ? 'selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+    return '<div class="bi-fil">' + sel('per', 'Período', Object.keys(PP_PER).map(function(k){ return [k, PP_PER[k]]; }))
+      + (u.tab === 'material' ? '' : sel('cat', 'Categoria', [['', 'Todas']].concat(Object.keys(CATS).concat(['Sem categoria']).map(function(c){ return [c, c]; }))) + sel('sub', 'Subtipo', [['', 'Todos']].concat((CATS[u.cat] || []).map(function(s){ return [s, s]; })))
+        + sel('mun', 'Município', [['', 'Todos']].concat(Object.keys(muns).sort().map(function(k){ return [muns[k], muns[k]]; }))))
+      + sel('resp', u.tab === 'analista' ? 'Pessoa' : 'Responsável', [['', u.tab === 'analista' ? 'Eu' : 'Todos']].concat(USERS.map(function(x){ return [x.id, x.nome]; })))
+      + (R.cmp ? '<span class="pp-cmp">' + R.cmp + '</span>' : '') + '</div>'; }
+  function renderBI(){
+    var u = bUI(); if(u.tab === 'consultoria') return;
+    var hj = hoje(), R = ppPeriodo(u.per, hj), RP = R.prev, L = filtrados(), corpo;
+    if(u.tab === 'coordenacao') corpo = painelCoordenacao(L, R);
+    else if(u.tab === 'analista') corpo = painelAnalista(L);
+    else if(u.tab === 'material') corpo = painelMaterial(R, RP);
+    else corpo = painelDiretoria(L, R, RP) + qualidade(L);
+    $('#view').innerHTML = '<div class="pagehead"><div><h1>Indicadores</h1><p>Painéis de operação, prazos, comercial e financeiro. Toque num número para ver os processos.</p></div><span class="spacer"></span>' + (ehAdmin() ? '<button class="btn" data-bicfg>Metas e probabilidades</button>' : '') + '</div>'
+      + abasHtml() + filtrosHtml(R) + listaHtml() + corpo;
+    var c = document.getElementById('crumbNow'); if(c) c.textContent = 'Indicadores';
+  }
+  cgRender.depois(function(){
+    if(!DB.ready || ui.view !== 'kpi') return;
+    var u = bUI(); if(u.tab !== 'consultoria'){ renderBI(); return; }
+    var ph = document.querySelector('#view .pagehead'); if(ph && !document.querySelector('#view .bi-abas')) ph.insertAdjacentHTML('afterend', abasHtml());
+  });
+
+  /* ---------- classificação no Resumo do processo ---------- */
+  function classHtml(p){
+    var c = catDe(p), o = orgTDe(p), r = resDe(p), subs = CATS[c.cat] || [];
+    var op = function(lista, v, vazio){ return '<option value="">' + vazio + '</option>' + lista.map(function(x){ return '<option ' + (x === v ? 'selected' : '') + '>' + esc(x) + '</option>'; }).join(''); };
+    return '<div class="sect bi-cls"><h3>Classificação <span class="sub">para os Indicadores</span></h3><div class="fields" style="margin:0">'
+      + '<label class="f">Categoria' + (c.sug ? ' <em class="bi-sug">sugerido</em>' : '') + '<select data-bic="categoria">' + op(Object.keys(CATS), c.cat, '— escolher') + '</select></label>'
+      + '<label class="f">Subtipo' + (c.sug && c.sub ? ' <em class="bi-sug">sugerido</em>' : '') + '<select data-bic="subtipo" ' + (c.cat ? '' : 'disabled') + '>' + op(subs, c.sub, c.cat ? '— escolher' : 'escolha a categoria') + '</select></label>'
+      + '<label class="f">Tipo de órgão' + (o.sug ? ' <em class="bi-sug">sugerido</em>' : '') + '<select data-bic="orgaoTipo">' + op(ORG_T, o.v, '— escolher') + '</select></label>'
+      + (!isOpen(p) ? '<label class="f">Resultado' + (r.sug ? ' <em class="bi-sug">sugerido</em>' : '') + '<select data-bic="resultado"><option value="">— escolher</option>' + Object.keys(RES).map(function(k){ return '<option value="' + k + '" ' + (k === r.v ? 'selected' : '') + '>' + RES[k].l + '</option>'; }).join('') + '</select></label>' : '')
+      + '</div>' + (c.sug || o.sug || r.sug ? '<p class="hint" style="margin:8px 0 0">Os campos marcados como <em class="bi-sug">sugerido</em> vieram do modelo e do nome do serviço. <button type="button" class="link" data-bicok>Confirmar sugestões</button></p>' : '') + '</div>';
+  }
+  if(typeof procResumoHtml === 'function') procResumoHtml = (function(base){ return function(p, pr){ return classHtml(p) + base.apply(this, arguments); }; })(procResumoHtml);
+  function confirmar(p){ var c = catDe(p), o = orgTDe(p), r = resDe(p); if(!p.categoria && c.cat){ p.categoria = c.cat; p.subtipo = c.sub || ''; } if(!p.orgaoTipo && o.v) p.orgaoTipo = o.v; if(!p.resultado && r.v && !isOpen(p)) p.resultado = r.v; }
+
+  /* ---------- resultado ao concluir ou arquivar ---------- */
+  function resultadoModal(p){
+    var def = p.status === 'concluido' ? 'deferido' : 'cancelado';
+    $('#layer').innerHTML = '<div class="mlayer" data-mclose><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="biRT" style="width:min(440px,100%)"><div class="mhead"><b id="biRT">Resultado de ' + esc(pcod(p)) + '</b><span class="spacer"></span><button class="btn ghost" data-tclose aria-label="Fechar">✕</button></div>'
+      + '<div style="padding:16px 20px;display:flex;flex-direction:column;gap:6px"><p class="sub" style="margin:0 0 6px">O processo foi para <b>' + esc(PS[p.status].l) + '</b>. Qual foi o resultado?</p>'
+      + Object.keys(RES).map(function(k){ return '<label class="pp-mot"><input type="radio" name="bires" value="' + k + '" ' + (k === def ? 'checked' : '') + '> ' + RES[k].l + '</label>'; }).join('') + '</div>'
+      + '<div class="mfoot"><button class="btn" data-tclose>Depois</button><span class="spacer"></span><button class="btn primary" data-bires="' + p.id + '">Salvar resultado</button></div></div></div>';
+    var r = $('#layer input[name=bires]:checked'); if(r) r.focus(); }
+  if(typeof afterStatus === 'function') afterStatus = (function(base){ return function(p, old){ var r = base.apply(this, arguments); try{ if(p && !isOpen(p) && !p.resultado){ var n = 0, tenta = function(){ if(isOpen(p) || p.resultado || ++n > 900) return; if($('#layer .mlayer')){ setTimeout(tenta, 700); return; } resultadoModal(p); }; setTimeout(tenta, 450); } }catch(_){} return r; }; })(afterStatus);   // espera fechar outra janela (ex.: cadastrar licença)
+
+  /* ---------- configuração: metas e probabilidade por etapa da proposta ---------- */
+  function cfgModal(){ var c = bcfg();
+    $('#layer').innerHTML = '<div class="mlayer" data-mclose><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="biCT" style="width:min(520px,100%)"><div class="mhead"><b id="biCT">Metas e probabilidades</b><span class="spacer"></span><button class="btn ghost" data-tclose aria-label="Fechar">✕</button></div>'
+      + '<div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px"><div class="fields" style="margin:0"><label class="f">Meta de concluídos no prazo (%)<input data-bicf="metaPrazo" inputmode="numeric" value="' + (c.metaPrazo || '') + '" placeholder="85"></label><label class="f">SLA do órgão (dias)<input data-bicf="slaOrgao" inputmode="numeric" value="' + (c.slaOrgao || '') + '" placeholder="60"></label></div>'
+      + '<h4 class="cg-h4" style="margin:4px 0 0">Probabilidade de fechar, por etapa da proposta (%)</h4><div class="fields" style="margin:0">' + Object.keys(PROB_PAD).map(function(k){ return '<label class="f">' + esc(PROP_ST[k].l) + '<input data-biprob="' + k + '" inputmode="numeric" value="' + ((c.prob || {})[k] !== undefined ? c.prob[k] : '') + '" placeholder="' + PROB_PAD[k] + '"></label>'; }).join('') + '</div></div>'
+      + '<div class="mfoot"><span class="spacer"></span><button class="btn" data-tclose>Cancelar</button><button class="btn primary" data-bicfsave>Salvar</button></div></div></div>'; }
+  function sugModal(){ var L = (S.procs || []).map(info).filter(function(x){ return x.catSug || x.orgTSug; });
+    $('#layer').innerHTML = '<div class="mlayer" data-mclose><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="biST" style="width:min(820px,100%)"><div class="mhead"><b id="biST">Conferir sugestões (' + L.length + ')</b><span class="spacer"></span><button class="btn ghost" data-tclose aria-label="Fechar">✕</button></div>'
+      + '<div style="padding:12px 20px;max-height:60vh;overflow:auto"><p class="sub" style="margin:0 0 10px">Desmarque o que estiver errado. Os marcados recebem a categoria, o subtipo e o tipo de órgão sugeridos.</p><div class="bi-tscroll"><table class="bi-tb"><thead><tr><th></th><th>Processo</th><th>Serviço</th><th>Categoria › Subtipo</th><th>Tipo de órgão</th></tr></thead><tbody>'
+      + L.map(function(x){ return '<tr><td><input type="checkbox" data-bisug="' + x.p.id + '" checked aria-label="Aplicar em ' + esc(pcod(x.p)) + '"></td><td>' + esc(pcod(x.p)) + '</td><td>' + esc(x.p.servico || '') + '</td><td>' + esc(x.cat) + (x.sub ? ' › ' + esc(x.sub) : '') + '</td><td>' + esc(x.orgT || '—') + (x.orgao ? ' <span class="sub">(' + esc(x.orgao) + ')</span>' : '') + '</td></tr>'; }).join('')
+      + '</tbody></table></div></div><div class="mfoot"><span class="spacer"></span><button class="btn" data-tclose>Cancelar</button><button class="btn primary" data-bisugsave>Aplicar nos marcados</button></div></div></div>'; }
+
+  /* ---------- cliques e mudanças ---------- */
+  document.addEventListener('click', function(e){
+    var tg = e.target; if(!tg.closest) return; var el;
+    if((el = tg.closest('#layer [data-bires]'))){ e.stopPropagation(); var p = procById(el.dataset.bires), r = $('#layer input[name=bires]:checked'); if(p && r){ p.resultado = r.value; logP(p, 'registrou o resultado: ' + RES[r.value].l); save(); } closeTask(); render(); if(ui.drawer) renderDrawer(); toast('Resultado salvo'); return; }
+    if(tg.closest('#layer [data-bicfsave]')){ e.stopPropagation(); var c = Object.assign({}, bcfg()), n = function(v){ var x = parseFloat(String(v).replace(',', '.')); return isNaN(x) ? '' : x; };
+      $$('#layer [data-bicf]').forEach(function(i){ c[i.dataset.bicf] = n(i.value); }); c.prob = {}; $$('#layer [data-biprob]').forEach(function(i){ var v = n(i.value); if(v !== '') c.prob[i.dataset.biprob] = Math.max(0, Math.min(100, v)); });
+      S.cfg.bi = c; save(); closeTask(); render(); toast('Metas salvas'); return; }
+    if(tg.closest('#layer [data-bisugsave]')){ e.stopPropagation(); var k = 0; $$('#layer [data-bisug]').forEach(function(i){ if(!i.checked) return; var p2 = procById(i.dataset.bisug); if(p2){ confirmar(p2); k++; } }); save(); closeTask(); render(); toast(k + ' processo(s) classificados'); return; }
+    if(tg.closest('#drawer [data-bicok]') && ui.drawer && ui.drawer.kind === 'proc'){ e.stopPropagation(); var p3 = procById(ui.drawer.id); if(p3){ confirmar(p3); logP(p3, 'confirmou a classificação sugerida'); save(); renderDrawer(); toast('Classificação confirmada'); } return; }
+    if(ui.view !== 'kpi' || !tg.closest('#view')) return;
+    if((el = tg.closest('[data-bitab]'))){ e.stopPropagation(); var u = bUI(); u.tab = el.dataset.bitab; u.lista = null; u.drill = ''; try{ localStorage.setItem('crm.bi.aba', u.tab); }catch(_){} render(); return; }
+    if((el = tg.closest('[data-bilist]'))){ e.stopPropagation(); try{ bUI().lista = JSON.parse(el.dataset.bilist); }catch(_){} render(); var s = document.querySelector('#view .bi-lista'); if(s){ s.scrollIntoView({behavior:'smooth', block:'start'}); var b = s.querySelector('button'); if(b) b.focus({preventScroll:true}); } return; }
+    if(tg.closest('[data-bilistx]')){ e.stopPropagation(); bUI().lista = null; render(); return; }
+    if((el = tg.closest('[data-bidrill]'))){ e.stopPropagation(); bUI().drill = el.dataset.bidrill; render(); return; }
+    if((el = tg.closest('[data-biopen]'))){ e.stopPropagation(); ui.view = 'proc'; render(); openDrawer('proc', el.dataset.biopen); return; }
+    if((el = tg.closest('[data-bimat]'))){ e.stopPropagation(); ui.view = 'mat'; ui.mat = el.dataset.bimat; render(); if(typeof renderMat === 'function') renderMat(); return; }
+    if(tg.closest('[data-bicfg]')){ e.stopPropagation(); cfgModal(); return; }
+    if(tg.closest('[data-bisugok]')){ e.stopPropagation(); sugModal(); return; }
+  }, true);
+  document.addEventListener('change', function(e){
+    var tg = e.target; if(!tg.matches) return;
+    if(tg.matches('#view [data-bif]')){ var u = bUI(); u[tg.dataset.bif] = tg.value; if(tg.dataset.bif === 'cat'){ u.sub = ''; u.drill = ''; } u.lista = null; render(); var n = document.querySelector('#view [data-bif="' + tg.dataset.bif + '"]'); if(n) n.focus(); return; }
+    if(tg.matches('#drawer [data-bic]') && ui.drawer && ui.drawer.kind === 'proc'){ e.stopPropagation(); var p = procById(ui.drawer.id); if(!p) return; var k = tg.dataset.bic, v = tg.value;
+      if(k === 'categoria'){ var c0 = catDe(p); p.categoria = v; if(!(CATS[v] || []).includes(p.subtipo || c0.sub)) p.subtipo = ''; else if(!p.subtipo) p.subtipo = c0.sub; }
+      else if(k === 'subtipo'){ if(!p.categoria) p.categoria = catDe(p).cat; p.subtipo = v; } else p[k] = v;
+      logP(p, 'definiu ' + {categoria:'a categoria', subtipo:'o subtipo', orgaoTipo:'o tipo de órgão', resultado:'o resultado'}[k] + ': ' + (k === 'resultado' && RES[v] ? RES[v].l : v || '(vazio)')); save(); renderDrawer(); return; }
+  }, true);
+  try{ var aba = localStorage.getItem('crm.bi.aba'); if(aba && ABAS.some(function(a){ return a[0] === aba; })) bUI().tab = aba; }catch(_){}
+  window.biInfo = info;
 })();
 </script>
 
