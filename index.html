@@ -5893,6 +5893,8 @@ let me = '', MYROLE = 'equipe', apiProps = [], ONLINE = new Set();
 const TIPO_COL = {processo:'procs', material:'mats', licenca:'lics', membro:'users', notificacao:'notifs', proposta:'propsDb', email:'emails', recebivel:'recs', pagamento:'pags'};
 const DB = {base:{}, timer:null, busy:false, again:false, pendingRender:false, ready:false};
 const isSocio = () => MYROLE === 'socio';
+/* UX-D21: incluir, remover e mudar o papel de pessoas da equipe é só para sócio da Mannare (sócio do parceiro, como o Bruno, não mexe na equipe) */
+const socioMannare = () => isSocio() && (!window.cgSeg || !window.cgSeg.interno || window.cgSeg.interno());
 
 function collect(){
   const out = {};
@@ -6125,7 +6127,7 @@ async function boot(){
   const email = session.user.email.toLowerCase();
   const {data:eq, error:e1} = await sb.from('pm_equipe').select('*');
   const meRow = (eq || []).find(r => r.email.toLowerCase() === email);
-  if(e1 || !meRow){ gate(`<h2>Acesso não liberado</h2><p>O e-mail <b>${esc(email)}</b> ainda não está na equipe do painel. Peça a um sócio para incluir você na tela Equipe.</p><button class="btn" id="btnSair">Sair e entrar com outra conta</button>`); return; }
+  if(e1 || !meRow){ gate(`<h2>Acesso não liberado</h2><p>O e-mail <b>${esc(email)}</b> ainda não está na equipe do painel. Peça a um administrador para incluir você na tela Equipe.</p><button class="btn" id="btnSair">Sair e entrar com outra conta</button>`); return; }
   MYROLE = meRow.papel; S.equipe = eq; me = email;
   let from = 0;
   /* FIX #11 */ const espVer = Array.isArray(meRow.espacos) && meRow.espacos.indexOf('mannare') < 0 ? meRow.espacos.concat(['comum']) : null;
@@ -7203,7 +7205,7 @@ function waLink(tel){ const d = (tel || '').replace(/\D/g, ''); return d ? 'http
 function photoBox(u, cls){ return `<div class="${cls}" style="background:${u.cor};color:${lightBg(u.cor) ? '#000' : '#fff'}">${avInner(u)}</div>`; }
 function renderTeam(){
   const items = allItems();
-  $('#view').innerHTML = `<div class="pagehead"><div><h1>Equipe</h1><p>Foto, contato e disponibilidade de quem trabalha nos processos.</p></div><span class="spacer"></span><button class="btn primary" data-addmember>${ic('mais', 'sm')} Novo membro</button></div>
+  $('#view').innerHTML = `<div class="pagehead"><div><h1>Equipe</h1><p>Foto, contato e disponibilidade de quem trabalha nos processos.</p></div><span class="spacer"></span>${socioMannare() ? `<button class="btn primary" data-addmember>${ic('mais', 'sm')} Novo membro</button>` : ''}</div>
     <div class="tgrid">${USERS.map(u => { const mine = items.filter(i => respTem(i.resp, u.id)), ab = mine.filter(i => !i.feito), fe = mine.filter(i => i.feito), at = ab.filter(i => i.prazo && diffDays(i.prazo) < 0);
       const pct = mine.length ? Math.round(fe.length * 100 / mine.length) : 0;
       return `<div class="tcard">
@@ -7237,13 +7239,14 @@ function memberModal(id){
         <label class="f">Cargo / função<input id="mfCargo" value="${esc(u.cargo || '')}" placeholder="Ex.: Analista de licenciamento"></label>
         <label class="f">Empresa<select id="mfEmp">${['Mannare', 'BMM', 'Vertis', 'Externo'].map(e => `<option ${e === u.emp ? 'selected' : ''}>${e}</option>`).join('')}</select></label>
         <label class="f">E-mail Google (login)<input id="mfEmail" type="email" spellcheck="false" autocapitalize="off" value="${esc(u.email || '')}" placeholder="nome@mannare.com.br" ${id ? 'disabled' : ''}></label>
-        ${id ? '' : `<label class="f">Papel<select id="mfPapel"><option value="equipe">Equipe</option><option value="socio">Sócio(a)</option></select></label>`}
+        ${!id ? `<label class="f">Papel<select id="mfPapel"><option value="equipe">Equipe</option><option value="socio">Administrador(a)</option></select></label>` : (() => { /* UX-D20 + UX-D22: o papel "socio" no banco aparece como Administrador(a) */ const rw = (S.equipe || []).find(r => String(r.email).toLowerCase() === id), pp = rw ? rw.papel : '';
+          return socioMannare() && id !== me && rw && pp !== 'master' ? `<label class="f">Papel<select id="mfPapel"><option value="equipe" ${pp !== 'socio' ? 'selected' : ''}>Equipe (não altera o financeiro)</option><option value="socio" ${pp === 'socio' ? 'selected' : ''}>Administrador(a)</option></select></label>` : (rw ? `<label class="f">Papel<input value="${pp === 'socio' || pp === 'master' ? 'Administrador(a)' : 'Equipe'}" disabled></label>` : ''); })()}
         <label class="f">Telefone / WhatsApp<input id="mfTel" value="${esc(u.tel || '')}" placeholder="(85) 9.0000-0000"></label>
         <label class="f">Disponibilidade<select id="mfStatus">${Object.entries(STATUS_EDIT).map(([k, v]) => `<option value="${k}" ${k === (u.status || 'auto') ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       </div>
       <p class="hint" style="margin:0">No modo Automático, a pessoa aparece <b>Online</b> enquanto está com o painel aberto e <b>Off-line</b> quando sai.</p>
     </div>
-    <div class="mfoot">${id && id !== me && isSocio() ? `<button class="btn danger" data-delmember="${id}" style="margin-right:auto">Remover da equipe</button>` : ''}<button class="btn" data-tclose>Cancelar</button><button class="btn primary" data-savemember="${id}">Salvar</button></div></div></div>`;
+    <div class="mfoot">${id && id !== me && socioMannare() ? `<button class="btn danger" data-delmember="${id}" style="margin-right:auto">Remover da equipe</button>` : ''}<button class="btn" data-tclose>Cancelar</button><button class="btn primary" data-savemember="${id}">Salvar</button></div></div></div>`;
 }
 function resizePhoto(file, cb){
   const r = new FileReader();
@@ -8766,14 +8769,14 @@ function integPropHtml(){
       ${USERS.map(u => { const a = (S.assin || {})[u.id], pode = u.id === me || soc;
         return `<div class="li" style="align-items:center">${av(u.id, true)}<div style="flex:1;min-width:0"><b>${esc(u.nome)}</b><div class="sub">${a ? 'assinatura cadastrada' : 'sem assinatura'}</div></div>${a ? `<img src="${a}" alt="" style="height:34px;max-width:140px;object-fit:contain">` : ''}
           ${pode ? `<label class="btn sm" style="cursor:pointer">${a ? 'Trocar' : 'Enviar'}<input type="file" accept="image/*" data-assinpdf="${u.id}" hidden></label>${a ? `<button class="btn sm ghost" data-assinpdfdel="${u.id}">Remover</button>` : ''}` : ''}</div>`; }).join('')}
-      <div style="margin:14px 0 0"><div id="sigPadLbl" style="font-size:13px;font-weight:600">Assinam por padrão nas novas propostas</div><div class="sub" style="margin:2px 0 8px">Marque uma ou mais pessoas. Em cada proposta ainda dá para mudar quem assina.</div><div class="psigners" role="group" aria-labelledby="sigPadLbl">${(() => { const pad = sigPadrao(); return USERS.map(u => { const on = pad.includes(u.id); return `<label class="psigner ${on ? 'on' : ''}"><input type="checkbox" data-sigpad="${u.id}" ${on ? 'checked' : ''} ${soc ? '' : 'disabled'}>${av(u.id, true)}<span><b>${esc(u.nome)}</b><br><span class="sub">${(S.assin || {})[u.id] ? '<span style="color:#067647">assinatura cadastrada</span>' : 'sem assinatura'}</span></span></label>`; }).join(''); })()}</div>${soc ? '<button type="button" class="btn sm ghost" data-sigpadsoc style="margin-top:8px">Marcar todos os sócios</button>' : ''}</div></div>
+      <div style="margin:14px 0 0"><div id="sigPadLbl" style="font-size:13px;font-weight:600">Assinam por padrão nas novas propostas</div><div class="sub" style="margin:2px 0 8px">Marque uma ou mais pessoas. Em cada proposta ainda dá para mudar quem assina.</div><div class="psigners" role="group" aria-labelledby="sigPadLbl">${(() => { const pad = sigPadrao(); return USERS.map(u => { const on = pad.includes(u.id); return `<label class="psigner ${on ? 'on' : ''}"><input type="checkbox" data-sigpad="${u.id}" ${on ? 'checked' : ''} ${soc ? '' : 'disabled'}>${av(u.id, true)}<span><b>${esc(u.nome)}</b><br><span class="sub">${(S.assin || {})[u.id] ? '<span style="color:#067647">assinatura cadastrada</span>' : 'sem assinatura'}</span></span></label>`; }).join(''); })()}</div>${soc ? '<button type="button" class="btn sm ghost" data-sigpadsoc style="margin-top:8px">Marcar todos os administradores</button>' : ''}</div></div>
     <div class="blk c6"><h2 class="h3">Modelos de e-mail</h2>
       <div class="sub" style="margin:-6px 0 12px">Campos: {contato} {cliente} {codigo} {objeto} {empreendimento} {valor} {autor}</div>
       ${modelosEmail().map((m, i) => `<div style="margin-bottom:12px"><div style="display:flex;gap:8px"><input class="inp" data-mod="${i}|nome" value="${esc(m.nome)}" style="font-weight:700" ${soc ? '' : 'disabled'}>${soc ? `<button class="btn sm ghost" data-moddel="${i}" title="Remover">✕</button>` : ''}</div><textarea class="inp" data-mod="${i}|texto" rows="5" style="margin-top:6px" ${soc ? '' : 'disabled'}>${esc(m.texto)}</textarea></div>`).join('')}
       ${soc ? `<button class="btn sm" data-modadd>${ic('mais', 'sm')} Modelo</button>` : ''}</div>
     ${finIntegHtml()}
     <div class="blk c12"><h2 class="h3">Avisos por e-mail</h2><div class="sub" style="margin:-6px 0 12px">Os e-mails saem pela ponte, pela conta administrativo@, com o link do CRM. Cada pessoa escolhe abaixo o que quer receber.</div>
-      <label class="pchk"><input type="checkbox" data-mencaoemail ${S.cfg.mencaoEmailOff ? '' : 'checked'} ${isSocio() ? '' : 'disabled'}> Enviar e-mails de aviso do painel (chave geral, só sócios mudam)</label>${emailPrefsHtml()}</div>
+      <label class="pchk"><input type="checkbox" data-mencaoemail ${S.cfg.mencaoEmailOff ? '' : 'checked'} ${isSocio() ? '' : 'disabled'}> Enviar e-mails de aviso do painel (chave geral, só administradores mudam)</label>${emailPrefsHtml()}</div>
     <!-- FIX #10: importação do painel antigo de propostas desligada (cadastro manual) -->`;
 }
 function integPropChange(tg){
@@ -8790,7 +8793,7 @@ function integPropChange(tg){
 }
 function integPropClick(tg){
   let el;
-  if(tg.closest('[data-sigpadsoc]')){ const ss = USERS.filter(u => (S.equipe.find(r => r.email.toLowerCase() === u.id) || {}).papel === 'socio').map(u => u.id); if(!ss.length){ toast('Nenhum sócio cadastrado na equipe'); return true; } S.cfg.signatariosPadrao = ss; save(); render(); toast('Todos os sócios assinam por padrão'); return true; }
+  if(tg.closest('[data-sigpadsoc]')){ const ss = USERS.filter(u => (S.equipe.find(r => r.email.toLowerCase() === u.id) || {}).papel === 'socio').map(u => u.id); if(!ss.length){ toast('Nenhum administrador cadastrado na equipe'); return true; } S.cfg.signatariosPadrao = ss; save(); render(); toast('Todos os administradores assinam por padrão'); return true; }
   if(tg.closest('[data-assinpadrao]')){ delete S.cfg.assinaturaEmail; save(); render(); toast('Voltou para a assinatura do administrativo'); return true; }
   if((el = tg.closest('[data-assinpdfdel]'))){ if(!confirm('Remover esta assinatura? Ela deixa de aparecer nos próximos PDFs.')) return true; delete S.assin[el.dataset.assinpdfdel]; save(); render(); return true; }
   if(tg.closest('[data-modadd]')){ S.cfg.modelosEmail = JSON.parse(J(modelosEmail())).concat([{id:uid(), nome:'Novo modelo', texto:'Prezado(a) {contato},\n\n\n\nAtenciosamente,\n{autor}'}]); save(); render(); return true; }
@@ -9234,7 +9237,7 @@ function renderFin(){
 }
 function divFluxoHtml(R, meses, atual){ const lin = meses.map(m => { const o = {}; R.filter(r => r.status === 'pago' ? (r.dataPagamento || '').slice(0, 7) === m : (r.previsao || '').slice(0, 7) === m).forEach(r => { const pt = partesDe(r); Object.keys(pt).forEach(k => { o[k] = round2((o[k] || 0) + pt[k]); }); }); return {m, o}; });
   const ks = [...new Set(lin.flatMap(l => Object.keys(l.o)))].sort((a, b) => nomeSocio(a).localeCompare(nomeSocio(b), 'pt')); if(!ks.length) return '';
-  return `<h2 class="h3" style="margin:22px 0 8px">Entradas por sócio <span class="sub">(líquido; meses passados: recebido; próximos: a receber)</span></h2><div class="blk" style="padding:0;overflow:auto"><table class="atable"><thead><tr><th>Mês</th>${ks.map(k => `<th class="num">${esc(U[k] ? first(k) : k)}</th>`).join('')}</tr></thead><tbody>
+  return `<h2 class="h3" style="margin:22px 0 8px">Entradas por pessoa <span class="sub">(líquido; meses passados: recebido; próximos: a receber)</span></h2><div class="blk" style="padding:0;overflow:auto"><table class="atable"><thead><tr><th>Mês</th>${ks.map(k => `<th class="num">${esc(U[k] ? first(k) : k)}</th>`).join('')}</tr></thead><tbody>
     ${lin.map(l => `<tr class="nohover" style="${l.m === atual ? 'background:var(--azul-10)' : ''}"><td><b>${fmtMes(l.m)}</b></td>${ks.map(k => `<td class="num">${brl0(l.o[k] || 0)}</td>`).join('')}</tr>`).join('')}
     <tr class="ftot"><td>Total</td>${ks.map(k => `<td class="num">${brl0(round2(lin.reduce((x, l) => x + (l.o[k] || 0), 0)))}</td>`).join('')}</tr></tbody></table></div>`; }
 function finFluxo(){
@@ -9313,6 +9316,15 @@ function pagModalHtml(){
       ${(x.log || []).length ? `<div class="sub" style="margin-top:10px">${x.log.slice(-4).reverse().map(l => `${fmtWhen(l.em)} | ${esc(first(l.por || ''))}: ${esc(l.txt)}`).join('<br>')}</div>` : ''}</div>
     <div class="mfoot">${novo ? '' : '<button class="btn danger" data-fedel>Excluir</button>'}<span class="spacer"></span>${!novo && x.status !== 'pago' ? `<button class="btn" data-fbaixa="pag|${x.id}">Dar baixa</button>` : ''}${!novo && x.status === 'pago' ? `<button class="btn ghost" data-festorno="pag|${x.id}">Estornar baixa</button>` : ''}<button class="btn" data-tclose>Cancelar</button><button class="btn primary" data-fesave>Salvar</button></div></div></div>`;
 }
+/* UX-D20: só sócios gravam o financeiro (regra do banco e da gravação). Para quem não é sócio, o lançamento abre só para consulta,
+   com o aviso do motivo, em vez de deixar mudar e desfazer depois (era o que acontecia: a NF "voltava" para A faturar). */
+function finSoConsulta(){ const g = window.cgSeg; return !!(g && g.regrasAtivas && g.regrasAtivas() && !g.socio()); }
+function finTravar(){ if(!finSoConsulta()) return; const m = $('#layer .modal'); if(!m || m.querySelector('.fin-ro')) return;
+  m.querySelectorAll('input,select,textarea').forEach(el => { el.disabled = true; });
+  m.querySelectorAll('[data-fesave],[data-fedel],[data-fbaixa],[data-festorno],[data-fepago],[data-bxsave],[data-ferep]').forEach(el => { el.hidden = true; });
+  const h = m.querySelector('.fields') || m.querySelector('.mhead'); if(h) h.insertAdjacentHTML(h.classList.contains('fields') ? 'beforebegin' : 'afterend', `<div class="fin-ro" role="note" style="margin:0 0 12px;padding:10px 14px;border:1px solid var(--mu-warn-border);background:var(--mu-warn-bg);color:var(--mu-warn);border-radius:8px;font-size:13px">Somente consulta: no cadastro da equipe você está como <b>Equipe</b>, e só administradores alteram o financeiro. Se você deve poder alterar, peça a um administrador para mudar o seu papel em <b>Equipe</b> → <b>Editar cadastro</b> → <b>Papel</b>.</div>`); }
+recModalHtml = (f => function(){ const r = f.apply(this, arguments); finTravar(); return r; })(recModalHtml);
+pagModalHtml = (f => function(){ const r = f.apply(this, arguments); finTravar(); return r; })(pagModalHtml);
 /* UX-F1: campos da baixa dentro dos modais e opções de parcelamento */
 function finCamposBaixa(o){ return finInp('valorPago', 'Valor pago (R$)', moneyIn(o.valorPago), 'inputmode="decimal" placeholder="igual ao previsto"') + `<label class="f">Forma de pagamento<select data-fe="formaPagamento"><option value="">—</option>${FORMAS_PAG.map(x => `<option ${x === o.formaPagamento ? 'selected' : ''}>${x}</option>`).join('')}</select></label>` + finInp('comprovante', 'Comprovante ou NF (link)', o.comprovante, 'type="url" placeholder="https://…"'); }
 function finRepHtml(){ return `<div class="frep"><label class="pchk"><input type="checkbox" data-ferep> Lançar em parcelas mensais</label><label class="pchk"><input class="inp frep-n" data-ferepn type="number" min="2" max="36" value="12" aria-label="Número de parcelas"> vezes</label>
@@ -9335,7 +9347,7 @@ function salvarFin(){
   if(!rec){ o.descricao = String(o.descricao || '').toUpperCase(); if(!o.descricao){ avisoCampo($('[data-fe="descricao"]'), 'Informe a descrição'); return; } if(!numBR(o.valor)){ avisoCampo($('[data-fe="valor"]'), 'Informe o valor'); return; }
     if(o.tipo === 'conta'){ o.propostaId = ''; o.recebivelId = ''; } if(!o.reembolso) o.pagoPor = ''; }
   if(rec && !numBR(o.valorBruto)){ avisoCampo($('[data-fe="valorBruto"]'), 'Informe o valor bruto'); return; }
-  if(rec && o.divisao){ const sd = divSoma(o.divisao); if(!sd) delete o.divisao; else if(Math.abs(sd - 100) > 0.01){ toast('A divisão entre sócios precisa somar 100% (está em ' + String(sd).replace('.', ',') + '%)'); return; } }
+  if(rec && o.divisao){ const sd = divSoma(o.divisao); if(!sd) delete o.divisao; else if(Math.abs(sd - 100) > 0.01){ toast('A divisão precisa somar 100% (está em ' + String(sd).replace('.', ',') + '%)'); return; } }
   if((o.status === 'pago') && !o.dataPagamento) o.dataPagamento = TODAY;
   if(!ant) finLog(o, rec ? 'recebível avulso criado' : 'lançado'); else if(stAnt !== o.status) finLog(o, `status: ${stAnt} → ${o.status}`);
   const rep = finEdit.novo && $('#layer [data-ferep]') && $('#layer [data-ferep]').checked ? Math.max(2, Math.min(36, parseInt(($('#layer [data-ferepn]') || {}).value) || 2)) : 1;
@@ -12236,13 +12248,16 @@ document.addEventListener('click', e => {
   if(tg.closest('#layer') && memberDraft){
     { const c = tg.closest('[data-cor]'); if(c){ memberDraft.cor = c.dataset.cor; $$('#layer [data-cor]').forEach(b => b.style.borderColor = b === c ? '#000' : '#fff'); $('#mfPh').innerHTML = photoBox(memberDraft, 'ph'); return; } }
     if(tg.closest('#mfNoPhoto')){ memberDraft.foto = ''; $('#mfPh').innerHTML = photoBox(memberDraft, 'ph'); $('#mfNoPhoto').hidden = true; return; }
-    { const d = tg.closest('[data-delmember]'); if(d){ if(!isSocio()){ toast('Só sócios removem pessoas'); return; } sb.from('pm_equipe').delete().eq('email', d.dataset.delmember).then(({error}) => { if(error) toast(error.message); }); const du = U[d.dataset.delmember]; if(du) du.inativo = true; setUsers(S.users.filter(u => !u.inativo)); memberDraft = null; save(); closeTask(); render(); toast('Membro excluído'); return; } }
+    { const d = tg.closest('[data-delmember]'); if(d){ if(!socioMannare()){ toast('Só administradores da Mannare removem pessoas'); return; } sb.from('pm_equipe').delete().eq('email', d.dataset.delmember).then(({error}) => { if(error) toast(error.message); }); const du = U[d.dataset.delmember]; if(du) du.inativo = true; setUsers(S.users.filter(u => !u.inativo)); memberDraft = null; save(); closeTask(); render(); toast('Membro excluído'); return; } }
     { const sv = tg.closest('[data-savemember]'); if(sv){
       const nome = $('#mfNome').value.trim(); if(!nome){ toast('Preencha o nome'); return; }
       const email = (sv.dataset.savemember ? U[sv.dataset.savemember].email : $('#mfEmail').value.trim()).toLowerCase(); if(email && !/^\S+@\S+\.\S+$/.test(email)){ toast('Confira o e-mail'); return; }
       Object.assign(memberDraft, {nome, cargo:$('#mfCargo').value.trim(), emp:$('#mfEmp').value, email, tel:$('#mfTel').value.trim(), status:$('#mfStatus').value});
-      if(sv.dataset.savemember){ Object.assign(U[sv.dataset.savemember], memberDraft); }
-      else { if(!email){ toast('O e-mail Google é obrigatório para novo membro'); return; } if(!isSocio()){ toast('Só sócios incluem pessoas na equipe'); return; }
+      if(sv.dataset.savemember){ Object.assign(U[sv.dataset.savemember], memberDraft);
+        const pe = $('#mfPapel'), rw = (S.equipe || []).find(r => String(r.email).toLowerCase() === sv.dataset.savemember);   // UX-D20
+        if(pe && rw && socioMannare() && rw.papel !== pe.value){ const nv = pe.value, nm = first(sv.dataset.savemember);
+          sb.from('pm_equipe').update({papel:nv}).eq('email', rw.email).select().then(({data, error}) => { if(error || !data || !data.length) toast('Não consegui mudar o papel: ' + (error ? error.message : 'sem permissão')); else { rw.papel = nv; toast(nm + ' agora é ' + (nv === 'socio' ? 'administrador(a)' : 'da equipe') + '. Peça para recarregar o CRM.'); } }); } }
+      else { if(!email){ toast('O e-mail Google é obrigatório para novo membro'); return; } if(!socioMannare()){ toast('Só administradores da Mannare incluem pessoas na equipe'); return; }
         const papel = $('#mfPapel') ? $('#mfPapel').value : 'equipe';
         sb.from('pm_equipe').insert({email:email.toLowerCase(), nome, papel}).then(({error}) => { if(error) toast('Não incluí na equipe: ' + error.message); });
         memberDraft.id = email.toLowerCase(); memberDraft.email = email.toLowerCase(); memberDraft.gcal = {on:false, sync:{prazos:true, licencas:true, tram:false, trazer:false}};
@@ -16421,7 +16436,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       + '<label class="rs-f"><span>Dia do envio semanal</span><select data-rsg="dia">' + DIAS.map(function(d, i){ return '<option value="' + i + '" ' + (+c.dia === i ? 'selected' : '') + '>' + d.charAt(0).toUpperCase() + d.slice(1) + '</option>'; }).join('') + '</select></label>'
       + '<label class="rs-f"><span>Como enviar</span><select data-rsg="modo"><option value="revisar" ' + (c.modo === 'revisar' ? 'selected' : '') + '>Lembrar no dia e eu reviso antes</option><option value="auto" ' + (c.modo === 'auto' ? 'selected' : '') + '>Enviar sozinho no dia e horário</option></select></label>'
       + '<label class="rs-f"><span>Horário</span><select data-rsg="hora">' + [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].map(function(h){ return '<option value="' + h + '" ' + ((c.hora == null ? 8 : +c.hora) === h ? 'selected' : '') + '>' + pad(h) + 'h</option>'; }).join('') + '</select></label>'
-      + '<div class="rs-info">' + (pend ? '<b>' + pend + '</b> cliente' + (pend > 1 ? 's' : '') + ' do envio semanal ainda sem relatório nesta semana.' : 'Envio semanal desta semana em dia.') + '<br><small>' + (c.modo === 'auto' ? 'O Supabase envia sozinho ' + DIAS[+c.dia] + ' às ' + pad(c.hora == null ? 8 : +c.hora) + 'h (horário de Fortaleza), mesmo com o CRM fechado. Só entram os clientes com <b>Semanal</b> ligado.' : 'No dia e horário escolhidos, o CRM avisa quem é sócio(a) para revisar e enviar.') + '</small></div>'
+      + '<div class="rs-info">' + (pend ? '<b>' + pend + '</b> cliente' + (pend > 1 ? 's' : '') + ' do envio semanal ainda sem relatório nesta semana.' : 'Envio semanal desta semana em dia.') + '<br><small>' + (c.modo === 'auto' ? 'O Supabase envia sozinho ' + DIAS[+c.dia] + ' às ' + pad(c.hora == null ? 8 : +c.hora) + 'h (horário de Fortaleza), mesmo com o CRM fechado. Só entram os clientes com <b>Semanal</b> ligado.' : 'No dia e horário escolhidos, o CRM avisa quem é administrador(a) para revisar e enviar.') + '</small></div>'
       + '<label class="rs-f rs-txt"><span>Texto do e-mail (onde estiver {cliente} entra a razão social)</span><textarea data-rsg="texto" rows="5">' + x(c.texto) + '</textarea></label></div></section>'
       + '<section class="card rs-list"><div class="rs-tools"><label class="rs-all"><input type="checkbox" data-rsall ' + (nSel && nSel === gs.length ? 'checked' : '') + '> Todos</label><input class="rs-q" data-rsq placeholder="Buscar cliente" value="' + x(filtro) + '"><span class="spacer"></span>'
       + '<button class="btn sm" data-rsmarcar>Marcar selecionados como semanais</button><button class="btn sm primary" data-rsenvsel ' + (nSel ? '' : 'disabled') + '>Enviar para selecionados' + (nSel ? ' (' + nSel + ')' : '') + '</button></div>'
@@ -18554,7 +18569,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
         if(semRuido(d[c]) !== semRuido(base[c])) mudouProtegido = true;
         if(JSON.stringify(d[c]) !== JSON.stringify(base[c])){ if(base[c] === undefined) delete d[c]; else d[c] = JSON.parse(JSON.stringify(base[c])); }
       });
-      if(mudouProtegido) avisoUmaVez('cfg', 'Só sócios alteram as configurações. Essa mudança não foi salva.');
+      if(mudouProtegido) avisoUmaVez('cfg', 'Só administradores alteram as configurações. Essa mudança não foi salva.');
       return JSON.stringify(env) === JSON.stringify(base) ? {pular:true} : {enviar:env};
     }
     // assinaturas do PDF: quem não é sócio só troca a própria
@@ -18566,7 +18581,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     }
     // financeiro: só sócio grava
     if((tipo === 'recebivel' || tipo === 'pagamento') && !soc){
-      if(semRuido(d) !== semRuido(base)) avisoUmaVez('fin', 'Só sócios alteram o financeiro. Essa mudança não foi salva.');
+      if(semRuido(d) !== semRuido(base)) avisoUmaVez('fin', 'Só administradores alteram o financeiro. Essa mudança não foi salva.');
       voltarAoSalvo(k, tipo); return {pular:true};
     }
     // cadastro de outra pessoa: quem é de fora só grava o próprio
@@ -18575,7 +18590,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     if(tipo === 'email' && !int && base && String(base.por || '').toLowerCase() !== eu()) return {pular:true};
     return {enviar:d};
   }
-  function ehPermissao(e){ return e && (e.code === '42501' || /row-level security|permission|Só sócios|aprovador|aprovação|config:comum|assinatura/i.test(e.message || '')); }
+  function ehPermissao(e){ return e && (e.code === '42501' || /row-level security|permission|Só sócios|Só administradores|aprovador|aprovação|config:comum|assinatura/i.test(e.message || '')); }
   function ehSessao(e){ return e && (e.status === 401 || e.code === 'PGRST301' || /JWT|token|expired|não autenticado/i.test(e.message || '')); }
   var ROT = {processo:'processo', material:'material técnico', licenca:'licença', proposta:'proposta', recebivel:'recebível', pagamento:'pagamento', config:'configuração', membro:'cadastro da equipe', email:'e-mail', evento:'evento', notificacao:'aviso', canal:'canal', canalmsg:'mensagem'};
 
