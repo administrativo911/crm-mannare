@@ -1010,7 +1010,7 @@ h5.psub{margin:18px 0 4px;color:var(--ink);font:500 14px var(--kanit);text-trans
 .psigner.on{border-color:var(--azul);background:var(--azul-10)}
 
 /* financeiro */
-.alerts.fkpis{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))} /* UX-F1: não espreme os valores em 1280–1366 px */
+.alerts.fkpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))} /* UX-F1: não espreme os valores em 1280–1366 px */
 .acard.fk{cursor:default}.acard.fk[data-fkf]{cursor:pointer}.acard.fk .l{font-size:13px;font-weight:700;}.acard.fk .v{font-size:clamp(20px,1.8vw,26px);margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}.acard.fk .ft{font-weight:500;}
 .acard.fk.alerta{--kpi-v:var(--mu-err);background:var(--mu-err-bg);border-color:var(--mu-err-line)}.acard.fk.alerta .v{color:var(--mu-err)}
 .acard.fk[data-fkf]:hover{border-color:var(--mu-border-strong)}.acard.fk[data-fkf]:focus-visible{outline:none;box-shadow:var(--mu-focus)}
@@ -2082,7 +2082,7 @@ label.f input:disabled,.inp:disabled,select:disabled,input:disabled,textarea:dis
 .dtime{color:var(--color-text-2)!important}
 /* gráfico de entregas: resumo de hoje só no hover/foco, com legenda */
 .dchart{position:relative}
-.dchart .btip{opacity:0;pointer-events:none;transition:opacity var(--duration-fast) var(--ease);transform:translateX(-50%)!important;border-radius:var(--radius-md)!important;box-shadow:var(--shadow-md)!important}
+.dchart .btip{opacity:0;pointer-events:none;transition:opacity var(--duration-fast) var(--ease);transform:translateX(var(--btx,-50%))!important;border-radius:var(--radius-md)!important;box-shadow:var(--shadow-md)!important}
 .dchart:hover .btip,.dchart:focus-within .btip{opacity:1}
 .bars{gap:var(--space-2)!important}
 
@@ -2188,7 +2188,7 @@ table.atable tbody tr:not(.ftot):not(.nohover){cursor:pointer}
   
   
   .filters>*{flex:1 1 100%}
-  .alerts{grid-template-columns:1fr!important;}
+  .alerts{grid-template-columns:repeat(2,minmax(0,1fr))!important;}   /* FIX-09 */
   .acard{padding:var(--space-4)!important}
   .acard .v{margin-top:var(--space-1)!important;font-size:24px!important}
   .mleft{padding:var(--space-5) var(--space-4)!important}
@@ -2523,7 +2523,7 @@ table.atable tbody tr:not(.ftot):not(.nohover):hover td{background:var(--mu-surf
 
 /* ---------- Kanban mais legível ---------- */
 .mst{white-space:normal!important;line-height:1.3!important}
-.mcard{padding:14px 16px!important}
+.mcard:not(.ck){padding:14px 16px!important}
 .mcard .mt{font-size:14.5px!important;line-height:1.3!important}
 .mcard .mtipo,.mcard .mm,.mcard .mf{font-size:13px!important}
 .mcard .mf .late{background:var(--sx-error-bg)!important;color:var(--sx-error)!important;border-radius:999px!important;padding:1px 8px!important;font-weight:700!important}
@@ -3987,7 +3987,7 @@ html.cm-aberto body{overflow:hidden}
   html.mx .pm-pushbox.pm-inline{padding:12px!important}
 
   /* ---------- grades: 1 coluna ---------- */
-  html.mx .dash,html.mx .kanban,html.mx .alerts,html.mx .fields,html.mx .grid2,html.mx .grid3,html.mx .g2,html.mx .g3,html.mx .cols2,html.mx .cols3,html.mx .rowc,html.mx .rowc.prop,html.mx .steps3,html.mx .rb-grid,html.mx .kpis,html.mx .kgrid,html.mx .mx-1col{grid-template-columns:minmax(0,1fr)!important}
+  html.mx .dash,html.mx .kanban,html.mx .fields,html.mx .grid2,html.mx .grid3,html.mx .g2,html.mx .g3,html.mx .cols2,html.mx .cols3,html.mx .rowc,html.mx .rowc.prop,html.mx .steps3,html.mx .rb-grid,html.mx .kpis,html.mx .kgrid,html.mx .mx-1col{grid-template-columns:minmax(0,1fr)!important}
   html.mx .dgridl{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:12px!important}
   html.mx .dgridl>*{grid-column:1/-1!important;min-width:0!important}
   html.mx .dgridl>.dw[data-dw^="kpi_"]{grid-column:auto!important} /* FIX UX-5: números do Painel em 2 x 2 em qualquer celular (saiu do bloco 480-768) */
@@ -4248,8 +4248,7 @@ html.cm-aberto body{overflow:hidden}
 /* ---------- 10. Responsividade ---------- */
 /* tablet largo (769–1180): KPIs em 2 colunas, nunca 1 */
 @media (min-width:769px) and (max-width:1180px){
-  .alerts,.alerts.four,.alerts.fkpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .alerts.fkpis>.acard:last-child:nth-child(odd){grid-column:1 / -1} /* UX-F1: 5º card ocupa a linha */
+  .alerts:not(.fkpis),.alerts.four{grid-template-columns:repeat(2,minmax(0,1fr))!important}   /* FIX-06: os cartões do Financeiro seguem o encaixe automático */
 }
 /* tablet/celular (≤768, modo .mx) */
 @media (max-width:768px){
@@ -5018,7 +5017,6 @@ body.arrastando #view .pk-wrap .pboard{-webkit-mask-image:none;mask-image:none}
 /* UX-R3.3: Financeiro com os cartões de resumo em 2 colunas também abaixo de 480 px */
 @media (max-width:479px){
   html.mx #view .alerts.fkpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  html.mx #view .alerts.fkpis>.acard:last-child:nth-child(odd){grid-column:1 / -1}
   html.mx #view .fkpis .acard{padding:12px!important}
   html.mx #view .fkpis .acard .v{font-size:18px!important}
   html.mx #view .fkpis .acard .ft{font-size:11.5px!important}
@@ -5489,6 +5487,19 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* Auditoria de layout (FIX-01 a FIX-10) */
+#view .mcard.pk.ck .pk-ln{flex-wrap:wrap;row-gap:4px}
+#view .mcard.pk.ck .pk-ln .pk-due{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#view .mcard.pk.ck .pk-pess{margin-left:auto;flex:none}
+.pk-facts .pk-iv{min-width:0}
+.pk-facts .pk-ivt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-facts .pk-org-p{min-width:0}
+.pk-facts .pk-copy{flex:none}
+.pk-r1l .dd .pk-x{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){#drawer .dh-acts [data-peedit]{font-size:0;gap:0;padding:0 10px}#drawer .dh-acts [data-peedit] svg{width:16px;height:16px}#drawer .dh-acts .cn-dbtn>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.tabs.ab-dir,.dtabs.ab-dir,.feedtabs.ab-dir,#view .seg.ab-dir,.fchips.ab-dir{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.tabs.ab-esq,.dtabs.ab-esq,.feedtabs.ab-esq,#view .seg.ab-esq,.fchips.ab-esq{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+.tabs.ab-esq.ab-dir,.dtabs.ab-esq.ab-dir,.feedtabs.ab-esq.ab-dir,#view .seg.ab-esq.ab-dir,.fchips.ab-esq.ab-dir{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 /* UX-D32: valores do cabeçalho do processo editáveis com um clique */
 .pk-facts .pk-iv{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:28px;padding:2px 6px;margin:-2px -6px;border-radius:6px;cursor:text;font:inherit;color:inherit;white-space:nowrap}
 .pk-facts .pk-iv:hover{background:var(--mu-sunken)}
@@ -5512,8 +5523,8 @@ button.pk-grp:focus-visible{outline:2px solid var(--color-primary,#1F3BFF);outli
 .pk-gl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk-gn{font-weight:600;color:var(--mu-text-3);letter-spacing:0;margin-left:2px}
 @media (min-width:641px){
-  .pk-row.pk-r1l{min-height:40px;padding-block:5px;grid-template-columns:104px minmax(0,2.4fr) minmax(128px,1fr) minmax(0,1fr) 96px 84px 48px}
-  .pk-lh{grid-template-columns:104px minmax(0,2.4fr) minmax(128px,1fr) minmax(0,1fr) 96px 84px 48px}
+  .pk-row.pk-r1l{min-height:40px;padding-block:5px;grid-template-columns:116px minmax(0,2.4fr) minmax(128px,1fr) minmax(0,1fr) 96px 84px 48px}
+  .pk-lh{grid-template-columns:116px minmax(0,2.4fr) minmax(128px,1fr) minmax(0,1fr) 96px 84px 48px}
   .pk-r1l .dd{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
   .pk-r1l .nm2{display:flex;align-items:center;gap:8px;min-width:0}
   .pk-r1l .nm2 .t{flex:0 1 auto;min-width:0}
@@ -5684,7 +5695,7 @@ html.tem-novo-pag #view .pagehead .btn.primary:hover{background:var(--mu-sunken)
 .pp-busca{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.pp-busca input[type=search]{flex:1 1 260px;min-height:40px}.pp-busca select{min-height:40px}
 .pp-ord{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sx-text-2)}.pp-ord select{min-height:44px}
 .pp-sts{flex-wrap:wrap;margin:0 0 12px}
-.ppr-head,.ppr{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.2fr);gap:14px;align-items:center}
+.ppr-head,.ppr{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(140px,1.2fr);gap:14px;align-items:center}
 .ppr-head{padding:0 16px 6px;font-size:11.5px;font-weight:700;color:var(--sx-text-3);text-transform:uppercase;letter-spacing:.03em}
 .pprs{display:flex;flex-direction:column;gap:8px}
 .ppr{background:var(--sx-surface);border:1px solid var(--mu-border);border-radius:var(--sx-r-card,8px);padding:12px 16px;cursor:pointer;transition:border-color .15s}
@@ -6432,10 +6443,10 @@ function procPrazoHtml(p){
   return `<span class="pk-due ${cls}">${ic('relogio', 'sm')} Prazo ${fmtD(p.prazo)}</span>`;
 }
 /* UX-T2: avatares do cartão sem foco (o cartão já abre pelo título) */
-const avsCard = ids => {
-  const l = ids && ids.length ? ids : [null], extra = l.length > 4 ? l.length - 3 : 0;
+const avsCard = (ids, max) => { max = max || 4;   /* FIX-01: nos cartões e na lista, até 2 fotos + contador */
+  const l = ids && ids.length ? ids : [null], extra = l.length > max ? l.length - (max - 1) : 0;
   const nomes = l.filter(Boolean).map(first).join(', ');
-  return `<span class="avs" aria-hidden="true">${(extra ? l.slice(0, 3) : l).map(i => av(i, true, true)).join('')}${extra ? `<span class="av sm pk-mais">+${extra}</span>` : ''}</span>`
+  return `<span class="avs" aria-hidden="true">${(extra ? l.slice(0, max - 1) : l).map(i => av(i, true, true)).join('')}${extra ? `<span class="av sm pk-mais">+${extra}</span>` : ''}</span>`
     + (nomes ? `<span class="sr-only">Equipe: ${esc(nomes)}</span>` : '');
 };
 /* UX-D1: controle de validade das certidões do processo (p.certidoes = [{id, nome, validade, link}]) */
@@ -6502,7 +6513,7 @@ function procCard(p){ /* UX-D29: cartão no jeito do ClickUp: título primeiro, 
     <h3 class="pk-t" id="pkt-${p.id}"><button type="button" class="pk-open">${esc(nome)}</button></h3>
     <div class="pk-s">${cli ? 'Em ' + esc(nv(cli)) + ' / ' : ''}${esc(p.codigo || pcod(p))}</div>
     <div class="pk-meta"><button type="button" class="pk-res${temRes ? '' : ' vazio'}" data-stop data-pkres="${p.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="${temRes ? 'Ver resumo' : 'Sem resumo'} de ${esc(nome)}">${ic('resumo', 'sm')}</button><span title="Tarefas concluídas">${ic('check', 'sm')} ${g.ok}/${g.tot}</span>${ncom ? `<span title="Comentários">${ic('comentario', 'sm')} ${ncom}</span>` : ''}${p.drive ? `<a href="${esc(p.drive)}" target="_blank" rel="noopener" data-stop title="Pasta no Drive" aria-label="Abrir pasta no Drive">${ic('pasta', 'sm')}</a>` : ''}${a ? `<span title="Tempo no setor atual">${a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' d'}</span>` : ''}${procCronoHtml(p)}</div>
-    <div class="pk-ln">${procPrazoHtml(p)}<span class="pk-pess">${avsCard(procPessoas(p))}</span></div>
+    <div class="pk-ln">${procPrazoHtml(p)}<span class="pk-pess">${avsCard(procPessoas(p), 3)}</span></div>
     ${lc ? `<div class="pk-warn">${lc} tarefa${lc > 1 ? 's' : ''} atrasada${lc > 1 ? 's' : ''}${tv ? ': ' + esc(tv.titulo) : ''}</div>` : ''}${certCardHtml(p)}
     ${etq ? `<div class="pk-tg">${TAG}${etq}</div>` : ''}
   </article>`;
@@ -6554,7 +6565,7 @@ function procRow(p){ /* UX-D31 (proposta 01): uma linha por processo; detalhes n
     <div class="stc pk-stw" data-stop>${pill(PS[p.status].l, PS[p.status].c)}<svg class="ic sm pk-stv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><label class="sr-only" for="pks-${p.id}">Status de ${esc(nome)}</label><select class="pk-stsel" id="pks-${p.id}" data-pkst="${p.id}" title="Mudar o status">${PROC_ST.map(s => `<option value="${s.k}"${s.k === p.status ? ' selected' : ''}>${s.l}</option>`).join('')}</select></div>
     <div class="ond" title="${ondT} | ${ondS}"><span class="t">${ondT}</span><span class="s ${a && a.dias >= 15 ? 'l' : ''}">${ondS}</span></div>
     <div class="pk-tsk"><span>${g.ok}/${g.tot}<i class="pk-bar"><i style="width:${g.pct || 0}%"></i></i></span>${lc ? `<span class="pk-x l" title="${lc} tarefa${lc > 1 ? 's' : ''} atrasada${lc > 1 ? 's' : ''}">${lc}!</span>` : ''}</div>
-    <div class="eq">${avsCard(procPessoas(p))}</div>
+    <div class="eq">${avsCard(procPessoas(p), 3)}</div>
     <div class="acts">${ncom ? `<span title="Comentários">${ic('comentario', 'sm')} ${ncom}</span>` : ''}${p.drive ? `<a href="${esc(p.drive)}" target="_blank" rel="noopener" title="Abrir pasta no Drive" aria-label="Abrir pasta no Drive" data-stop>${ic('pasta', 'sm')}</a>` : ''}</div>
   </div>`;
 }
@@ -7350,8 +7361,8 @@ function barsHtml(items){
   const max = Math.max(4, ...data.map(d => d.done + d.pend)), H = 170;
   const steps = [0, .25, .5, .75, 1].map(f => Math.round(max * f));
   return `<div class="bars"><div class="yax">${steps.reverse().map(v => `<span>${v}</span>`).join('')}</div>
-    ${data.map(d => { const tot = d.done + d.pend, h = Math.max(14, Math.round(tot / max * H));
-      return `<div class="bc ${d.cur ? 'cur' : ''}"><div class="bw" style="height:${H}px">${d.cur ? `<div class="btip" style="bottom:${h + 12}px"><div class="sub tom tom-claro">${ui.chartMode === 'meses' ? 'Este mês' : 'Hoje'}</div><div><span>Concluídas</span><b>${d.done}</b></div><div><span>Pendentes</span><b>${d.pend}</b></div></div><span class="bdot" style="bottom:${h - 9}px"></span>` : ''}
+    ${data.map((d, i, A) => { const tot = d.done + d.pend, h = Math.max(14, Math.round(tot / max * H));
+      return `<div class="bc ${d.cur ? 'cur' : ''}"><div class="bw" style="height:${H}px">${d.cur ? `<div class="btip" style="bottom:${h + 12}px;--btx:${i >= A.length - 2 ? '-88%' : i < 2 ? '-12%' : '-50%'}"><div class="sub tom tom-claro">${ui.chartMode === 'meses' ? 'Este mês' : 'Hoje'}</div><div><span>Concluídas</span><b>${d.done}</b></div><div><span>Pendentes</span><b>${d.pend}</b></div></div><span class="bdot" style="bottom:${h - 9}px"></span>` : ''}
         <div class="b" style="height:${h}px">${tot ? `<i style="height:${Math.round(d.done / Math.max(1, tot) * 100)}%"></i>` : ''}</div></div><span class="bl">${d.l}</span></div>`; }).join('')}</div>`;
 }
 function activityRows(){
@@ -10074,7 +10085,7 @@ function procHeadHtml(p, pr){
     <dl class="pk-facts">
       <div><dt>Status</dt><dd><label class="pk-st ps-${esc(p.status)}" title="Muda aqui, com 1 clique"><select data-pf="status" aria-label="Status do processo">${PROC_ST.map(s => `<option value="${s.k}" ${s.k === p.status ? 'selected' : ''}>${s.l}</option>`).join('')}</select></label></dd></div>
       <div><dt>Prazo do cliente</dt><dd class="pk-col">${p.prazo ? `<button type="button" class="pk-iv" data-ie="prazo" title="Clique para mudar o prazo"><span>${fmtD(p.prazo)}</span><svg class="pk-ied" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8l9.9-9.9-2.8-2.8zM19.7 7.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1.2 1.2 2.8 2.8z"/></svg></button>${prazoRelHtml(p)}` : '<button type="button" class="pk-iv vz" data-ie="prazo" title="Clique para definir o prazo">+ definir prazo</button>'}</dd></div>
-      <div><dt>Órgão e protocolo</dt><dd class="pk-col pk-org">${p.orgao ? `<button type="button" class="pk-iv pk-org-n" data-ie="orgao" title="Clique para mudar o órgão">${esc(p.orgao)}<svg class="pk-ied" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8l9.9-9.9-2.8-2.8zM19.7 7.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1.2 1.2 2.8 2.8z"/></svg></button>` : '<button type="button" class="pk-iv vz pk-org-n" data-ie="orgao" title="Clique para definir o órgão">+ órgão</button>'}${prot ? `<span class="pk-org-p"><button type="button" class="pk-iv pk-prot" data-ie="protocolo" title="Clique para mudar o protocolo">${esc(prot)}<svg class="pk-ied" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8l9.9-9.9-2.8-2.8zM19.7 7.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1.2 1.2 2.8 2.8z"/></svg></button><button type="button" class="pk-copy" data-copyprot="${esc(prot)}" title="Copiar protocolo" aria-label="Copiar o protocolo ${esc(prot)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11h-2V5H8zM5 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v10h10V9z"/></svg></button></span>` : '<span class="pk-org-p"><button type="button" class="pk-iv vz" data-ie="protocolo" title="Clique para registrar o protocolo">+ protocolo</button></span>'}</dd></div>
+      <div><dt>Órgão e protocolo</dt><dd class="pk-col pk-org">${p.orgao ? `<button type="button" class="pk-iv pk-org-n" data-ie="orgao" title="${esc(p.orgao)} (clique para mudar)"><span class="pk-ivt">${esc(p.orgao)}</span><svg class="pk-ied" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8l9.9-9.9-2.8-2.8zM19.7 7.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1.2 1.2 2.8 2.8z"/></svg></button>` : '<button type="button" class="pk-iv vz pk-org-n" data-ie="orgao" title="Clique para definir o órgão">+ órgão</button>'}${prot ? `<span class="pk-org-p"><button type="button" class="pk-iv pk-prot" data-ie="protocolo" title="${esc(prot)} (clique para mudar)"><span class="pk-ivt">${esc(prot)}</span><svg class="pk-ied" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8l9.9-9.9-2.8-2.8zM19.7 7.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1.2 1.2 2.8 2.8z"/></svg></button><button type="button" class="pk-copy" data-copyprot="${esc(prot)}" title="Copiar protocolo" aria-label="Copiar o protocolo ${esc(prot)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11h-2V5H8zM5 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v10h10V9z"/></svg></button></span>` : '<span class="pk-org-p"><button type="button" class="pk-iv vz" data-ie="protocolo" title="Clique para registrar o protocolo">+ protocolo</button></span>'}</dd></div>
       <div><dt>Responsáveis</dt><dd class="pk-resp">${rs.length ? avs(rs) + `<span class="pk-nomes">${nomes}</span>` : '<span class="pk-vazio">ninguém</span>'}<button type="button" class="pk-add" data-respmais aria-expanded="${ui.respPop === p.id}" title="Atribuir ou tirar pessoas e equipes" aria-label="Gerenciar responsáveis">+</button></dd>${ui.respPop === p.id ? respPopHtml(p, rs) : ''}</div>
     </dl>
     <p class="pk-dica">Clique no status, no prazo, no órgão, no protocolo ou nos responsáveis para mudar aqui mesmo. Nome, cliente e obra, em <b>Editar</b>.</p>
@@ -15476,6 +15487,18 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     i.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); i.blur(); } else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); i.value = p[k] || ''; volta(); } });
     i.addEventListener('blur', volta); }
   document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#drawer [data-ie]'); if(!b) return; e.stopPropagation(); e.preventDefault(); abre(b); }, true);
+})();
+</script>
+<script id="mannare-abasfade">
+/* FIX-10: barras de abas que rolam para o lado ganham um degradê na borda enquanto houver abas escondidas */
+(function(){
+  var SEL = '.tabs,.dtabs,.feedtabs,#view .seg,.fchips,.pk-kst';
+  function marca(){ document.querySelectorAll(SEL).forEach(function(e){ var mais = e.scrollWidth > e.clientWidth + 2;
+    e.classList.toggle('ab-dir', mais && e.scrollLeft + e.clientWidth < e.scrollWidth - 2); e.classList.toggle('ab-esq', mais && e.scrollLeft > 2); }); }
+  var t = 0, agenda = function(){ clearTimeout(t); t = setTimeout(marca, 60); };
+  document.addEventListener('scroll', function(e){ if(e.target && e.target.matches && e.target.matches(SEL)) agenda(); }, true);
+  window.addEventListener('resize', agenda);
+  new MutationObserver(agenda).observe(document.body, {childList:true, subtree:true});
 })();
 </script>
 <script id="mannare-cadastro">
