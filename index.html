@@ -578,19 +578,19 @@ button{font:inherit;color:inherit}
 /* árvore */
 .pwrap{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
 
-.tree{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:12px;margin-bottom:40px}
-.tree input{width:100%;border:1px solid var(--line);padding:8px 12px;margin-bottom:8px;font-size:13.5px;background:var(--soft)}
-.tnode{display:flex;align-items:center;gap:7px;padding:7px 10px;cursor:pointer;font-size:14px;color:var(--ink);font-weight:600}
-.tnode:hover{background:var(--soft)}
-.tnode.on{background:var(--azul-10);color:var(--mu-azul-text)}
-.tnode.leaf{padding-left:32px;color:var(--mu-text-2);font-weight:500}
-.tnode.leaf.on{color:var(--mu-azul-text);font-weight:700}
-.tnode .car{width:14px;color:var(--muted);font-size:12px;text-align:center}
-.tnode .ti{width:18px;text-align:center;color:var(--muted)}
+.tree{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:8px 6px;margin-bottom:40px;scrollbar-width:thin}
+.tree input{width:100%;border:1px solid var(--line);padding:6px 10px;margin:0 0 6px;font-size:13px;background:var(--soft);min-height:32px}
+.tnode{display:flex;align-items:center;gap:6px;padding:0 6px;min-height:30px;cursor:pointer;font-size:13.5px;line-height:1.3;color:var(--mu-text);font-weight:500;border-radius:6px}
+.tnode:hover{background:var(--mu-sunken)}
+.tnode.on{background:var(--azul-10);color:var(--mu-azul-text);font-weight:600}
+.tnode.leaf{padding-left:26px;color:var(--mu-text-2);font-weight:400;min-height:28px}
+.tnode.leaf.on{color:var(--mu-azul-text);font-weight:600}
+.tnode .car{position:relative;width:20px;height:20px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--mu-text-3);border-radius:4px}
+.tnode .ti{width:20px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--mu-text-3)}
 .tnode .tn{flex:1;overflow:hidden}
-.tnode .tc{font-size:11.5px;color:var(--muted);font-weight:700;background:var(--soft);padding:0 7px}
+.tnode .tc{font-size:12px;color:var(--mu-text-3);font-weight:500;background:none;padding:0 2px;font-variant-numeric:tabular-nums;flex:none}
 .tnode .tc:empty{display:none}
-.tsep{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;padding:12px 10px 4px}
+.tsep{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu-text-3);font-weight:600;padding:10px 8px 4px}
 .crumb{font-size:14px;margin:-6px 0 14px;color:var(--muted)}
 .crumb b{color:var(--ink)}
 /* quadro de processos */
@@ -3116,7 +3116,7 @@ body.arrastando .pcol{transition:background-color .15s}
 .fx-opt.del b{color:var(--sx-error)}
 .fx-opt.inv,.fx-opt.del{padding-left:44px}
 .tree .tnode{position:relative}
-.cd-mais{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:4px;flex:none;border-radius:999px!important;font:700 15px/1 var(--font-sans);color:var(--sx-text-2);cursor:pointer;opacity:.45;transition:opacity .15s,background-color .15s}
+.cd-mais{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:2px;flex:none;border-radius:6px!important;font:700 15px/1 var(--font-sans);color:var(--sx-text-2);cursor:pointer;opacity:0;transition:opacity .15s,background-color .15s}
 .tree .tnode:hover .cd-mais,.tree .tnode:focus-within .cd-mais,.cd-mais:focus-visible{opacity:1}
 .cd-mais:hover{background:var(--mu-inv);color:var(--mu-inv-tx)}
 .cd-mais:focus-visible{outline:3px solid var(--mn-azul)!important}
@@ -5095,7 +5095,7 @@ html.mx .cal .g .d i{bottom:5px}
   #view .fchips{flex-wrap:wrap!important;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0;row-gap:8px}
 }
 /* ===== UX-R4.5 | acabamentos: árvore de clientes e topo do Planejador no celular ===== */
-#view .tree .tn{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;overflow-wrap:anywhere}
+#view .tree .tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 @media (max-width:768px){
   #view .pltop{flex-wrap:wrap;row-gap:8px}
   #view .pltop .spacer{display:none}
@@ -5489,6 +5489,20 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D28: árvore de clientes no jeito do ClickUp (seta aparece no lugar do ícone da pasta ao passar o mouse; linha guia nas obras) */
+.tree svg.t-svg{fill:none;stroke:currentColor}
+.tree .car .t-seta{position:absolute;inset:0;display:none;align-items:center;justify-content:center;transition:transform .15s ease}
+.tree .car .t-seta.aberta svg{transform:rotate(90deg)}
+.tree .car .t-seta svg{transition:transform .15s ease}
+.tree .tnode:hover .car.tem .t-ic,.tree .tnode:focus-visible .car.tem .t-ic{visibility:hidden}
+.tree .tnode:hover .car.tem .t-seta,.tree .tnode:focus-visible .car.tem .t-seta{display:inline-flex}
+.tree .car.tem:hover{background:color-mix(in srgb,var(--mu-text) 8%,transparent);color:var(--mu-text)}
+.tree .tnode.on .car,.tree .tnode.on .ti{color:currentColor}
+.tree .tkids{position:relative;margin:1px 0 2px}
+.tree .tkids::before{content:'';position:absolute;left:15px;top:2px;bottom:2px;width:1px;background:var(--mu-border)}
+.tree .tnode .tc+.cd-mais{margin-left:0}
+@media (prefers-reduced-motion:reduce){.tree .car .t-seta svg{transition:none}}
+@media (hover:none){.tree .car.tem .t-ic{visibility:hidden}.tree .car.tem .t-seta{display:inline-flex}}
 /* UX-D27: ajustes de coerência visual (rótulo "sugerido", botão da página quando o "+ Novo" do topo aparece, topo em telas médias, filtros do Financeiro) */
 .bi-lbl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:20px}
 .bi-cls .fields{align-items:end}
@@ -10123,14 +10137,18 @@ function revisoesMine(){
 
 /* ---------- árvore de clientes: Processos (sem grupos vazios) e Material técnico ---------- */
 function arvoreHtml(o){
+  /* UX-D28: árvore no jeito do ClickUp: uma linha por item, nome sem caixa alta, pastas fechadas até abrir, seta no lugar do ícone ao passar o mouse, contagem discreta */
   const tq = norm(o.tq || ''), groups = o.groups, sel = o.sel || {}, closedM = o.closed || {};
+  const SV = d => '<svg class="ic sm t-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+  const PASTA = SV('M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2h8.8A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z'), ABERTA = SV('M3 17.5V6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2h7.8A1.5 1.5 0 0 1 20 8.5V10M3 17.5 5.6 11h16.1l-2.6 6.5a1.5 1.5 0 0 1-1.4 1H4.5A1.5 1.5 0 0 1 3 17.5z'),
+    SETA = SV('M9 6l6 6-6 6'), OBRA = SV('M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01');
   const rows = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'pt')).map(g => {
     const emps = Object.keys(groups[g]).filter(e => e && e !== '—' && e !== g).sort((a, b) => a.localeCompare(b, 'pt'));
     const showEmps = tq ? emps.filter(e => norm(e).includes(tq) || norm(g).includes(tq)) : emps;
     if(tq && !showEmps.length && !norm(g).includes(tq)) return '';
-    const n = Object.values(groups[g]).reduce((a, x) => a + x, 0), closed = closedM[g] && !tq;
-    return `<div class="tnode ${sel.g === g && !sel.e ? 'on' : ''}" data-${o.p}tg="${esc(g)}">${emps.length ? `<span class="car" data-${o.p}tog="${esc(g)}">${closed ? '&#9656;' : '&#9662;'}</span>` : '<span class="car"></span>'}<span class="ti">${ic('pasta', 'sm')}</span><span class="tn" title="${esc(g)}">${esc(g)}</span><span class="tc">${n || ''}</span></div>` +
-      (closed ? '' : showEmps.map(e => `<div class="tnode leaf ${sel.g === g && sel.e === e ? 'on' : ''}" data-${o.p}tg="${esc(g)}" data-${o.p}te="${esc(e)}"><span class="tn" title="${esc(e)}">${esc(e)}</span><span class="tc">${groups[g][e] || ''}</span></div>`).join(''));
+    const n = Object.values(groups[g]).reduce((a, x) => a + x, 0), closed = !tq && (closedM[g] === undefined ? sel.g !== g : closedM[g] !== false);
+    return `<div class="tnode tpasta ${sel.g === g && !sel.e ? 'on' : ''}" data-${o.p}tg="${esc(g)}" ${emps.length ? `aria-expanded="${!closed}"` : ''}><span class="car ${emps.length ? 'tem' : ''}" ${emps.length ? `data-${o.p}tog="${esc(g)}" title="${closed ? 'Abrir' : 'Fechar'}"` : ''}><span class="t-ic">${closed || !emps.length ? PASTA : ABERTA}</span>${emps.length ? `<span class="t-seta ${closed ? '' : 'aberta'}">${SETA}</span>` : ''}</span><span class="tn" title="${esc(g)}">${esc(nomeVis(g))}</span><span class="tc">${n || ''}</span></div>` +
+      (closed || !showEmps.length ? '' : '<div class="tkids">' + showEmps.map(e => `<div class="tnode leaf ${sel.g === g && sel.e === e ? 'on' : ''}" data-${o.p}tg="${esc(g)}" data-${o.p}te="${esc(e)}"><span class="ti">${OBRA}</span><span class="tn" title="${esc(e)}">${esc(nomeVis(e))}</span><span class="tc">${groups[g][e] || ''}</span></div>`).join('') + '</div>');
   }).join('');
   return `<aside class="tree">
     <input type="search" id="${o.p}tq" placeholder="Buscar cliente ou obra" value="${esc(o.tq || '')}">
@@ -10139,6 +10157,13 @@ function arvoreHtml(o){
   </aside>`;
 }
 const nomeOk = x => { x = String(x == null ? '' : x).trim(); return x && x !== '—' ? x : ''; };
+/* UX-D28: nome todo em maiúsculas aparece com só a primeira letra maiúscula (siglas como MRV, BMM e SPE ficam como estão); o nome gravado não muda */
+const SIGLAS_OK = /^(SPE|LTDA|S\/A|S\.A\.?|ME|EPP|EIRELI|CE|RN|PB|PE|PI|MA|BA|SP|RJ|MG)$/;
+const PALAVRAS_CURTAS = /^(DE|DA|DO|DAS|DOS|E|EM|NA|NO|SÃO|SUL|RIO|MAR|SOL|LAR|DOM|LUZ|BOA|BOM|PAZ|CÉU|VIA|PÉ|FÉ|LUA|A|O|AS|OS|AO|COM|BEM|SEM|POR|NOS|NAS|UMA|UM|SUA|SEU|NÃO|DEL|VAL|LUA|CAS|BOA)$/;
+function nomeVis(x){ x = String(x || ''); if(!x || x !== x.toUpperCase() || !/[A-ZÀ-Ý]{4}/.test(x)) return x;
+  return x.toLowerCase().split(/(\s+)/).map((w, i) => { if(!w.trim()) return w; const W = w.toUpperCase();
+    if(SIGLAS_OK.test(W) || /\d/.test(w) || (W.replace(/[^A-ZÀ-Ý]/g, '').length <= 3 && !PALAVRAS_CURTAS.test(W))) return W;
+    if(i > 0 && /^(de|da|do|das|dos|e|em|na|no|a|o|as|os|ao)$/.test(w)) return w; return w.charAt(0).toUpperCase() + w.slice(1); }).join(''); }
 function treeHtml(){
   const groups = {}, put = (g, e, n) => { g = nomeOk(g); if(!g) return; e = nomeOk(e); groups[g] = groups[g] || {}; groups[g][e] = (groups[g][e] || 0) + n; };
   S.props.forEach(pr => put(pr.grupo || pr.cliente, pr.emp, 0));
@@ -10159,7 +10184,7 @@ function matTreeHtml(){
 document.addEventListener('click', e => {
   const tg = e.target, el = tg.closest && tg.closest('[data-mtog],[data-mtall],[data-mtg]'); if(!el) return;
   e.stopPropagation();
-  if(el.dataset.mtog !== undefined && tg.closest('[data-mtog]')){ ui.mClosed = ui.mClosed || {}; ui.mClosed[el.dataset.mtog] = !ui.mClosed[el.dataset.mtog]; }
+  if(el.dataset.mtog !== undefined && tg.closest('[data-mtog]')){ ui.mClosed = ui.mClosed || {}; ui.mClosed[el.dataset.mtog] = ui.mClosed[el.dataset.mtog] === false; }
   else if(el.dataset.mtall !== undefined) ui.mSel = {g:'', e:''};
   else { ui.mSel = {g:el.dataset.mtg, e:el.dataset.mte || ''}; if(!el.dataset.mte){ ui.mClosed = ui.mClosed || {}; ui.mClosed[el.dataset.mtg] = false; } }
   const sc = $('.tree') ? $('.tree').scrollTop : 0; render(); if($('.tree')) $('.tree').scrollTop = sc;
@@ -12447,9 +12472,9 @@ document.addEventListener('click', e => {
   if((el = tg.closest('#drawer .mentions div'))){ pickMention(el); return; }
 
   // ----- views
-  if((el = tg.closest('[data-tog]'))){ const g = el.dataset.tog; ui.closed[g] = !ui.closed[g]; render(); return; }
+  if((el = tg.closest('[data-tog]'))){ const g = el.dataset.tog; ui.closed[g] = ui.closed[g] === false; const sc = $('.tree') ? $('.tree').scrollTop : 0; render(); if($('.tree')) $('.tree').scrollTop = sc; return; }   /* UX-D28: pasta começa fechada */
   if(tg.closest('[data-tall]')){ ui.sel = {g:'', e:''}; render(); return; }
-  if((el = tg.closest('[data-tg]'))){ ui.sel = {g:el.dataset.tg, e:el.dataset.te || ''}; if(!el.dataset.te) ui.closed[el.dataset.tg] = false; render(); return; }
+  if((el = tg.closest('[data-tg]'))){ ui.sel = {g:el.dataset.tg, e:el.dataset.te || ''}; if(!el.dataset.te) ui.closed[el.dataset.tg] = false; const sc = $('.tree') ? $('.tree').scrollTop : 0; render(); if($('.tree')) $('.tree').scrollTop = sc; return; }
   if((el = tg.closest('[data-fst]'))){ ui.fStatus = el.dataset.fst; render(); return; }
   if((el = tg.closest('[data-alert]'))){ ui.fAlert = ui.fAlert === el.dataset.alert ? '' : el.dataset.alert; ui.fStatus = ''; render(); return; }
   if((el = tg.closest('[data-cal]'))){ ui.calDay = el.dataset.cal; ui.calMonth = el.dataset.cal.slice(0, 7); render(); return; }
