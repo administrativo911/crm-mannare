@@ -5489,6 +5489,71 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D32: valores do cabeçalho do processo editáveis com um clique */
+.pk-facts .pk-iv{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:28px;padding:2px 6px;margin:-2px -6px;border-radius:6px;cursor:text;font:inherit;color:inherit;white-space:nowrap}
+.pk-facts .pk-iv:hover{background:var(--mu-sunken)}
+.pk-facts .pk-iv:focus-visible{outline:2px solid var(--color-primary,#1F3BFF);outline-offset:0}
+.pk-facts .pk-iv .pk-ied{width:13px;height:13px;color:var(--mu-text-3);opacity:0;flex:none;fill:currentColor}
+.pk-facts .pk-iv:hover .pk-ied,.pk-facts .pk-iv:focus-visible .pk-ied{opacity:1}
+.pk-facts .pk-iv.vz{color:var(--mu-azul-text);font-weight:500}
+.pk-facts .pk-iin{width:100%;min-height:30px;font-size:14px;padding:0 8px}
+.pk-facts dd.pk-col{align-items:flex-start}
+@media (hover:none){.pk-facts .pk-iv .pk-ied{opacity:.6}}
+/* UX-D31: Lista de Processos compacta (uma linha por processo) e grupos que recolhem */
+.pk-lbar{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.pk-lg{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mu-text-2)}
+.pk-lg select{min-height:34px;font-size:13px;width:auto}
+button.pk-grp{display:flex;align-items:center;gap:6px;width:100%;border:0;border-bottom:1px solid var(--mu-border);text-align:left;cursor:pointer;padding:8px var(--mu-s4) 8px 10px;font-family:inherit}
+button.pk-grp:hover{background:var(--mu-sunken)}
+button.pk-grp:focus-visible{outline:2px solid var(--color-primary,#1F3BFF);outline-offset:-2px}
+.pk-grp svg.pk-gsv{width:14px;height:14px;fill:none;transition:transform .15s ease;transform:rotate(90deg);flex:none}
+.pk-grp[aria-expanded="false"] svg.pk-gsv{transform:none}
+.pk-gdot{width:8px;height:8px;border-radius:50%;flex:none}
+.pk-gl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-gn{font-weight:600;color:var(--mu-text-3);letter-spacing:0;margin-left:2px}
+@media (min-width:641px){
+  .pk-row.pk-r1l{min-height:40px;padding-block:5px;grid-template-columns:104px minmax(0,2.4fr) minmax(128px,1fr) minmax(0,1fr) 96px 84px 48px}
+  .pk-lh{grid-template-columns:104px minmax(0,2.4fr) minmax(128px,1fr) minmax(0,1fr) 96px 84px 48px}
+  .pk-r1l .dd{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
+  .pk-r1l .nm2{display:flex;align-items:center;gap:8px;min-width:0}
+  .pk-r1l .nm2 .t{flex:0 1 auto;min-width:0}
+  .pk-r1l .nm2 .s{flex:1 1 0;min-width:40px}
+  .pk-r1l .nm2 .pk-res{flex:none}
+  .pk-r1l .ond{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
+  .pk-r1l .ond .t{flex:0 1 auto}.pk-r1l .ond .s{flex:1 1 0;min-width:0}
+  .pk-r1l .pk-tsk{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .pk-r1l .pk-stw .pill{height:24px}
+}
+@media (max-width:640px){.pk-row.pk-r1l{row-gap:4px}.pk-r1l .nm2{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:2px}.pk-r1l .nm2 .t{flex:1 0 100%}.pk-r1l .ond{display:flex;align-items:baseline;gap:6px;min-width:0}}
+/* UX-D30: status editável na lista e navegação entre processos no painel */
+.pk-row .stc.pk-stw{position:relative;display:inline-flex;align-items:center;gap:4px;max-width:100%;border-radius:999px;justify-self:start}
+.pk-row .pk-stw .pk-stv{width:14px;height:14px;color:var(--mu-text-3);opacity:0;transition:opacity .12s;flex:none}
+.pk-row:hover .pk-stw .pk-stv,.pk-row .pk-stw:focus-within .pk-stv{opacity:1}
+.pk-row .pk-stw .pk-stsel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;appearance:none;-webkit-appearance:none;border:0;padding:0;margin:0;font:inherit}
+.pk-row .pk-stw:focus-within{outline:2px solid var(--color-primary,#1F3BFF);outline-offset:2px}
+.pk-row .pk-stw:hover .pill{filter:brightness(.97)}
+.dnav{display:inline-flex;align-items:center;gap:2px;margin-right:4px}
+.dnav .dnav-b{width:32px;min-width:32px;height:32px;padding:0;justify-content:center}
+.dnav .dnav-b[disabled]{background:none;border-color:transparent;opacity:.35}
+.dnav-n{font-size:12px;color:var(--mu-text-3);min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+#view .pk-atual{box-shadow:0 0 0 2px var(--color-primary,#1F3BFF)!important}
+@media (max-width:640px){.dnav-n{display:none}}
+.dnav-b svg.ic,.pk-row svg.pk-stv{fill:none}
+/* UX-D29: cartões do quadro de Processos no jeito do ClickUp */
+#view .mcard.pk.ck{gap:5px;padding:10px 12px 11px;border-radius:10px;border-color:var(--mu-border);box-shadow:0 1px 2px rgba(14,16,48,.04)}
+#view .mcard.pk.ck:hover{border-color:var(--mu-border-strong);box-shadow:0 2px 8px rgba(14,16,48,.08)}
+#view .mcard.pk.ck.is-late{border-color:var(--mu-err-line)}
+#view .mcard.pk.ck .pk-t{margin:0;padding-right:4px;font-size:13.5px;line-height:1.3;letter-spacing:0}
+#view .mcard.pk.ck .pk-s{font-size:12px;color:var(--mu-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view .mcard.pk.ck .pk-meta{gap:10px;min-height:22px;margin-top:1px}
+#view .mcard.pk.ck .pk-pess{margin-left:auto;display:inline-flex}
+#view .mcard.pk.ck .pk-ln{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12.5px}
+#view .mcard.pk.ck .pk-tg{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:22px}
+#view .mcard.pk.ck .pk-tgi{color:var(--mu-text-3);width:14px;height:14px;fill:none;margin-right:1px}
+#view .mcard.pk.ck .pk-acts{position:absolute;top:6px;right:6px;z-index:2;opacity:0;pointer-events:none;transition:opacity .12s}
+#view .mcard.pk.ck:hover .pk-acts,#view .mcard.pk.ck:focus-within .pk-acts{opacity:1;pointer-events:auto}
+#view .mcard.pk.ck .pk-acts .pk-st{width:auto;max-width:132px;min-height:26px;height:26px;font-size:12px;padding:0 26px 0 8px;border-radius:6px;background-color:var(--mu-surface);box-shadow:0 2px 8px rgba(14,16,48,.12);opacity:1;background-position:right 6px center}
+@media (hover:none){#view .mcard.pk.ck .pk-acts{position:static;opacity:1;pointer-events:auto;order:9}#view .mcard.pk.ck .pk-acts .pk-st{width:100%;max-width:none;height:34px;box-shadow:none}}
 /* UX-D28: árvore de clientes no jeito do ClickUp (seta aparece no lugar do ícone da pasta ao passar o mouse; linha guia nas obras) */
 .tree svg.t-svg{fill:none;stroke:currentColor}
 .tree .car .t-seta{position:absolute;inset:0;display:none;align-items:center;justify-content:center;transition:transform .15s ease}
@@ -6422,20 +6487,24 @@ function procResumoPop(p){
     ${!desc && !imv ? '<p class="pkp-vazio">Sem resumo ainda. Abra o processo e use <b>Descrição</b> para registrar alertas e dados do imóvel.</p>' : ''}
     <footer class="pkp-f"><button type="button" class="btn sm" data-pkres-abrir="${p.id}">Abrir processo</button></footer>`;
 }
-function procCard(p){ /* UX-T2: título é um botão de verdade e o status muda pelo seletor, sem arrastar */
+function procCard(p){ /* UX-D29: cartão no jeito do ClickUp: título primeiro, "Em cliente / código", ícones e pessoas, prazo, etiquetas embaixo; o status aparece no canto ao passar o mouse */
   const pr = propById(p.propId) || p.prop || {}, g = progress(p), lc = lateCount(p), a = tramAtual(p), atr = procAtraso(p), meu = procMeu(p);
   const ncom = comsPublicos(p.coms).length + p.tarefas.reduce((x, t) => x + comsPublicos(t.coms).length, 0);
   const tv = lc ? p.tarefas.filter(t => t.status !== 'concluida' && t.prazo && diffDays(t.prazo) < 0).sort((x, y) => x.prazo.localeCompare(y.prazo))[0] : null;
   const nome = procTitulo(p, pr), temRes = !!(p.desc || IMOVEL.some(([k]) => String((p.imovel || {})[k] || '').trim()));
   const opts = PROC_ST.map(s => `<option value="${s.k}"${s.k === p.status ? ' selected' : ''}>${s.l}</option>`).join('');
-  return `<article class="mcard pk ${atr ? 'is-late' : ''}" draggable="true" data-proc="${p.id}" tabindex="-1" aria-labelledby="pkt-${p.id}">
-    <header class="pk-r1"><span class="pk-tags">${atr ? `<span class="pk-late">${ic('alerta', 'sm')} Atrasado ${atr} d</span>` : ''}${meu ? '<span class="mine">Meu</span>' : ''}</span><span class="pk-cod">${esc(p.codigo || pcod(p))}</span></header>
+  const cli = String(pr.cliente || pr.grupo || '').trim(), nv = typeof nomeVis === 'function' ? nomeVis : (x => x);
+  const etq = (atr ? `<span class="pk-late">${ic('alerta', 'sm')} Atrasado ${atr} d</span>` : '') + orgaoTag(p)
+    + (p.valProt && p.valProt.st === 'pendente' ? `<span class="ctag late" title="Aguardando validação de ${esc(first(p.valProt.por))}">validação: ${esc(first(p.valProt.por))}</span>` : '');
+  const TAG = '<svg class="ic sm pk-tgi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12V4h8l10 10-7 7z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>';
+  return `<article class="mcard pk ck ${atr ? 'is-late' : ''}" draggable="true" data-proc="${p.id}" tabindex="-1" aria-labelledby="pkt-${p.id}">
+    <div class="pk-acts" data-stop><label class="sr-only" for="pks-${p.id}">Status de ${esc(nome)}</label><select class="pk-st" id="pks-${p.id}" data-pkst="${p.id}" title="Mudar o status">${opts}</select></div>
     <h3 class="pk-t" id="pkt-${p.id}"><button type="button" class="pk-open">${esc(nome)}</button></h3>
-    ${pr.cliente ? `<div class="pk-s">${esc(pr.cliente)}</div>` : ''}
-    <div class="pk-meta"><button type="button" class="pk-res${temRes ? '' : ' vazio'}" data-stop data-pkres="${p.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="${temRes ? 'Ver resumo' : 'Sem resumo'} de ${esc(nome)}">${ic('resumo', 'sm')}</button><span title="Tarefas concluídas">${ic('check', 'sm')} ${g.ok}/${g.tot}</span>${ncom ? `<span title="Comentários">${ic('comentario', 'sm')} ${ncom}</span>` : ''}${p.drive ? `<a href="${esc(p.drive)}" target="_blank" rel="noopener" data-stop title="Pasta no Drive" aria-label="Abrir pasta no Drive">${ic('pasta', 'sm')}</a>` : ''}${orgaoTag(p)}${a ? `<span>${a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' d'}</span>` : ''}${procCronoHtml(p)}${p.valProt && p.valProt.st === 'pendente' ? `<span class="ctag late" title="Aguardando validação de ${esc(first(p.valProt.por))}">validação: ${esc(first(p.valProt.por))}</span>` : ''}</div>
+    <div class="pk-s">${cli ? 'Em ' + esc(nv(cli)) + ' / ' : ''}${esc(p.codigo || pcod(p))}</div>
+    <div class="pk-meta"><button type="button" class="pk-res${temRes ? '' : ' vazio'}" data-stop data-pkres="${p.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="${temRes ? 'Ver resumo' : 'Sem resumo'} de ${esc(nome)}">${ic('resumo', 'sm')}</button><span title="Tarefas concluídas">${ic('check', 'sm')} ${g.ok}/${g.tot}</span>${ncom ? `<span title="Comentários">${ic('comentario', 'sm')} ${ncom}</span>` : ''}${p.drive ? `<a href="${esc(p.drive)}" target="_blank" rel="noopener" data-stop title="Pasta no Drive" aria-label="Abrir pasta no Drive">${ic('pasta', 'sm')}</a>` : ''}${a ? `<span title="Tempo no setor atual">${a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' d'}</span>` : ''}${procCronoHtml(p)}</div>
+    <div class="pk-ln">${procPrazoHtml(p)}<span class="pk-pess">${avsCard(procPessoas(p))}</span></div>
     ${lc ? `<div class="pk-warn">${lc} tarefa${lc > 1 ? 's' : ''} atrasada${lc > 1 ? 's' : ''}${tv ? ': ' + esc(tv.titulo) : ''}</div>` : ''}${certCardHtml(p)}
-    <div class="pk-strow" data-stop><label class="sr-only" for="pks-${p.id}">Status de ${esc(nome)}</label><select class="pk-st" id="pks-${p.id}" data-pkst="${p.id}">${opts}</select></div>
-    <footer class="pk-ft">${procPrazoHtml(p)}${avsCard(procPessoas(p))}</footer>
+    ${etq ? `<div class="pk-tg">${TAG}${etq}</div>` : ''}
   </article>`;
 }
 /* ---------- resumo do processo no cartão (estilo ClickUp) ----------
@@ -6468,23 +6537,25 @@ const pkPop = (() => {
   document.addEventListener('dragstart', () => fecha(false));
   return {fecha};
 })();
-function procRow(p){
+function procRow(p){ /* UX-D31 (proposta 01): uma linha por processo; detalhes no mesmo nível em cinza, sem quebrar */
   const pr = propById(p.propId) || p.prop || {}, g = progress(p), lc = lateCount(p), a = tramAtual(p), atr = procAtraso(p);
   const ncom = comsPublicos(p.coms).length + p.tarefas.reduce((x, t) => x + comsPublicos(t.coms).length, 0);
   const np = isOpen(p) ? procNotaPrazo(p) : '', dd = p.prazo ? diffDays(p.prazo) : null, pl = p.prazo && isOpen(p) && dd < 0;
-  const d1 = !p.prazo ? '<span class="pk-d pk-nd">sem prazo</span>' : `<span class="pk-d ${pl ? 'l' : isOpen(p) && dd <= 3 ? 's' : ''}">${fmtD(p.prazo)}</span>`;
-  const d2 = pl ? `<span class="pk-x l">${-dd} dia${dd < -1 ? 's' : ''} atrasado</span>`
-    : np && diffDays(np) < 0 ? `<span class="pk-x l">resposta ${-diffDays(np)} d atrasada</span>`
-    : np ? `<span class="pk-x">responder até ${fmtD(np)}</span>`
-    : p.prazo && isOpen(p) ? `<span class="pk-x">${dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : 'em ' + dd + ' dias'}</span>` : '';
-  return `<div class="pk-row ${atr ? 'is-late' : ''}" data-proc="${p.id}">
+  const d1 = !p.prazo ? (np ? '' : '<span class="pk-d pk-nd">sem prazo</span>') : `<span class="pk-d ${pl ? 'l' : isOpen(p) && dd <= 3 ? 's' : ''}">${fmtD(p.prazo)}</span>`;
+  const d2 = pl ? `<span class="pk-x l">${-dd} d atraso</span>`
+    : np && diffDays(np) < 0 ? `<span class="pk-x l" title="Resposta à notificação atrasada">resp. ${-diffDays(np)} d atraso</span>`
+    : np ? `<span class="pk-x" title="Responder a notificação até ${fmtD(np)}">resp. ${fmtD(np)}</span>`
+    : p.prazo && isOpen(p) ? `<span class="pk-x">${dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : 'em ' + dd + ' d'}</span>` : '';
+  const cli = String(pr.cliente || pr.grupo || '').trim(), nv = typeof nomeVis === 'function' ? nomeVis : (x => x), nome = procTitulo(p, pr);
+  const ondT = a ? esc(a.setor.split(' (')[0]) : esc(p.orgao || '—'), ondS = a ? (a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' d') : p.protocolo ? 'prot. ' + esc(p.protocolo) : (['analise', 'notificado', 'notifdev', 'concluido'].includes(p.status) ? 'sem número de protocolo' : 'não protocolado');
+  return `<div class="pk-row pk-r1l ${atr ? 'is-late' : ''}" data-proc="${p.id}">
     <div class="dd">${d1}${d2}</div>
-    <div class="nm2"><div class="t pk-tl">${esc(procTitulo(p, pr))}${procMeu(p) ? ' <span class="mine">Meu</span>' : ''}</div><div class="s">${pr.cliente ? esc(pr.cliente) + ' | ' : ''}${esc(p.codigo || pcod(p))} <button type="button" class="pk-res${p.desc || IMOVEL.some(([k]) => String((p.imovel || {})[k] || '').trim()) ? '' : ' vazio'}" data-stop data-pkres="${p.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="Ver resumo">${ic('resumo', 'sm')}</button></div></div>
-    <div class="stc">${pill(PS[p.status].l, PS[p.status].c)}</div>
-    <div class="ond"><div class="t">${a ? esc(a.setor.split(' (')[0]) : esc(p.orgao || '—')}</div><div class="s ${a && a.dias >= 15 ? 'l' : ''}">${a ? (a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' dia' + (a.dias > 1 ? 's' : '')) : p.protocolo ? 'protocolo ' + esc(p.protocolo) : (['analise', 'notificado', 'notifdev', 'concluido'].includes(p.status) ? 'sem número de protocolo' : 'não protocolado')}</div></div>
-    <div class="pk-tsk"><span>${g.ok}/${g.tot}<i class="pk-bar"><i style="width:${g.pct || 0}%"></i></i></span>${lc ? `<span class="pk-x l">${lc} atrasada${lc > 1 ? 's' : ''}</span>` : ''}</div>
-    <div class="eq">${avs(procPessoas(p))}</div>
-    <div class="acts">${p.drive ? `<a href="${esc(p.drive)}" target="_blank" rel="noopener" title="Abrir pasta no Drive" data-stop>${ic('pasta')}</a>` : ''}${ncom ? `<span title="Comentários">${ic('comentario', 'sm')} ${ncom}</span>` : ''}</div>
+    <div class="nm2"><span class="t pk-tl" title="${esc(nome)}">${esc(nome)}</span><span class="s">${cli ? 'Em ' + esc(nv(cli)) + ' / ' : ''}${esc(p.codigo || pcod(p))}</span><button type="button" class="pk-res${p.desc || IMOVEL.some(([k]) => String((p.imovel || {})[k] || '').trim()) ? '' : ' vazio'}" data-stop data-pkres="${p.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="Ver resumo">${ic('resumo', 'sm')}</button></div>
+    <div class="stc pk-stw" data-stop>${pill(PS[p.status].l, PS[p.status].c)}<svg class="ic sm pk-stv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><label class="sr-only" for="pks-${p.id}">Status de ${esc(nome)}</label><select class="pk-stsel" id="pks-${p.id}" data-pkst="${p.id}" title="Mudar o status">${PROC_ST.map(s => `<option value="${s.k}"${s.k === p.status ? ' selected' : ''}>${s.l}</option>`).join('')}</select></div>
+    <div class="ond" title="${ondT} | ${ondS}"><span class="t">${ondT}</span><span class="s ${a && a.dias >= 15 ? 'l' : ''}">${ondS}</span></div>
+    <div class="pk-tsk"><span>${g.ok}/${g.tot}<i class="pk-bar"><i style="width:${g.pct || 0}%"></i></i></span>${lc ? `<span class="pk-x l" title="${lc} tarefa${lc > 1 ? 's' : ''} atrasada${lc > 1 ? 's' : ''}">${lc}!</span>` : ''}</div>
+    <div class="eq">${avsCard(procPessoas(p))}</div>
+    <div class="acts">${ncom ? `<span title="Comentários">${ic('comentario', 'sm')} ${ncom}</span>` : ''}${p.drive ? `<a href="${esc(p.drive)}" target="_blank" rel="noopener" title="Abrir pasta no Drive" aria-label="Abrir pasta no Drive" data-stop>${ic('pasta', 'sm')}</a>` : ''}</div>
   </div>`;
 }
 /* FIX UX-4P: limpar filtros, abrir/recolher coluna vazia e mostrar filtros no celular */
@@ -6531,7 +6602,7 @@ function renderProcs(){
     /* FIX UX-4P: lista agrupada por prazo; o status continua no filtro de status acima */
     const GR = [['Atrasados', p => procAtraso(p) > 0, 'red'], ['Próximos 7 dias', p => isOpen(p) && !procAtraso(p) && p.prazo && diffDays(p.prazo) <= 7], ['Depois', p => isOpen(p) && !procAtraso(p) && p.prazo && diffDays(p.prazo) > 7], ['Sem prazo', p => isOpen(p) && !procAtraso(p) && !p.prazo], ['Concluídos e arquivados', p => !isOpen(p)]];
     const ord = [...list].sort(procOrdem);
-    body = list.length ? `<div class="pk-lista" role="table"><div class="pk-lh" role="row"><span>Prazo</span><span>Processo</span><span>Status</span><span>Onde está</span><span>Tarefas</span><span>Equipe</span><span></span></div>${GR.map(([l, f, c]) => { const xs = ord.filter(f); return xs.length ? `<div class="pk-grp ${c || ''}">${l} | ${xs.length}</div>` + xs.map(procRow).join('') : ''; }).join('')}</div>`
+    body = list.length ? (typeof listaHtml === 'function' ? listaHtml(ord, GR) : `<div class="pk-lista" role="table"><div class="pk-lh" role="row"><span>Prazo</span><span>Processo</span><span>Status</span><span>Onde está</span><span>Tarefas</span><span>Equipe</span><span></span></div>${GR.map(([l, f, c]) => { const xs = ord.filter(f); return xs.length ? `<div class="pk-grp ${c || ''}">${l} | ${xs.length}</div>` + xs.map(procRow).join('') : ''; }).join('')}</div>`)
       : '<div class="blk empty">Nenhum processo com esses filtros. <a class="link" data-fclear="*">Limpar filtros</a></div>';
   } else {
     /* FIX UX-4P: cartões novos, atrasados no alto da coluna e colunas vazias recolhidas */
@@ -10002,11 +10073,11 @@ function procHeadHtml(p, pr){
     <div class="dh-acts">${telaLarga ? `<button class="btn sm pk-cheia" data-fichacheia aria-pressed="${cheia}" title="${cheia ? 'Voltar ao tamanho normal' : 'Abrir a ficha em tela cheia'}" aria-label="${cheia ? 'Voltar ao tamanho normal' : 'Tela cheia'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${seta}"/></svg></button>` : ''}<button class="btn sm" data-peedit="${p.id}" title="Abre o formulário: identificação, órgão, protocolo e prazo">${ic('editar', 'sm')} Editar</button><button class="btn ghost" data-close aria-label="Fechar">✕</button></div>
     <dl class="pk-facts">
       <div><dt>Status</dt><dd><label class="pk-st ps-${esc(p.status)}" title="Muda aqui, com 1 clique"><select data-pf="status" aria-label="Status do processo">${PROC_ST.map(s => `<option value="${s.k}" ${s.k === p.status ? 'selected' : ''}>${s.l}</option>`).join('')}</select></label></dd></div>
-      <div><dt>Prazo do cliente</dt><dd class="pk-col">${p.prazo ? `<span>${fmtD(p.prazo)}</span>${prazoRelHtml(p)}` : '<span class="pk-vazio">sem prazo</span>'}</dd></div>
-      <div><dt>Órgão e protocolo</dt><dd class="pk-col pk-org"><span class="pk-org-n">${esc(p.orgao || '—')}</span>${prot ? `<span class="pk-org-p"><span class="pk-prot">${esc(prot)}</span><button type="button" class="pk-copy" data-copyprot="${esc(prot)}" title="Copiar protocolo" aria-label="Copiar o protocolo ${esc(prot)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11h-2V5H8zM5 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v10h10V9z"/></svg></button></span>` : '<span class="pk-org-p">não protocolado</span>'}</dd></div>
+      <div><dt>Prazo do cliente</dt><dd class="pk-col">${p.prazo ? `<button type="button" class="pk-iv" data-ie="prazo" title="Clique para mudar o prazo"><span>${fmtD(p.prazo)}</span><svg class="pk-ied" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8l9.9-9.9-2.8-2.8zM19.7 7.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1.2 1.2 2.8 2.8z"/></svg></button>${prazoRelHtml(p)}` : '<button type="button" class="pk-iv vz" data-ie="prazo" title="Clique para definir o prazo">+ definir prazo</button>'}</dd></div>
+      <div><dt>Órgão e protocolo</dt><dd class="pk-col pk-org">${p.orgao ? `<button type="button" class="pk-iv pk-org-n" data-ie="orgao" title="Clique para mudar o órgão">${esc(p.orgao)}<svg class="pk-ied" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8l9.9-9.9-2.8-2.8zM19.7 7.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1.2 1.2 2.8 2.8z"/></svg></button>` : '<button type="button" class="pk-iv vz pk-org-n" data-ie="orgao" title="Clique para definir o órgão">+ órgão</button>'}${prot ? `<span class="pk-org-p"><button type="button" class="pk-iv pk-prot" data-ie="protocolo" title="Clique para mudar o protocolo">${esc(prot)}<svg class="pk-ied" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.2V20h2.8l9.9-9.9-2.8-2.8zM19.7 7.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1.2 1.2 2.8 2.8z"/></svg></button><button type="button" class="pk-copy" data-copyprot="${esc(prot)}" title="Copiar protocolo" aria-label="Copiar o protocolo ${esc(prot)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11h-2V5H8zM5 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v10h10V9z"/></svg></button></span>` : '<span class="pk-org-p"><button type="button" class="pk-iv vz" data-ie="protocolo" title="Clique para registrar o protocolo">+ protocolo</button></span>'}</dd></div>
       <div><dt>Responsáveis</dt><dd class="pk-resp">${rs.length ? avs(rs) + `<span class="pk-nomes">${nomes}</span>` : '<span class="pk-vazio">ninguém</span>'}<button type="button" class="pk-add" data-respmais aria-expanded="${ui.respPop === p.id}" title="Atribuir ou tirar pessoas e equipes" aria-label="Gerenciar responsáveis">+</button></dd>${ui.respPop === p.id ? respPopHtml(p, rs) : ''}</div>
     </dl>
-    <p class="pk-dica">Status e responsáveis mudam aqui mesmo. Órgão, protocolo e prazo, em <b>Editar</b>.</p>
+    <p class="pk-dica">Clique no status, no prazo, no órgão, no protocolo ou nos responsáveis para mudar aqui mesmo. Nome, cliente e obra, em <b>Editar</b>.</p>
     ${lc ? `<div class="pk-aviso">${ic('alerta', 'sm')} ${lc} tarefa${lc > 1 ? 's' : ''} atrasada${lc > 1 ? 's' : ''}. Veja em Planejamento.</div>` : ''}
   </div>`;
 }
@@ -15326,6 +15397,85 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       else if(!p.prazo || p.prazo === pp.estim){ p.prazo = pp.estim = somaPrazo(TODAY, n, t, cidadeDe(p)); }
       save(); renderDrawer(); render(); toast(p.prazo !== antes ? 'Prazo final: ' + fmtD(p.prazo) : 'Prazo da proposta salvo'); return; }
   }, true);
+})();
+</script>
+<script id="mannare-navproc">
+/* UX-D30 (proposta 04 do benchmark): setas no topo do painel do processo para ir ao anterior ou ao seguinte, na ordem em que estão
+   na tela (coluna do quadro ou lista filtrada), sem fechar o painel. Teclas J (seguinte) e K (anterior). O processo aberto fica marcado no fundo. */
+(function(){
+  if(typeof renderDrawer !== 'function' || typeof openDrawer !== 'function') return;
+  var SETA = function(d){ return '<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg>'; };
+  function ids(){ var v = document.getElementById('view'), out = []; if(!v) return out;
+    v.querySelectorAll('[data-proc]').forEach(function(e){ var id = e.dataset.proc; if(id && out.indexOf(id) < 0 && e.offsetParent !== null) out.push(id); }); return out; }
+  function marca(id){ document.querySelectorAll('#view .pk-atual').forEach(function(e){ e.classList.remove('pk-atual'); });
+    if(id) document.querySelectorAll('#view [data-proc="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]').forEach(function(e){ e.classList.add('pk-atual'); }); }
+  renderDrawer = (function(base){ return function(){ var r = base.apply(this, arguments);
+    try{ var d = ui.drawer; if(!d || d.kind !== 'proc'){ marca(null); return r; } marca(d.id); if(ui.procEdit) return r;
+      var L = ids(), i = L.indexOf(d.id), acts = document.querySelector('#drawer .dh-acts'); if(!acts || L.length < 2 || i < 0 || acts.querySelector('.dnav')) return r;
+      acts.insertAdjacentHTML('afterbegin', '<div class="dnav" role="group" aria-label="Navegar entre processos"><button type="button" class="btn ghost dnav-b" data-dnav="-1" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Processo anterior" title="Processo anterior (K)">' + SETA(-1) + '</button><span class="dnav-n" aria-live="polite">' + (i + 1) + ' de ' + L.length + '</span><button type="button" class="btn ghost dnav-b" data-dnav="1" ' + (i === L.length - 1 ? 'disabled' : '') + ' aria-label="Próximo processo" title="Próximo processo (J)">' + SETA(1) + '</button></div>');
+    }catch(_){} return r; }; })(renderDrawer);
+  closeDrawer = (function(base){ return function(){ var r = base.apply(this, arguments); try{ marca(null); }catch(_){} return r; }; })(closeDrawer);
+  function ir(passo, foco){ var d = ui.drawer; if(!d || d.kind !== 'proc') return; var L = ids(), j = L.indexOf(d.id) + passo; if(j < 0 || j >= L.length) return;
+    openDrawer('proc', L[j], ui.dtab); var c = document.querySelector('#view .pk-atual'); if(c && c.scrollIntoView) c.scrollIntoView({block:'nearest', inline:'nearest'});
+    if(foco){ var b = document.querySelector('#drawer [data-dnav="' + passo + '"]:not([disabled])') || document.querySelector('#drawer [data-dnav]:not([disabled])'); if(b) b.focus(); } }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#drawer [data-dnav]'); if(!b) return; e.stopPropagation(); ir(+b.dataset.dnav, true); }, true);
+  document.addEventListener('keydown', function(e){ if(e.altKey || e.ctrlKey || e.metaKey || !ui.drawer || ui.drawer.kind !== 'proc') return; var k = String(e.key || '').toLowerCase(); if(k !== 'j' && k !== 'k') return;
+    var t = e.target; if(t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName))) return; if(document.querySelector('#layer .mlayer, #layer [role=dialog]')) return;
+    e.preventDefault(); ir(k === 'j' ? 1 : -1, false); });
+})();
+</script>
+<script id="mannare-lista">
+/* UX-D31 (proposta 03): Lista de Processos agrupada por prazo, status, cliente, responsável ou órgão; cada grupo recolhe.
+   A escolha e os grupos recolhidos ficam lembrados neste navegador (localStorage, só conveniência). */
+(function(){
+  var LS = {get:function(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }, set:function(k, v){ try{ localStorage.setItem(k, v); }catch(_){} }};
+  var OPC = [['prazo', 'Prazo'], ['status', 'Status'], ['cliente', 'Cliente'], ['resp', 'Responsável'], ['orgao', 'Órgão']];
+  var SETA = '<svg class="ic sm pk-gsv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+  var cmp = function(a, b){ var sa = /^Sem /.test(a), sb = /^Sem /.test(b); return sa !== sb ? (sa ? 1 : -1) : a.localeCompare(b, 'pt'); };
+  function chave(p, k){ var pr = propById(p.propId) || p.prop || {};
+    if(k === 'cliente') return String(pr.grupo || pr.cliente || '').trim() || 'Sem cliente';
+    if(k === 'resp') return p.resp && U[p.resp] ? U[p.resp].nome : 'Sem responsável';
+    return String(p.orgao || '').trim().toUpperCase() || 'Sem órgão'; }
+  function fechados(){ if(!ui.lFech){ try{ ui.lFech = JSON.parse(LS.get('crm.lista.fechados') || '{}') || {}; }catch(_){ ui.lFech = {}; } } return ui.lFech; }
+  window.listaHtml = function(ord, GR){
+    var k = ui.lGrp || LS.get('crm.lista.grupo') || 'prazo'; if(!OPC.some(function(o){ return o[0] === k; })) k = 'prazo'; ui.lGrp = k;
+    var F = fechados(), gs = [], nv = typeof nomeVis === 'function' ? nomeVis : function(x){ return x; };
+    if(k === 'prazo') GR.forEach(function(g){ var xs = ord.filter(g[1]); if(xs.length) gs.push({id:'prazo:' + g[0], l:g[0], c:g[2] || '', xs:xs}); });
+    else if(k === 'status') PROC_ST.forEach(function(s){ var xs = ord.filter(function(p){ return p.status === s.k; }); if(xs.length) gs.push({id:'status:' + s.k, l:s.l, cor:s.c, xs:xs}); });
+    else { var m = {}; ord.forEach(function(p){ var c = chave(p, k); (m[c] = m[c] || []).push(p); }); Object.keys(m).sort(cmp).forEach(function(c){ gs.push({id:k + ':' + c, l:k === 'cliente' ? nv(c) : c, xs:m[c]}); }); }
+    var todosF = gs.length && gs.every(function(g){ return F[g.id]; });
+    var bar = '<div class="pk-lbar"><label class="pk-lg">Agrupar por <select id="pkGrp" aria-label="Agrupar a lista por">' + OPC.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === k ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'
+      + '<span class="spacer"></span>' + (gs.length > 1 ? '<button type="button" class="btn ghost sm" data-lgall="' + (todosF ? 'abrir' : 'fechar') + '">' + (todosF ? 'Abrir todos' : 'Recolher todos') + '</button>' : '') + '</div>';
+    return bar + '<div class="pk-lista" role="table"><div class="pk-lh" role="row"><span>Prazo</span><span>Processo</span><span>Status</span><span>Onde está</span><span>Tarefas</span><span>Equipe</span><span></span></div>'
+      + gs.map(function(g){ var f = !!F[g.id];
+        return '<button type="button" class="pk-grp ' + (g.c || '') + '" data-lgrp="' + esc(g.id) + '" aria-expanded="' + !f + '">' + SETA + (g.cor ? '<i class="pk-gdot" style="background:' + g.cor + '"></i>' : '') + '<span class="pk-gl">' + esc(g.l) + '</span><span class="pk-gn">' + g.xs.length + '</span></button>'
+          + (f ? '' : g.xs.map(procRow).join('')); }).join('') + '</div>';
+  };
+  document.addEventListener('change', function(e){ if(e.target && e.target.id === 'pkGrp'){ e.stopPropagation(); ui.lGrp = e.target.value; LS.set('crm.lista.grupo', ui.lGrp); render(); var s = document.getElementById('pkGrp'); if(s) s.focus(); } }, true);
+  document.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('[data-lgrp],[data-lgall]'); if(!t || !t.closest('#view')) return; e.stopPropagation();
+    var F = fechados();
+    if(t.dataset.lgall !== undefined){ var abrir = t.dataset.lgall === 'abrir'; document.querySelectorAll('#view [data-lgrp]').forEach(function(b){ if(abrir) delete F[b.dataset.lgrp]; else F[b.dataset.lgrp] = 1; }); }
+    else { var id = t.dataset.lgrp; if(F[id]) delete F[id]; else F[id] = 1; }
+    LS.set('crm.lista.fechados', JSON.stringify(F)); var y = window.scrollY, foco = t.dataset.lgrp; render(); window.scrollTo(0, y);
+    var n = foco ? document.querySelector('#view [data-lgrp="' + (window.CSS && CSS.escape ? CSS.escape(foco) : foco) + '"]') : document.querySelector('#view [data-lgall]'); if(n) n.focus({preventScroll:true}); }, true);
+})();
+</script>
+<script id="mannare-ie">
+/* UX-D32 (proposta 06): prazo, órgão e protocolo editados no próprio cabeçalho do processo, com um clique.
+   Vira um campo com data-pf: o salvamento, o histórico e as regras (parcelas no protocolo) são os mesmos do formulário Editar.
+   Enter ou sair do campo salva; Esc desiste. */
+(function(){
+  if(typeof renderDrawer !== 'function') return;
+  function abre(b){ var p = ui.drawer && procById(ui.drawer.id); if(!p) return; var k = b.dataset.ie, i = document.createElement('input');
+    i.className = 'pk-iin'; i.dataset.pf = k; i.value = p[k] || ''; i.setAttribute('aria-label', {prazo:'Prazo do cliente', orgao:'Órgão', protocolo:'Número do protocolo'}[k] || k);
+    if(k === 'prazo') i.type = 'date'; else { i.type = 'text'; i.spellcheck = false; if(k === 'protocolo') i.placeholder = 'nº do protocolo'; else i.placeholder = 'Ex.: SEUMA'; }
+    if(k === 'orgao'){ var dl = document.getElementById('pkOrgaos'); if(!dl){ dl = document.createElement('datalist'); dl.id = 'pkOrgaos'; document.body.appendChild(dl); }
+      dl.innerHTML = Array.from(new Set((S.procs || []).map(function(x){ return String(x.orgao || '').trim(); }).filter(Boolean))).sort().map(function(o){ return '<option value="' + esc(o) + '">'; }).join(''); i.setAttribute('list', 'pkOrgaos'); }
+    b.replaceWith(i); i.focus(); if(i.select && k !== 'prazo') i.select(); if(k === 'prazo' && i.showPicker){ try{ i.showPicker(); }catch(_){} }
+    var fim = false, volta = function(){ if(fim) return; fim = true; setTimeout(function(){ if(document.contains(i)) renderDrawer(); var n = document.querySelector('#drawer [data-ie="' + k + '"]'); if(n) n.focus(); }, 120); };
+    i.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); i.blur(); } else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); i.value = p[k] || ''; volta(); } });
+    i.addEventListener('blur', volta); }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#drawer [data-ie]'); if(!b) return; e.stopPropagation(); e.preventDefault(); abre(b); }, true);
 })();
 </script>
 <script id="mannare-cadastro">
