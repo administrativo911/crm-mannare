@@ -14012,7 +14012,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   }
   function irPara(t, id){ var o = fora(t, id), c = CE(); if(!o || !c.trocar || !c.espDe) return false;
     var e = c.espDe({p:'processo', m:'material', r:'proposta'}[t], o), ok = (c.acessiveis ? c.acessiveis() : []).some(function(x){ return x.id === e; });
-    c.trocar(c.interno && c.interno() ? 'todos' : ok ? e : 'todos'); return true; }
+    var para = c.interno && c.interno() ? 'todos' : ok ? e : null; if(!para) return false; c.trocar(para); return true; }   /* quem não é da Mannare só troca para um espaço que já é dele */
   function navegar(n){
     if(n.matId && !matById(n.matId)) irPara('m', n.matId);
     if(n.procId && !procById(n.procId)) irPara('p', n.procId);
@@ -16992,7 +16992,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   // abrir o que a notificação aponta
   function abrirAlvo(o){
     try{
-      if(o.procId && !procById(o.procId) && window.cgEspaco && cgEspaco.procTodos && cgEspaco.procTodos(o.procId)) cgEspaco.trocar(cgEspaco.interno && cgEspaco.interno() ? 'todos' : cgEspaco.espDe('processo', cgEspaco.procTodos(o.procId)));   /* UX-D33 */
+      if(o.procId && !procById(o.procId) && window.cgEspaco && cgEspaco.procTodos && cgEspaco.procTodos(o.procId)) { var ee = cgEspaco.espDe('processo', cgEspaco.procTodos(o.procId)); if(cgEspaco.interno && cgEspaco.interno()) cgEspaco.trocar('todos'); else if(cgEspaco.acessiveis().some(function(x){ return x.id === ee; })) cgEspaco.trocar(ee); }   /* UX-D33 */
       if(o.procId && o.taskId && typeof openTask === 'function' && procById(o.procId)){ openTask(o.procId, o.taskId); return; }
       if(o.procId && typeof openDrawer === 'function' && procById(o.procId)){ openDrawer('proc', o.procId); return; }
       ui.view = 'inbox'; render();
