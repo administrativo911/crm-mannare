@@ -5487,6 +5487,19 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D34: captação do cliente */
+.cap-sec{display:flex;flex-direction:column;gap:10px;margin-top:4px;padding-top:14px;border-top:1px solid var(--mu-border-soft)}
+.cap-sec h4{margin:0;font:700 var(--mu-fs-3)/1.3 var(--mu-font);color:var(--mu-text)}
+.cap-sec > .btn{align-self:flex-start}
+.cap-list{display:flex;flex-direction:column;gap:12px}
+.cap-list:empty{display:none}
+.cap-r{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--mu-border);border-radius:var(--mu-r-md);background:var(--mu-sunken)}
+.cap-h{display:flex;align-items:flex-end;gap:8px}
+.cap-h .f{flex:1;min-width:0;margin:0}
+.cap-sug{padding:8px 12px;border-radius:var(--mu-r-md);background:rgba(0,0,255,.06);color:var(--mu-text-2)}
+.cap-dica{display:block;margin-top:4px;font:500 var(--mu-fs-1, 12px)/1.3 var(--mu-font);color:var(--mu-text-3)}
+select[data-pp="captacao"][aria-invalid="true"]{border-color:var(--mu-err);box-shadow:0 0 0 3px var(--mu-err-bg)}
+select[data-pp="captacao"][aria-invalid="true"] + .cap-dica,.cap-falta{color:var(--mu-err)}
 /* Auditoria de layout (FIX-01 a FIX-10) */
 #view .mcard.pk.ck .pk-ln{flex-wrap:wrap;row-gap:4px}
 #view .mcard.pk.ck .pk-ln .pk-due{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -8230,7 +8243,7 @@ function drawerProp(pr){
     </div>
     <div class="sect"><h3>Cliente</h3><div class="fields" style="margin:0">
       ${f('cliente', 'Cliente (razão social ou nome)', 'list="dlCli" autocomplete="off"')}${f('cnpj', 'CNPJ / CPF', 'spellcheck="false" autocapitalize="characters"')}${f('grupo', 'Grupo (pasta no Processos)', 'placeholder="igual ao cliente se ficar vazio"')}${f('emp', 'Obra / empreendimento', 'list="dlEmp" autocomplete="off"')}
-      ${f('contato', 'Contato (A/C)')}${f('email', 'E-mail', 'type="email" spellcheck="false" autocapitalize="off"')}${f('telefone', 'Telefone', 'type="tel" inputmode="tel"')}${`<label class="f">Origem<select data-pp="origem"><option value=""></option>${['Indicação', 'Site', 'Instagram', 'Cliente recorrente', 'Parceiro', 'Outro'].concat(p.origem && !['Indicação', 'Site', 'Instagram', 'Cliente recorrente', 'Parceiro', 'Outro'].includes(p.origem) ? [p.origem] : []).map(o => `<option ${o === p.origem ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`}</div>${(() => { const c = findCli(p.cliente, p.cnpj), s = findSpe(p.cliente, p.cnpj);
+      ${f('contato', 'Contato (A/C)')}${f('email', 'E-mail', 'type="email" spellcheck="false" autocapitalize="off"')}${f('telefone', 'Telefone', 'type="tel" inputmode="tel"')}${`<label class="f">Origem<select data-pp="origem"><option value=""></option>${['Indicação', 'Site', 'Instagram', 'Cliente recorrente', 'Parceiro', 'Outro'].concat(p.origem && !['Indicação', 'Site', 'Instagram', 'Cliente recorrente', 'Parceiro', 'Outro'].includes(p.origem) ? [p.origem] : []).map(o => `<option ${o === p.origem ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`}${captCampo(p)}</div>${(() => { const c = findCli(p.cliente, p.cnpj), s = findSpe(p.cliente, p.cnpj);
         return (s ? `<p class="hint" style="margin:10px 0 0">Contratante: <b>SPE ${esc(s.emp.razao || s.emp.nome)}</b>${s.emp.cnpj ? ' | CNPJ ' + esc(s.emp.cnpj) : ''}, empreendimento <b>${esc(s.emp.nome)}</b> do cliente <b>${esc(s.cli.nome)}</b>.</p>` : '')
           + (p.cliente && !c ? `<p class="hint" style="margin:10px 0 0">“${esc(p.cliente)}” ainda não está nos Cadastros. <a class="link" data-clinovo>Cadastrar com os dados desta proposta</a></p>` : '')
           + `<datalist id="dlCli">${(S.clis || []).map(c => `<option value="${esc(c.nome)}" label="${esc([c.cnpj, c.grupo].filter(Boolean).join(' | '))}">`).join('')}${(S.clis || []).flatMap(c => spesDe(c).filter(e => temSpe(e) && e.razao).map(e => `<option value="${esc(e.razao)}" label="${esc('SPE do ' + (e.nome || 'empreendimento') + ' | ' + c.nome)}">`)).join('')}</datalist>`
@@ -8873,6 +8886,8 @@ function propChange(tg){
     if(k === 'nucleo'){ const ant = aprovadorDe(p); p.nucleo = v; p.aprovador = ''; const nv = aprovadorDe(p); propLog(p, 'alterou o núcleo');
       if(nv !== ant && p.aprov && p.aprov.st === 'pendente'){ p.aprov.aprovador = nv; notifyProp(nv, `pediu a sua aprovação na proposta ${esc(p.codigo)}`, p); }
       save(); render(); return true; }
+    if(k === 'captacao'){ const r = captRegras(captEsp(p)).find(x => x.id === v); if(v) p.captacao = v; else delete p.captacao;
+      propLog(p, r ? 'marcou a captação do cliente: ' + r.nome : 'tirou a captação do cliente'); save(); render(); if(r) toast('Divisão: captação ' + r.nome); return true; }
     if(k === 'equipeOp'){ propLog(p, v ? `definiu a equipe de operação: ${first(v)}` : 'removeu a equipe de operação'); if(p.cadastro && p.cadastro.st === 'pendente' && v){ p.cadastro.equipe = v; membrosDe(v).forEach(m => notifyProp(m, `deixou com a sua equipe o cadastro dos processos da proposta ${esc(p.codigo)} (até 24h)`, p)); } }
     p[k] = v;
     if(k === 'resp'){ propLog(p, `passou a proposta para ${first(v)}`); }
@@ -9116,27 +9131,39 @@ const divSoma = d => round2(Object.values(d || {}).reduce((a, v) => a + numBR(v)
 const divPessoas = () => (S.users || []).filter(u => u && u.id && !u.inativo).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt'));
 function divPadraoEsp(esp){ const E = window.cgEspaco, e = (E && E.espPorId(esp)) || {};
   return e.divisao && divSoma(e.divisao) > 0 ? {d:divNorm(e.divisao), fonte:'espaco'} : {d:{}, fonte:'nenhuma'}; }
+/* UX-D34: divisão por captação do cliente. O espaço guarda regras (ex.: captação Mannare, captação BMM),
+   a proposta guarda qual foi (p.captacao). Ordem: lançamento → proposta → regra de captação → padrão do espaço. */
+const DV_ESCRITORIOS = ['Mannare', 'BMM', 'Vertis'];
+function captRegras(esp){ const E = window.cgEspaco, e = (E && E.espPorId(esp)) || {}; return (Array.isArray(e.captacao) ? e.captacao : []).filter(x => x && x.id && x.nome); }
+function captEsp(p){ const E = window.cgEspaco; return E ? E.espDe('proposta', p) : 'mannare'; }
+function captRegra(p){ if(!p || !p.captacao) return null; return captRegras(captEsp(p)).find(x => x.id === p.captacao) || null; }
+function captCampo(p){ const rs = captRegras(captEsp(p)); if(!rs.length) return '';
+  const atual = rs.some(x => x.id === p.captacao) ? p.captacao : '';
+  return `<label class="f">Captação do cliente<select data-pp="captacao" ${atual ? '' : 'aria-invalid="true"'} aria-describedby="capDica"><option value="">Escolher</option>${rs.map(x => `<option value="${esc(x.id)}" ${x.id === atual ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select><span class="cap-dica" id="capDica">${atual ? 'Define a divisão no Financeiro' : 'Obrigatório para a divisão'}</span></label>`; }
 function quemPagou(x){ if(!x) return ''; const k = String(x).trim().toLowerCase(); if(U[k]) return k; const n = normN(x);
   const u = (S.users || []).find(u => normN(u.nome) === n || normN(String(u.nome || '').split(' ')[0]) === n); return u ? u.id : String(x).trim(); }
 function divDe(r){
   if(r.tipo === 'reembolso' && r.pagoPor) return {d:{[quemPagou(r.pagoPor)]:100}, fonte:'reembolso'};
   if(r.divisao && divSoma(r.divisao) > 0) return {d:divNorm(r.divisao), fonte:'lancamento'};
   const p = r.propostaId && typeof rawProp === 'function' && rawProp(r.propostaId); if(p && p.divisao && divSoma(p.divisao) > 0) return {d:divNorm(p.divisao), fonte:'proposta', p};
+  const cr = p && captRegra(p); if(cr && divSoma(cr.divisao) > 0) return {d:divNorm(cr.divisao), fonte:'captacao', p, cr};
   const E = window.cgEspaco; return Object.assign(divPadraoEsp(E ? E.espDe(p ? 'proposta' : 'recebivel', p || r) : 'mannare'), {p}); }
 function partesDe(r){ const d = divDe(r).d, liq = liquidoDe(r), o = {}, ks = Object.keys(d), s = divSoma(d); let usado = 0;
   ks.forEach((k, i) => { o[k] = i === ks.length - 1 && Math.abs(s - 100) < 0.01 ? round2(liq - usado) : round2(liq * d[k] / 100); usado = round2(usado + o[k]); }); return o; }
 const nomeSocio = k => U[k] ? U[k].nome : k;
 const pctTxt = v => String(round2(v)).replace('.', ',');
 const divTxt = d => Object.keys(d).map(k => `${esc(U[k] ? first(k) : k)} ${pctTxt(d[k])}%`).join(' | ');
-const DIV_FONTE = {reembolso:'Reembolso: 100% para quem pagou.', lancamento:'Divisão só deste lançamento.', proposta:'Vem da proposta.', espaco:'Vem do padrão do espaço.', nenhuma:'Ainda sem divisão.'};
+const DIV_FONTE = {reembolso:'Reembolso: 100% para quem pagou.', lancamento:'Divisão só deste lançamento.', proposta:'Vem da proposta.', captacao:'Vem da regra de captação', espaco:'Vem do padrão do espaço.', nenhuma:'Ainda sem divisão.'};
 
 /* ---- componente: "Entram na divisão" + percentual de cada pessoa ----
    ctx: 'rec' (lançamento), 'prop' (proposta) ou 'esp' (padrão do espaço); base: valor líquido para mostrar quanto cabe a cada um */
-function dvLinha(id, pct, base){ return `<li class="dv-li" data-dvid="${esc(id)}">${U[id] ? av(id, true, true) : '<span class="dv-ini" aria-hidden="true">?</span>'}<span class="dv-nm">${esc(nomeSocio(id))}</span>`
+function dvLinha(id, pct, base){ return `<li class="dv-li" data-dvid="${esc(id)}">${U[id] ? av(id, true, true) : `<span class="dv-ini" aria-hidden="true">${DV_ESCRITORIOS.includes(id) ? esc(id.slice(0, 1)) : '?'}</span>`}<span class="dv-nm">${esc(nomeSocio(id))}</span>`
   + (base ? `<span class="dv-val" data-dvval>${brl(round2(base * (pct || 0) / 100))}</span>` : '')
   + `<label class="dv-pct"><span class="sr-only">Percentual de ${esc(nomeSocio(id))}</span><input class="inp num" data-dvpct inputmode="decimal" value="${pct ? pctTxt(pct) : ''}" placeholder="0"><span aria-hidden="true">%</span></label>`
   + `<button type="button" class="dv-rm" data-dvrm aria-label="Tirar ${esc(nomeSocio(id))} da divisão" title="Tirar da divisão">✕</button></li>`; }
-function dvOpcoes(ids){ return '<option value="">+ Adicionar pessoa</option>' + divPessoas().filter(u => ids.indexOf(u.id) < 0).map(u => `<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join(''); }
+function dvOpcoes(ids){ const esc2 = DV_ESCRITORIOS.filter(x => ids.indexOf(x) < 0);
+  return '<option value="">+ Adicionar pessoa ou escritório</option><optgroup label="Pessoas">' + divPessoas().filter(u => ids.indexOf(u.id) < 0).map(u => `<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join('') + '</optgroup>'
+    + (esc2.length ? '<optgroup label="Escritórios">' + esc2.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('') + '</optgroup>' : ''); }
 function dvHtml(ctx, d, base, nota){ const ids = Object.keys(d), s = divSoma(d);
   return `<div class="dv" data-dvbox="${ctx}" data-dvbase="${base || 0}">
     <div class="dv-top"><span class="dv-lbl" id="dvLbl-${ctx}">Entram na divisão</span>${ids.length > 1 ? '<button type="button" class="btn sm ghost" data-dvigual>Dividir igualmente</button>' : ''}</div>
@@ -9178,12 +9205,12 @@ document.addEventListener('click', e => { if(dvClique(e.target)) e.stopPropagati
 // bloco no modal do recebível
 function divRecHtml(r){ const x = divDe(r), liq = liquidoDe(r);
   if(x.fonte === 'reembolso') return `<section class="dv-sec"><h4>Divisão do líquido</h4><p class="dv-nota">${DIV_FONTE.reembolso} ${esc(nomeSocio(Object.keys(x.d)[0]))} fica com <b>${brl(liq)}</b>.</p></section>`;
-  const nota = DIV_FONTE[x.fonte] + (x.fonte === 'proposta' && x.p ? ' (' + esc(x.p.codigo) + ')' : '') + (x.fonte === 'lancamento' ? ` <a class="link" data-fdivreset>Voltar a usar a divisão ${x.p && x.p.divisao ? 'da proposta' : 'do espaço'}</a>` : x.fonte !== 'nenhuma' ? ' Se mudar aqui, vale só para este lançamento.' : '');
+  const nota = DIV_FONTE[x.fonte] + (x.fonte === 'proposta' && x.p ? ' (' + esc(x.p.codigo) + ')' : '') + (x.fonte === 'captacao' && x.cr ? ': ' + esc(x.cr.nome) + (x.p ? ' (' + esc(x.p.codigo) + ').' : '.') : '') + (x.fonte === 'lancamento' ? ` <a class="link" data-fdivreset>Voltar a usar a divisão ${x.p && x.p.divisao ? 'da proposta' : 'do espaço'}</a>` : x.fonte !== 'nenhuma' ? ' Se mudar aqui, vale só para este lançamento.' : '');
   return `<section class="dv-sec"><h4>Divisão do líquido <span>${brl(liq)}</span></h4>${dvHtml('rec', x.d, liq, nota)}</section>`; }
 // bloco na aba Financeiro da proposta
-function divPropHtml(p){ const E = window.cgEspaco, esp = E ? E.espDe('proposta', p) : 'mannare', pad = divPadraoEsp(esp), propria = p.divisao && divSoma(p.divisao) > 0, d = propria ? divNorm(p.divisao) : pad.d;
+function divPropHtml(p){ const E = window.cgEspaco, esp = E ? E.espDe('proposta', p) : 'mannare', cr = captRegra(p), semCapt = !cr && captRegras(esp).length > 0, pad = cr && divSoma(cr.divisao) > 0 ? {d:divNorm(cr.divisao), fonte:'captacao'} : divPadraoEsp(esp), propria = p.divisao && divSoma(p.divisao) > 0, d = propria ? divNorm(p.divisao) : pad.d;
   const tot = round2((S.recs || []).filter(r => r.propostaId === p.id && r.status !== 'cancelada' && r.tipo !== 'reembolso').reduce((a, r) => a + liquidoDe(r), 0));
-  const nota = propria ? 'Divisão própria desta proposta. <a class="link" data-pdivreset>Voltar ao padrão do espaço</a>' : pad.fonte === 'espaco' ? 'Vem do padrão do espaço. Se mudar aqui, vale só para esta proposta.' : 'Escolha quem entra e o percentual de cada um. Vale para todos os recebíveis desta proposta.';
+  const nota = propria ? `Divisão própria desta proposta. <a class="link" data-pdivreset>Voltar ${cr ? 'à regra de captação' : 'ao padrão do espaço'}</a>` : pad.fonte === 'captacao' ? `Vem da regra de captação: <b>${esc(cr.nome)}</b>. Se mudar aqui, vale só para esta proposta.` : semCapt ? 'Escolha a <b>captação do cliente</b> na aba Dados para aplicar a divisão combinada.' : pad.fonte === 'espaco' ? 'Vem do padrão do espaço. Se mudar aqui, vale só para esta proposta.' : 'Escolha quem entra e o percentual de cada um. Vale para todos os recebíveis desta proposta.';
   return `<div class="sect dv-sec"><h3>Divisão do líquido${tot ? ` <span>${brl(tot)}</span>` : ''}</h3>${dvHtml('prop', d, tot, nota)}</div>`; }
 // resumo por pessoa (Contas a receber), com filtro de período próprio (UX-D10)
 const DV_PER = [['mes', 'Este mês'], ['mespass', 'Mês passado'], ['tri', 'Últimos 3 meses'], ['ano', 'Este ano'], ['anopass', 'Ano passado'], ['custom', 'Escolher datas']];
@@ -16311,9 +16338,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
           + (prop && x === c.o.resp ? '<span class="apx-el">elaborou</span>' : '') + '</span>' + st
           + (edita ? '<button type="button" class="apx-rm" data-apx="rm" data-apv="' + esc(x) + '" aria-label="Tirar ' + esc(apNome(x)) + '">✕</button>' : '') + '</li>'; }).join('')
       : '<li class="apx-li apx-vazio">Ninguém escolhido ainda.</li>') + '</ul>';
-    if(edita){ var bloq = prop && !(docTotal(c.o.doc) && c.o.cliente);
+    if(edita){ var bloq = prop && !(docTotal(c.o.doc) && c.o.cliente), semCapt = prop && typeof captRegras === 'function' && captRegras(c.esp).length > 0 && !captRegra(c.o); bloq = bloq || semCapt;
+      if(semCapt) h += '<p class="apx-sub cap-falta">Escolha a <b>captação do cliente</b> na aba Dados para liberar o envio.</p>';
       h += '<div class="apx-acts"><div class="apx-add"><button type="button" class="btn sm" data-apx="add" aria-haspopup="menu" aria-expanded="' + (apMenu === key) + '">' + ic('mais', 'sm') + ' Adicionar aprovador</button>' + (apMenu === key ? apMenuHtml(c, lista) : '') + '</div>'
-        + '<span class="spacer"></span><button type="button" class="btn primary" data-apx="send"' + (!lista.length || bloq ? ' disabled' : '') + (bloq ? ' title="Preencha cliente e valores"' : '') + '>' + ic('envio', 'sm') + ' '
+        + '<span class="spacer"></span><button type="button" class="btn primary" data-apx="send"' + (!lista.length || bloq ? ' disabled' : '') + (bloq ? ' title="' + (semCapt ? 'Escolha a captação do cliente na aba Dados' : 'Preencha cliente e valores') + '"' : '') + '>' + ic('envio', 'sm') + ' '
         + (e.st === 'rascunho' ? 'Enviar para aprovação' : 'Enviar para nova aprovação') + (lista.length ? ' (' + lista.length + ')' : '') + '</button></div>'; }
     if(e.st === 'pendente'){
       if(euFalto) h += '<label class="f apx-obs">Comentário (obrigatório para pedir ajustes)<textarea data-apobs rows="2"></textarea></label><div class="apx-acts"><button type="button" class="btn primary" data-apx="ok">' + ic('check', 'sm') + ' Aprovar</button>'
@@ -16578,13 +16606,33 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     abrirOv('<div class="cg-dh"><div><div class="cg-eyebrow">Divisão do líquido</div><h2>' + esc(e.nome) + '</h2></div><button class="x" data-tbx aria-label="Fechar">✕</button></div>'
       + '<p class="cg-sub" style="margin:0">Padrão para os recebíveis deste espaço. Cada proposta pode ter a sua, na aba <b>Financeiro</b>. Reembolso fica 100% com quem pagou.</p>'
       + dvHtml('esp', pad.d, 0, '')
+      + capSecHtml(id, e)
       + '<p class="dv-erro" data-dverro role="alert" hidden></p>'
       + '<div class="cg-df"><button class="btn" data-tbx>Cancelar</button><span class="spacer"></span><button class="btn primary" data-divcfgok="' + id + '">Salvar</button></div>', 'ap-dlg dv-dlg');
   }
-  function salvarDivCfg(id){ var box = ov.querySelector('[data-dvbox]'), r = dvAtualiza(box), err = ov.querySelector('[data-dverro]');
+  /* UX-D34: regras de captação. Sugestão inicial para o espaço da BMM: a combinada com a Letícia. */
+  var capN = 0;
+  function capUser(nome){ var n = normN(nome), u = (S.users || []).find(function(x){ return x && !x.inativo && normN(String(x.nome || '').split(' ')[0]) === n; }); return u ? u.id : null; }
+  function capSugestao(e){ if(!/bmm/i.test(String(e.nome || '') + ' ' + e.id)) return null; var le = capUser('Leticia'), ra = capUser('Rafael'); if(!le || !ra) return null;
+    var a = {}, b = {}; a[le] = 66.5; a[ra] = 5; a.BMM = 28.5; b.BMM = 47.5; b[le] = 47.5; b[ra] = 5;
+    return [{id:'mannare', nome:'Mannare', divisao:a}, {id:'bmm', nome:'BMM', divisao:b}]; }
+  function capRegraHtml(r){ var k = 'cap' + (capN++);
+    return '<div class="cap-r" data-capid="' + esc(r.id) + '"><div class="cap-h"><label class="f">Captação de<input data-capnome value="' + esc(r.nome || '') + '" placeholder="Ex.: Mannare"></label>'
+      + '<button type="button" class="dv-rm" data-caprm aria-label="Remover a regra ' + esc(r.nome || '') + '" title="Remover regra">✕</button></div>' + dvHtml(k, divNorm(r.divisao), 0, '') + '</div>'; }
+  function capSecHtml(id, e){ var rs = Array.isArray(e.captacao) && e.captacao.length ? e.captacao : null, sug = !rs && capSugestao(e);
+    return '<section class="cap-sec"><h4>Divisão por captação do cliente</h4><p class="cg-sub" style="margin:0">Na proposta, a aba <b>Dados</b> pede de quem foi a captação e a divisão segue a regra escolhida. Sem regra, vale o padrão acima.</p>'
+      + (sug ? '<p class="dv-nota cap-sug">Sugestão preenchida com a divisão combinada. Confira e clique em <b>Salvar</b>.</p>' : '')
+      + '<div class="cap-list">' + (rs || sug || []).map(capRegraHtml).join('') + '</div><button type="button" class="btn sm" data-capadd>+ Nova regra de captação</button></section>'; }
+  function capLer(){ var out = [], erro = null; [].slice.call(ov.querySelectorAll('.cap-r')).forEach(function(el){ var nome = el.querySelector('[data-capnome]').value.trim(), r = dvAtualiza(el.querySelector('[data-dvbox]'));
+      if(erro) return; if(!nome){ erro = ['Dê um nome para cada regra de captação.', el.querySelector('[data-capnome]')]; return; }
+      if(!Object.keys(divNorm(r.d)).length){ erro = ['A regra ' + nome + ' está sem ninguém na divisão.', el.querySelector('[data-dvadd]')]; return; }
+      if(!r.ok){ erro = ['A regra ' + nome + ' precisa somar 100% (está em ' + pctTxt(r.s) + '%).', el.querySelector('[data-dvpct]')]; return; }
+      out.push({id:el.dataset.capid, nome:nome, divisao:divNorm(r.d)}); }); return {l:out, erro:erro}; }
+  function salvarDivCfg(id){ var cap = capLer(), errC = ov.querySelector('[data-dverro]');
+    if(cap.erro){ errC.textContent = cap.erro[0]; errC.hidden = false; if(cap.erro[1]) cap.erro[1].focus(); return; } var box = ov.querySelector('[data-dvbox]'), r = dvAtualiza(box), err = ov.querySelector('[data-dverro]');
     if(!r.ok){ err.textContent = 'Os percentuais precisam somar 100% (está em ' + pctTxt(r.s) + '%).'; err.hidden = false; var i = box.querySelector('[data-dvpct]'); if(i) i.focus(); return; }
     var l = E.lista().map(function(x){ return Object.assign({}, x); }), e = l.find(function(x){ return x.id === id; }), d = divNorm(r.d);
-    if(Object.keys(d).length) e.divisao = d; else delete e.divisao; S.cfg.espacos = l; save(); fechar(); render(); toast('Divisão salva'); }
+    if(Object.keys(d).length) e.divisao = d; else delete e.divisao; if(cap.l.length) e.captacao = cap.l; else delete e.captacao; S.cfg.espacos = l; save(); fechar(); render(); toast('Divisão salva'); }
   function salvarAprovCfg(id){ var ap = [].slice.call(ov.querySelectorAll('[data-apcfg]:checked')).map(function(x){ return x.value; }), rg = (ov.querySelector('[name="apRegra"]:checked') || {}).value || 'todos';
     var l = E.lista().map(function(x){ return Object.assign({}, x); }), e = l.find(function(x){ return x.id === id; }); e.aprovadores = ap; e.regraAprov = rg; S.cfg.espacos = l; save(); fechar(); render(); toast(ap.length ? 'Aprovadores salvos' : 'Aprovação normal'); }
 
@@ -16597,6 +16645,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       if(t.closest('[data-tbwr]')){ salvarTimb(timbEsp, {cab:WR_TIMB.cab, rod:WR_TIMB.rod, estilo:'faixa', arquivo:'Proposta WR (BMM · Vértis · Mannare)'}); return; }
       if(t.closest('[data-tbdel]')){ E.setTimb(timbEsp, {cab:'', rod:'', em:nowISO(), por:me}); save(); timbModal(timbEsp); toast('Voltou ao timbrado da Mannare'); return; }
       if((el = t.closest('[data-apcfgok]'))){ salvarAprovCfg(el.dataset.apcfgok); return; }
+      if(t.closest('[data-capadd]')){ var lst = ov.querySelector('.cap-list'); lst.insertAdjacentHTML('beforeend', capRegraHtml({id:uid(), nome:'', divisao:{}})); lst.lastElementChild.querySelector('[data-capnome]').focus(); return; }
+      if((el = t.closest('[data-caprm]'))){ el.closest('.cap-r').remove(); var b2 = ov.querySelector('[data-capadd]'); if(b2) b2.focus(); return; }
       if((el = t.closest('[data-divcfgok]'))){ salvarDivCfg(el.dataset.divcfgok); return; }
       if(typeof dvClique === 'function' && dvClique(t)) return;
       return; }
@@ -16622,7 +16672,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   var obs = new MutationObserver(function(){
     var m = document.querySelector('.esp-menu'); if(m && !m.querySelector('[data-tbopen]')){ var at = E.ativo(); if(at !== 'todos' && podeTimb(at)) m.insertAdjacentHTML('beforeend', '<hr><button data-tbopen="' + at + '"><span><b>Timbrado do espaço</b><em>Cabeçalho e rodapé dos documentos</em></span></button>'); }
     document.querySelectorAll('.esp-dlg .esp-it').forEach(function(it){ if(it.querySelector('.esp-acts')) return; var inp = it.querySelector('[data-espnome]'); if(!inp) return; var id = inp.dataset.espnome, e = E.espPorId(id), n = (e.aprovadores || []).length;
-      it.insertAdjacentHTML('beforeend', '<div class="esp-acts"><button class="btn sm" data-apopen="' + id + '">Aprovadores' + (n ? ' (' + n + ')' : '') + '</button><button class="btn sm" data-divopen="' + id + '">Divisão' + (e.divisao && divSoma(e.divisao) ? ' ✓' : '') + '</button>' + (id !== 'mannare' ? '<button class="btn sm" data-tbopen="' + id + '">Timbrado' + (E.timb(id) && (E.timb(id).cab || E.timb(id).rod) ? ' ✓' : '') + '</button>' : '') + '</div>'); });
+      it.insertAdjacentHTML('beforeend', '<div class="esp-acts"><button class="btn sm" data-apopen="' + id + '">Aprovadores' + (n ? ' (' + n + ')' : '') + '</button><button class="btn sm" data-divopen="' + id + '">Divisão' + ((e.divisao && divSoma(e.divisao)) || (Array.isArray(e.captacao) && e.captacao.length) ? ' ✓' : '') + '</button>' + (id !== 'mannare' ? '<button class="btn sm" data-tbopen="' + id + '">Timbrado' + (E.timb(id) && (E.timb(id).cab || E.timb(id).rod) ? ' ✓' : '') + '</button>' : '') + '</div>'); });
   });
   obs.observe(document.body, {childList:true, subtree:true});
 })();
