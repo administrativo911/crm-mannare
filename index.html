@@ -13888,11 +13888,13 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   var chave = function(n){ return n.procId ? 'p:' + n.procId : n.matId ? 'm:' + n.matId : n.propId ? 'r:' + n.propId : 'n:' + n.id; };
   var visto = function(){ return ((S.cfg.inboxVisto || {})[me]) || '1970-01-01'; };
 
+  var CE = function(){ return window.cgEspaco || {}; };
+  function fora(t, id){ var c = CE(); if(t === 'p' && c.procTodos) return c.procTodos(id); if(t === 'm' && c.matTodos) return c.matTodos(id); if(t === 'r' && c.propTodos) return c.propTodos(id); return null; }
   function alvo(k){
     var t = k.slice(0, 1), id = k.slice(2);
-    if(t === 'p'){ var p = procById(id); if(!p) return null; var pr = (typeof propById === 'function' && propById(p.propId)) || p.prop || {};
+    if(t === 'p'){ var p = procById(id) || fora('p', id); if(!p) return null; var pr = (typeof propById === 'function' && propById(p.propId)) || p.prop || {};
       return {tit:[pcod(p), p.servico, pr.emp].filter(Boolean).join(' | '), cor:(PS[p.status] || {}).c || '#9A9DB0', st:(PS[p.status] || {}).l || ''}; }
-    if(t === 'm'){ var m = matById(id); if(!m) return null; return {tit:[m.codigo, m.titulo].filter(Boolean).join(' | '), cor:(MS[m.status] || {}).c || '#6666FF', st:(MS[m.status] || {}).l || ''}; }
+    if(t === 'm'){ var m = matById(id) || fora('m', id); if(!m) return null; return {tit:[m.codigo, m.titulo].filter(Boolean).join(' | '), cor:(MS[m.status] || {}).c || '#6666FF', st:(MS[m.status] || {}).l || ''}; }
     if(t === 'r'){ var r = (typeof rawProp === 'function' && rawProp(id)) || (S.props || []).find(function(x){ return x.id === id; }); if(!r) return null; return {tit:[r.codigo, r.emp || r.cliente].filter(Boolean).join(' | '), cor:'#0000FF', st:'Proposta'}; }
     return {tit:'Aviso do CRM', cor:'#9A9DB0', st:''};
   }
@@ -14008,7 +14010,14 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     var ns = dosGrupo(k).filter(function(n){ return ui.ibx.tab === 'removidas' ? n.removida : !n.removida; }).sort(function(a, b){ return b.em.localeCompare(a.em); });
     ns.forEach(function(n){ n.lida = true; }); save(); if(ns[0]) navegar(ns[0]);
   }
+  function irPara(t, id){ var o = fora(t, id), c = CE(); if(!o || !c.trocar || !c.espDe) return false;
+    var e = c.espDe({p:'processo', m:'material', r:'proposta'}[t], o), ok = (c.acessiveis ? c.acessiveis() : []).some(function(x){ return x.id === e; });
+    c.trocar(c.interno && c.interno() ? 'todos' : ok ? e : 'todos'); return true; }
   function navegar(n){
+    if(n.matId && !matById(n.matId)) irPara('m', n.matId);
+    if(n.procId && !procById(n.procId)) irPara('p', n.procId);
+    if(n.propId && typeof rawProp === 'function' && !rawProp(n.propId)) irPara('r', n.propId);
+    if(n.matId && !matById(n.matId) || !n.matId && !n.propId && n.procId && !procById(n.procId)){ render(); toast('Este item foi excluído do CRM. Use Limpar para tirá-lo da caixa.'); return; }
     if(n.matId){ ui.view = 'mat'; render(); openMat(n.matId); return; }
     if(n.propId && typeof rawProp === 'function' && rawProp(n.propId)){ ui.view = 'prop'; render(); openDrawer('prop', n.propId, 'aprovacao'); return; }
     if(!procById(n.procId)){ render(); return; }
@@ -16107,7 +16116,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   window.cgEspaco = {ativo:function(){ return ativo; }, interno:interno, lista:lista, meus:function(){ return meus(); }, acessiveis:function(){ return acessiveis(); },
     espDe:function(t, o){ return espDe(t, o); }, espPorId:function(id){ return espPorId(id); }, timb:function(id){ return ESP.timb[id] || null; }, setTimb:function(id, v){ ESP.timb[id] = v; },
     membros:function(id){ return (S.equipe || []).filter(function(r){ var e = espacosDoRow(r); return e.indexOf('mannare') >= 0 || e.indexOf(id) >= 0; }).map(function(r){ return String(r.email).toLowerCase(); }); },
-    parceiros:function(id){ return parceirosDe(id); }, podeAssinar:function(id, esp){ return podeAssinar(id, esp); }, avisar:function(a, b, c, d, e){ return avisar(a, b, c, d, e); }, caixaHide:{} };
+    parceiros:function(id){ return parceirosDe(id); }, podeAssinar:function(id, esp){ return podeAssinar(id, esp); }, avisar:function(a, b, c, d, e){ return avisar(a, b, c, d, e); }, caixaHide:{},
+    /* UX-D33: a Caixa de entrada acha processo, material ou proposta de outro espaço e troca para ele ao abrir */
+    procTodos:function(id){ return procM(id); }, matTodos:function(id){ return matM(id); }, propTodos:function(id){ return propM(id); }, trocar:function(e){ trocar(e); } };
 
   /* ---------- a que espaço pertence cada documento ---------- */
   var procM = function(id){ return id && ((M && M.procs) || S.procs || []).find(function(p){ return p.id === id; }); };
@@ -16981,6 +16992,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   // abrir o que a notificação aponta
   function abrirAlvo(o){
     try{
+      if(o.procId && !procById(o.procId) && window.cgEspaco && cgEspaco.procTodos && cgEspaco.procTodos(o.procId)) cgEspaco.trocar(cgEspaco.interno && cgEspaco.interno() ? 'todos' : cgEspaco.espDe('processo', cgEspaco.procTodos(o.procId)));   /* UX-D33 */
       if(o.procId && o.taskId && typeof openTask === 'function' && procById(o.procId)){ openTask(o.procId, o.taskId); return; }
       if(o.procId && typeof openDrawer === 'function' && procById(o.procId)){ openDrawer('proc', o.procId); return; }
       ui.view = 'inbox'; render();
