@@ -20503,7 +20503,12 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   function recorta(src){ return new Promise(function(ok){ if(!src){ ok(''); return; } var im = new Image(); im.onload = function(){ var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var g = c.getContext('2d'); g.drawImage(im, 0, 0);
       var px = g.getImageData(0, 0, c.width, c.height).data, W = c.width, linha = function(y){ for(var x = 0; x < W; x += 4){ var o = (y * W + x) * 4; if(px[o] < 235 || px[o + 1] < 235 || px[o + 2] < 235) return true; } return false; };
       var y0 = 0, y1 = c.height - 1; while(y0 < y1 && !linha(y0)) y0++; while(y1 > y0 && !linha(y1)) y1--; var x0 = 0; while(x0 < W - 1){ var tem = false; for(var y = y0; y <= y1; y += 3){ var o = (y * W + x0) * 4; if(px[o] < 235){ tem = true; break; } } if(tem) break; x0++; }
-      var c2 = document.createElement('canvas'); c2.width = W - x0; c2.height = y1 - y0 + 1; c2.getContext('2d').drawImage(c, x0, y0, c2.width, c2.height, 0, 0, c2.width, c2.height); ok(c2.toDataURL('image/jpeg', .9)); }; im.onerror = function(){ ok(src); }; im.src = src; }); }
+      var c2 = document.createElement('canvas'); c2.width = W - x0; c2.height = y1 - y0 + 1; var g2 = c2.getContext('2d'); g2.drawImage(c, x0, y0, c2.width, c2.height, 0, 0, c2.width, c2.height);
+      /* pinta de azul os cantos brancos da faixa (a diagonal da esquerda e o fim da direita), para a pílula ficar toda preenchida */
+      var id = g2.getImageData(0, 0, c2.width, c2.height), q = id.data, w2 = c2.width, br = function(o){ return q[o] + q[o + 1] + q[o + 2] > 420; };
+      for(var yy = 0; yy < c2.height; yy++){ var a0 = yy * w2 * 4, xa = 0; while(xa < w2 && br(a0 + xa * 4)) xa++; if(xa < w2){ xa = Math.min(w2 - 1, xa + 2); var o1 = a0 + Math.min(w2 - 1, xa + 2) * 4; for(var k = 0; k < xa; k++){ var o2 = a0 + k * 4; q[o2] = q[o1]; q[o2 + 1] = q[o1 + 1]; q[o2 + 2] = q[o1 + 2]; } }
+        var xb = w2 - 1; while(xb > xa && br(a0 + xb * 4)) xb--; if(xb > xa){ xb = Math.max(xa, xb - 2); var o3 = a0 + Math.max(xa, xb - 2) * 4; for(var k2 = xb + 1; k2 < w2; k2++){ var o4 = a0 + k2 * 4; q[o4] = q[o3]; q[o4 + 1] = q[o3 + 1]; q[o4 + 2] = q[o3 + 2]; } } }
+      g2.putImageData(id, 0, 0); ok(c2.toDataURL('image/jpeg', .9)); }; im.onerror = function(){ ok(src); }; im.src = src; }); }
   var bannerPronto = '', temBanner = false;
   function gerarForm(){ var f = formCfg(), espP = espParc(), logo = (document.querySelector('.side .logo') || {}).src || '';
     var tpl = function(k){ var h = timbradoDoc('%%CORPO%%', false, 'prev', 'Nota de Débito'); return window.cgDocLayout ? cgDocLayout(h, k, k === 'parc' ? espP : 'mannare') : h; };
