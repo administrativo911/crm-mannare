@@ -13231,11 +13231,21 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   'use strict';
   if(typeof S === 'undefined' || typeof finCfg !== 'function') return;
 
+  /* UX-R21: plano de contas da Mannare (consultoria urbanística), aprovado em 14/12/2026 */
   var PLANO = [
-    ['Receitas', ['Venda de Unidades', 'Parcelas/Mensais', 'Chaves/Repasse', 'Taxas de Licenciamento', 'Outras Receitas']],
-    ['Custos de Licenciamento & Projetos', ['Taxas de Prefeitura/Cartório', 'Licenças Ambientais', 'Projetos Arquitetônicos/Complementares', 'Topografia/Sondagem']],
-    ['Custos de Obra & Terreno', ['Aquisição de Terreno', 'Terraplanagem', 'Materiais', 'Mão de Obra/Empreiteiros']],
-    ['Despesas Comerciais & Adm', ['Comissões de Corretagem', 'Marketing/Stand', 'Jurídico/Contábil', 'Folha Administrativa', 'Softwares/CRM']]];
+    ['Receitas', ['Honorários – entrada no aceite', 'Honorários – parcelas por etapa', 'Honorários – conclusão e êxito', 'Assessoria mensal', 'Reembolso de despesas (nota de débito)', 'Outras receitas']],
+    ['Custos dos serviços', ['Taxas e emolumentos reembolsáveis', 'Taxas e emolumentos não reembolsáveis', 'Serviços técnicos terceirizados', 'Comissão e taxa de indicação a parceiros', 'Certidões, despachante e protocolo', 'Deslocamento e diligências']],
+    ['Pessoal', ['Salários e encargos', 'Pró-labore dos sócios', 'Benefícios', 'Bonificação por desempenho']],
+    ['Despesas administrativas', ['Aluguel, condomínio e contas da sede', 'Softwares e plataformas', 'Contabilidade e jurídico', 'Veículos', 'Equipamentos e material de escritório', 'Comunicação e marketing', 'Capacitação e conselhos profissionais']],
+    ['Impostos e financeiro', ['Impostos sobre o faturamento', 'Tarifas bancárias e juros']],
+    ['Movimentação dos sócios', ['Distribuição de lucros']]];
+  /* contas que passam pelo caixa mas ficam fora do faturamento e da margem */
+  var FORA_RESULTADO = ['Reembolso de despesas (nota de débito)', 'Taxas e emolumentos reembolsáveis', 'Distribuição de lucros'];
+  /* plano antigo (de incorporadora): o que tem equivalente claro vai para a conta nova; o resto volta para "Sem classificação" */
+  var DE_PARA = {'Taxas de Licenciamento':'Honorários – parcelas por etapa', 'Parcelas/Mensais':'Honorários – parcelas por etapa', 'Outras Receitas':'Outras receitas',
+    'Taxas de Prefeitura/Cartório':'Taxas e emolumentos reembolsáveis', 'Topografia/Sondagem':'Serviços técnicos terceirizados', 'Projetos Arquitetônicos/Complementares':'Serviços técnicos terceirizados',
+    'Comissões de Corretagem':'Comissão e taxa de indicação a parceiros', 'Marketing/Stand':'Comunicação e marketing', 'Jurídico/Contábil':'Contabilidade e jurídico',
+    'Folha Administrativa':'Salários e encargos', 'Softwares/CRM':'Softwares e plataformas'};
   var GRUPO_DE = {}; PLANO.forEach(function(g){ g[1].forEach(function(c){ GRUPO_DE[c] = g[0]; }); });
   var ADM = 'Administrativo/Corporativo';
   var A = window.AGF = {aba:'geral', dias:30, extrato:null, sel:{}};
@@ -13255,23 +13265,54 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     return e || ADM;
   }
   var REGRAS = [
-    [/topograf|sondag|georref|levantamento planialt/, 'Topografia/Sondagem'],
-    [/semace|ambiental|licen[cç]a amb/, 'Licenças Ambientais'],
-    [/projet|arquitet|estrutural|hidrossanit|el[eé]tric|complementar/, 'Projetos Arquitetônicos/Complementares'],
-    [/\btaxa|\bdam\b|cart[oó]rio|prefeitura|seuma|sefin|emolument|\biptu\b|registro de im/, 'Taxas de Prefeitura/Cartório'],
-    [/terreno/, 'Aquisição de Terreno'], [/terraplan/, 'Terraplanagem'], [/materia(l|is) de constr|cimento|areia|brita/, 'Materiais'],
-    [/empreiteir|m[aã]o de obra|pedreiro/, 'Mão de Obra/Empreiteiros'],
-    [/corretag|comiss[aã]o/, 'Comissões de Corretagem'], [/marketing|\bstand\b|an[uú]ncio|publicidade/, 'Marketing/Stand'],
-    [/jur[ií]dic|advoc|advog|contab|contador/, 'Jurídico/Contábil'],
-    [/sal[aá]rio|\bfolha\b|pr[oó]-?labore|\binss\b|\bfgts\b/, 'Folha Administrativa'],
-    [/plataforma|software|sistema|google|microsoft|\bcrm\b|assinatura mensal/, 'Softwares/CRM']];
-  var CAT = {'SALÁRIO':'Folha Administrativa', 'PLATAFORMAS':'Softwares/CRM', 'CONTABILIDADE':'Jurídico/Contábil', 'COMUNICAÇÃO':'Marketing/Stand'};
+    [/indica[cç][aã]o|parceir|comiss[aã]o/, 'Comissão e taxa de indicação a parceiros'],
+    [/topograf|sondag|georref|levantamento|projet|arquitet|estrutural|laudo|\bart\b|\brrt\b|engenheir|desenhist|terceiriz/, 'Serviços técnicos terceirizados'],
+    [/certid|despachant|protocol/, 'Certidões, despachante e protocolo'],
+    [/combust|gasolina|estacion|\buber\b|\b99\b|t[aá]xi|ped[aá]gio|di[aá]ria|viagem|deslocamento|c[oó]pia|plotag|xerox/, 'Deslocamento e diligências'],
+    [/\btaxa|\bdam\b|\bdae\b|\bgru\b|cart[oó]rio|prefeitura|seuma|semace|sefin|emolument|\biptu\b|registro de im|guia/, 'Taxas e emolumentos reembolsáveis'],
+    [/pr[oó]-?labore/, 'Pró-labore dos sócios'],
+    [/distribui[cç][aã]o de lucro|\blucros\b/, 'Distribuição de lucros'],
+    [/vale[- ]?(transporte|alimenta|refei)|\bvt\b|\bva\b|\bvr\b|plano de sa[uú]de|benef[ií]cio/, 'Benefícios'],
+    [/b[oô]nus|bonifica|premia/, 'Bonificação por desempenho'],
+    [/sal[aá]rio|\bfolha\b|\binss\b|\bfgts\b|f[eé]rias|13[ºo°]?|rescis/, 'Salários e encargos'],
+    [/aluguel|condom[ií]nio|energia|\benel\b|[aá]gua|cagece|internet|telefon|celular|\bvivo\b|\bclaro\b|\btim\b/, 'Aluguel, condomínio e contas da sede'],
+    [/plataforma|software|sistema|google|microsoft|\bcrm\b|assinatura|supabase|clickup|autodesk|adobe|licen[cç]a de uso/, 'Softwares e plataformas'],
+    [/contab|contador|jur[ií]dic|advoc|advog/, 'Contabilidade e jurídico'],
+    [/ve[ií]culo|carro|ipva|licenciamento do ve|seguro auto|oficina|manuten[cç][aã]o do carro|pneu/, 'Veículos'],
+    [/notebook|computador|monitor|impressora|equipamento|papelaria|material de escrit/, 'Equipamentos e material de escritório'],
+    [/marketing|an[uú]ncio|publicidade|instagram|site|brinde|comunica[cç][aã]o/, 'Comunicação e marketing'],
+    [/curso|treinamento|capacita|\bcrea\b|\bcau\b|anuidade|congresso/, 'Capacitação e conselhos profissionais'],
+    [/\bdas\b|simples nacional|\biss\b|imposto|tributo/, 'Impostos sobre o faturamento'],
+    [/tarifa|\bjuros\b|\biof\b|banc[aá]ri/, 'Tarifas bancárias e juros']];
+  var CAT = {'SALÁRIO':'Salários e encargos', 'PLATAFORMAS':'Softwares e plataformas', 'VEÍCULOS':'Veículos', 'CONTABILIDADE':'Contabilidade e jurídico', 'COMUNICAÇÃO':'Comunicação e marketing', 'IMPOSTOS':'Impostos sobre o faturamento'};
   function sugestao(o, k){
-    if(k === 'rec'){ if(o.tipo === 'reembolso') return 'Outras Receitas'; if(o.serie || /mensal/i.test(o.condicao || '')) return 'Parcelas/Mensais'; return 'Taxas de Licenciamento'; }
+    if(k === 'rec'){
+      if(o.tipo === 'reembolso') return 'Reembolso de despesas (nota de débito)';
+      var cd = normN(o.condicao || '');
+      if(o.serie || /mensal|recorrente/.test(cd)) return 'Assessoria mensal';
+      if(/aceite|assinatura|entrada|sinal/.test(cd)) return 'Honorários – entrada no aceite';
+      if(/conclus|[eê]xito|deferi|entrega|final/.test(cd)) return 'Honorários – conclusão e êxito';
+      return 'Honorários – parcelas por etapa';
+    }
+    if(o.origemParceria) return 'Comissão e taxa de indicação a parceiros';
+    if(o.recebivelId){ var r = (S.recs || []).find(function(z){ return z.id === o.recebivelId; }); if(r && r.tipo === 'reembolso') return 'Taxas e emolumentos reembolsáveis'; }
     var t = normN([o.descricao, o.fornecedor, o.obs].join(' '));
     for(var i = 0; i < REGRAS.length; i++) if(REGRAS[i][0].test(t)) return REGRAS[i][1];
+    if(o.origemForn || o.tipo === 'forn') return 'Serviços técnicos terceirizados';
     return CAT[String(o.categoria || '').toUpperCase()] || '';
   }
+  /* troca única do plano antigo pelo novo nos lançamentos já classificados */
+  var VALIDAS = {}; PLANO.forEach(function(g){ g[1].forEach(function(c){ VALIDAS[c] = 1; }); });
+  function migraPlano(){
+    var n = 0, limpos = 0;
+    (S.recs || []).concat(S.pags || []).forEach(function(o){ var c = o.planoConta; if(!c || VALIDAS[c]) return;
+      if(DE_PARA[c]){ o.planoConta = DE_PARA[c]; n++; } else { delete o.planoConta; limpos++; }
+      o.planoAntigo = c; });
+    if(n || limpos){ save(); console.info('Plano de contas: ' + n + ' convertido(s), ' + limpos + ' voltaram para Sem classificação'); }
+  }
+  var migrou = false;
+  if(window.cgRender) cgRender.antes(function(){ if(migrou || typeof DB === 'undefined' || !DB.ready) return; migrou = true; try{ migraPlano(); }catch(err){ console.warn('plano de contas:', err); } });
+  window.AGF.plano = {PLANO:PLANO, FORA:FORA_RESULTADO, sugestao:sugestao, migra:migraPlano};
   var conta = function(o){ return o.planoConta || ''; };
 
   /* ---------- lançamentos normalizados ---------- */
@@ -13503,12 +13544,12 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   }
   function telaClass(){
     var its = itens().filter(function(i){ return A.sel.todas || !conta(i.o); }).sort(function(a, b){ return (a.prev || '9').localeCompare(b.prev || '9'); }).slice(0, 200);
-    var opts = function(sel){ return '<option value="">Sem classificação</option>' + PLANO.map(function(g){ return '<optgroup label="' + x(g[0]) + '">' + g[1].map(function(c){ return '<option' + (c === sel ? ' selected' : '') + '>' + x(c) + '</option>'; }).join('') + '</optgroup>'; }).join(''); };
+    var opts = function(sel){ return '<option value="">Sem classificação</option>' + PLANO.map(function(g){ return '<optgroup label="' + x(g[0]) + '">' + g[1].map(function(c){ return '<option value="' + x(c) + '"' + (c === sel ? ' selected' : '') + '>' + x(c) + (FORA_RESULTADO.indexOf(c) >= 0 ? ' (fora do resultado)' : '') + '</option>'; }).join('') + '</optgroup>'; }).join(''); };
     var centros = [ADM].concat(Array.from(new Set(itens().map(function(i){ return i.cc; }).concat((S.propsDb || []).map(function(p){ return String(p.emp || '').trim(); })).filter(function(c){ return c && c !== ADM; }))).sort());
     var nSug = itens().filter(function(i){ return !conta(i.o) && sugestao(i.o, i.k); }).length;
     return '<section class="af-sec"><div class="af-hd"><h2 class="af-h">Classificação</h2><span class="spacer"></span><label class="af-chk"><input type="checkbox" data-aftodas' + (A.sel.todas ? ' checked' : '') + '> Mostrar também os já classificados</label>'
       + (nSug ? '<button type="button" class="btn sm" data-afsugall>Aceitar todas as sugestões (' + nSug + ')</button>' : '') + '</div>'
-      + '<p class="af-sub">Centro de custo: o empreendimento do lançamento (ou da proposta); sem empreendimento, "' + ADM + '". Plano de contas: a sugestão aparece em cinza e só vale depois de aceita.</p>'
+      + '<p class="af-sub">Centro de custo: o empreendimento do lançamento (ou da proposta); sem empreendimento, "' + ADM + '". Plano de contas: a sugestão aparece em cinza e só vale depois de aceita. Reembolsos, taxas reembolsáveis e distribuição de lucros passam pelo caixa, mas ficam fora do faturamento e da margem.</p>'
       + '<div class="af-tw"><table class="af-t af-tl"><thead><tr><th scope="col">Lançamento</th><th scope="col" class="af-n">Valor</th><th scope="col">Centro de custo</th><th scope="col">Plano de contas</th></tr></thead><tbody>'
       + (its.length ? its.map(function(i){ var sg = !conta(i.o) ? sugestao(i.o, i.k) : '', id = i.k + ':' + i.o.id;
         return '<tr><td><b>' + x(i.nome) + '</b><div class="af-sub">' + (i.ent ? 'Receber' : 'Pagar') + ' | ' + (i.prev ? br(i.prev) : 'sem data') + (i.ab ? '' : ' | pago') + '</div></td><td class="af-n">' + brl(i.v) + '</td>'
@@ -20994,7 +21035,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 .r20-atrib select{border:0!important;background:transparent!important;font:500 12.5px var(--font-sans)!important;color:inherit!important;padding:0 2px!important;min-height:28px!important;max-width:120px;cursor:pointer;box-shadow:none!important}
 .r20-comp .r7-send>.btn[data-send]{min-width:40px;justify-content:center}
 /* menus pequenos (reagir, atribuir, mais) */
-.r20-pop{position:fixed;z-index:9999;min-width:190px;max-width:280px;max-height:min(360px,70vh);overflow:auto;background:var(--mu-surface);border:1px solid var(--mu-border);border-radius:12px;box-shadow:0 10px 30px rgba(14,16,48,.16);padding:4px}
+.r20-pop{position:fixed;z-index:9999;min-width:190px;max-width:330px;max-height:min(360px,70vh);overflow:auto;background:var(--mu-surface);border:1px solid var(--mu-border);border-radius:12px;box-shadow:0 10px 30px rgba(14,16,48,.16);padding:4px}
 .r20-pop .r20-pt{padding:6px 10px 4px;font:600 11.5px var(--font-sans);color:var(--mu-text-3);text-transform:uppercase;letter-spacing:.04em}
 .r20-pop button.r20-mi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:6px 10px;border-radius:8px;font:500 13.5px var(--font-sans);color:var(--mu-text);cursor:pointer}
 .r20-pop button.r20-mi:hover,.r20-pop button.r20-mi:focus-visible{background:var(--mu-sunken);outline:none}
@@ -21006,7 +21047,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 .r20-pop .r20-emos button{all:unset;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:20px;cursor:pointer}
 .r20-pop .r20-emos button:hover,.r20-pop .r20-emos button:focus-visible{background:var(--mu-sunken)}
 .r20-pop .r20-seg{display:flex;gap:4px;padding:4px 6px 8px}
-.r20-pop .r20-seg button{all:unset;flex:1;text-align:center;padding:6px 4px;border:1px solid var(--mu-border);border-radius:8px;font:600 12.5px var(--font-sans);cursor:pointer;color:var(--mu-text-2)}
+.r20-pop .r20-seg button{all:unset;flex:1;white-space:nowrap;text-align:center;padding:6px 4px;border:1px solid var(--mu-border);border-radius:8px;font:600 12.5px var(--font-sans);cursor:pointer;color:var(--mu-text-2)}
 .r20-pop .r20-seg button[aria-pressed="true"]{border-color:var(--mn-azul,#1F3BFF);background:var(--mu-azul-soft,#EEF0FF);color:var(--mu-azul-text,#1F3BFF)}
 .r20-pop .r20-seg button:focus-visible{outline:2px solid var(--mn-azul,#1F3BFF)}
 .r20-pop .r20-nota{display:flex;align-items:center;gap:6px;padding:2px 10px 8px;font:400 12px/1.4 var(--font-sans);color:var(--mu-text-3)}
@@ -21034,6 +21075,11 @@ html[data-r20card="g"] #view .pk-board .mcard .pk-s{font-size:13px}
   html[data-r20card="g"] #view .pk-board{grid-auto-columns:90vw!important}
 }
 .r20-vbtn{display:inline-flex;align-items:center;gap:6px}
+.r20-alt{height:14px;margin:-4px 0 6px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;border-radius:8px;outline:none}
+.r20-alt span{width:56px;height:4px;border-radius:4px;background:var(--mu-border-strong,#C9CCDA);transition:background .15s,width .15s}
+.r20-alt:hover span,.r20-alt.on span,.r20-alt:focus-visible span{background:var(--mn-azul,#1F3BFF);width:84px}
+.r20-alt:focus-visible{box-shadow:0 0 0 2px var(--mn-azul,#1F3BFF)}
+@media (hover:none){.r20-alt{height:24px}}
 .r20-vbtn[aria-expanded="true"]{background:var(--mu-sunken)}
 .seg .r20-pin{display:inline-flex;margin-left:2px;color:var(--mn-azul,#1F3BFF)}
 /* árvore de clientes: ⋯ também nas listas e nome editável no lugar */
@@ -21366,9 +21412,41 @@ html[data-r20card="g"] #view .pk-board .mcard .pk-s{font-size:13px}
       if(typeof DB === 'undefined' || !DB.ready || !me) return;
       if(!aplicouFixa){ aplicouFixa = true; var v = vis();   /* UX-T4 abria Lista no celular: a visualização fixa vale também lá */
         if(ui.procMode !== v.proc || ui.mMode !== v.mat){ ui.procMode = v.proc; ui.mMode = v.mat; setTimeout(render, 0); return; } }
-      botaoVis(); botoesArvore();
+      botaoVis(); botoesArvore(); alturaQuadro();
     });
   }
+  /* ---------- altura do quadro: preenche a tela (padrão) ou a altura que a pessoa arrastar ---------- */
+  function boards(){ return document.querySelectorAll('#view .pk-wrap .pboard,#view .pk-wrap .mboard'); }
+  function alturaAuto(b){
+    var tab = document.querySelector('nav.mu-tab'), tb = tab && getComputedStyle(tab).display !== 'none' && getComputedStyle(tab).position === 'fixed' ? tab.getBoundingClientRect().height : 0;
+    var wrap = b.closest('.pk-wrap') || b, depois = 0, n = wrap.nextElementSibling;
+    while(n){ if(n.offsetParent !== null) depois += n.offsetHeight + (parseFloat(getComputedStyle(n).marginTop) || 0) + (parseFloat(getComputedStyle(n).marginBottom) || 0); n = n.nextElementSibling; }
+    var topo = b.getBoundingClientRect().top + (window.scrollY || 0), alto = window.innerHeight - topo - tb - depois - 16;
+    return alto < window.innerHeight * .45 ? null : Math.round(alto);   /* tela pequena: fica a regra antiga (quadro ocupa a tela ao rolar) */
+  }
+  function alturaQuadro(){
+    var bs = boards(); if(!bs.length) return; var alt = vis().alt;
+    bs.forEach(function(b){ var h = alt ? alt : alturaAuto(b); if(h) b.style.setProperty('--pk-h', Math.max(260, h) + 'px'); });
+    var w = bs[0].closest('.pk-wrap'); if(w && !w.parentNode.querySelector('.r20-alt'))
+      w.insertAdjacentHTML('afterend', '<div class="r20-alt" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Altura do quadro. Arraste ou use as setas para cima e para baixo; Home volta a ajustar à tela." title="Arraste para mudar a altura do quadro · dois cliques ajustam à tela"><span></span></div>');
+  }
+  var altT = 0; window.addEventListener('resize', function(){ clearTimeout(altT); altT = setTimeout(function(){ try{ alturaQuadro(); }catch(_){} }, 200); });
+  function gravaAlt(h){ var v = vis(); if(h) v.alt = Math.round(h); else delete v.alt; gravaVis(v); }
+  var arr = null;
+  document.addEventListener('pointerdown', function(e){
+    var h = e.target.closest && e.target.closest('.r20-alt'); if(!h) return; var b = boards()[0]; if(!b) return;
+    e.preventDefault(); arr = {y:e.clientY, h0:b.getBoundingClientRect().height}; h.classList.add('on'); document.body.style.cursor = 'ns-resize';
+    try{ h.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  document.addEventListener('pointermove', function(e){ if(!arr) return; var nh = Math.max(260, Math.min(window.innerHeight * 2, arr.h0 + e.clientY - arr.y)); arr.nh = nh; boards().forEach(function(b){ b.style.setProperty('--pk-h', Math.round(nh) + 'px'); }); });
+  document.addEventListener('pointerup', function(){ if(!arr) return; var nh = arr.nh; arr = null; document.body.style.cursor = ''; document.querySelectorAll('.r20-alt.on').forEach(function(x){ x.classList.remove('on'); }); if(nh) gravaAlt(nh); });
+  document.addEventListener('dblclick', function(e){ if(e.target.closest && e.target.closest('.r20-alt')){ gravaAlt(null); alturaQuadro(); toast('Altura do quadro ajustada à tela'); } });
+  document.addEventListener('keydown', function(e){
+    var h = e.target.closest && e.target.closest('.r20-alt'); if(!h) return; var b = boards()[0]; if(!b) return; var at = b.getBoundingClientRect().height;
+    if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){ e.preventDefault(); gravaAlt(Math.max(260, at + (e.key === 'ArrowUp' ? -40 : 40))); alturaQuadro(); }
+    else if(e.key === 'Home'){ e.preventDefault(); gravaAlt(null); alturaQuadro(); toast('Altura do quadro ajustada à tela'); }
+  });
+
   var NOMES = {quadro:'Quadro', lista:'Lista', gantt:'Gantt', fluxo:'Fluxograma'};
   function botaoVis(){
     var mat = ui.view === 'mat', proc = ui.view === 'proc'; if(!mat && !proc) return;
@@ -21383,10 +21461,12 @@ html[data-r20card="g"] #view .pk-board .mcard .pk-s{font-size:13px}
     var k = el.dataset.r20vis, v = vis(), atual = k === 'mat' ? ui.mMode : ui.procMode, fixa = v[k];
     var seg = function(){ return '<div class="r20-seg" role="group" aria-label="Tamanho do cartão">' + [['p', 'Pequeno'], ['m', 'Médio'], ['g', 'Grande']].map(function(s){ return '<button type="button" data-v="card:' + s[0] + '" aria-pressed="' + ((v.card || 'm') === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>'; };
     abrePop(el, '<div class="r20-pt">Tamanho do cartão</div>' + seg()
+      + '<hr><div class="r20-pt">Altura do quadro</div><div class="r20-seg" role="group" aria-label="Altura do quadro">' + [['auto', 'Ajustar à tela'], ['560', 'Baixa'], ['760', 'Média'], ['1000', 'Alta']].map(function(a){ var on = a[0] === 'auto' ? !v.alt : String(v.alt) === a[0]; return '<button type="button" data-v="alt:' + a[0] + '" aria-pressed="' + on + '">' + a[1] + '</button>'; }).join('') + '</div><div class="r20-nota">Ou arraste a barra embaixo do quadro.</div>'
       + '<hr><div class="r20-pt">Visualização fixa</div>'
       + (atual === fixa ? '<div class="r20-nota">' + I.pin + ' ' + esc(NOMES[atual] || atual) + ' abre sempre que você entra.</div>' : mi('fixar', I.pin, 'Fixar ' + esc(NOMES[atual] || atual) + ' como padrão'))
       + (fixa !== 'quadro' ? mi('quadro', I.pin, 'Voltar a abrir em Quadro') : ''),
       function(val){ var v2 = vis();
+        if(val.indexOf('alt:') === 0){ var a = val.slice(4); gravaAlt(a === 'auto' ? null : +a); alturaQuadro(); toast(a === 'auto' ? 'Altura do quadro ajustada à tela' : 'Altura do quadro mudada'); return; }
         if(val.indexOf('card:') === 0){ v2.card = val.slice(5); gravaVis(v2); aplicaCard(); toast('Cartão ' + {p:'pequeno', m:'médio', g:'grande'}[v2.card]); render(); return; }
         if(val === 'fixar'){ v2[k] = atual; gravaVis(v2); render(); toast((NOMES[atual] || atual) + ' fixado: abre sempre assim'); return; }
         if(val === 'quadro'){ v2[k] = 'quadro'; gravaVis(v2); if(k === 'mat') ui.mMode = 'quadro'; else ui.procMode = 'quadro'; render(); toast('Quadro fixado: abre sempre assim'); } });
