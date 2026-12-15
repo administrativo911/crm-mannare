@@ -7821,16 +7821,26 @@ const matById = id => (S.mats || []).find(m => m.id === id);
 const matCount = m => { let t = 0, f = 0; m.checks.forEach(c => c.itens.forEach(i => { t++; if(i.feito) f++; })); return {t, f}; };
 /* FIX #14: primeira versão de setMatStatus() removida — era código morto (a definição mais abaixo é a que o navegador usa) */
 /* FIX #14: primeira versão de notifyMat() removida — era código morto (a definição mais abaixo é a que o navegador usa) */
-function matCard(m){
-  const c = matCount(m), run = runningOf(m).length;
-  const opts = MAT_ST.map(s => `<option value="${s.k}"${s.k === m.status ? ' selected' : ''}>${s.l}</option>`).join(''); /* UX-R3.4 */
-  return `<article class="mcard" draggable="true" data-mat="${m.id}" tabindex="-1" aria-labelledby="mct-${m.id}">
-    <h3 class="mt" id="mct-${m.id}"><button type="button" class="pk-open">${esc(m.titulo)}</button></h3>
-    <div class="mm">${m.objetivo || m.historico ? `<span title="Tem descrição">${ic('lista', 'sm')}</span>` : ''}<span title="Checklist">${ic('check', 'sm')} ${c.f}/${c.t}</span>${comsPublicos(m.coms).length ? `<span>${ic('comentario', 'sm')} ${comsPublicos(m.coms).length}</span>` : ''}${run ? `<span class="tmr on"><i></i><span ${liveAttr(m)}>${fmtClock(timeTotal(m))}</span></span>` : timeTotal(m) ? `<span>${ic('relogio', 'sm')} ${fmtDur(timeTotal(m))}</span>` : ''}</div>
-    <div class="ptags" style="margin-top:6px">${matVerTag(m)}${ntTag(m)}</div>${matPausaHtml(m) ? `<div class="mm" style="margin-top:4px">${matPausaHtml(m)}</div>` : ''}${m.procId && procById(m.procId) ? `<div class="ptags" style="margin-top:6px"><span class="ctag" title="Processo vinculado">${ic('pasta', 'sm')} ${esc(pcod(procById(m.procId)))}</span>${orgaoTag(procById(m.procId))}</div>` : ''}
-    <div class="pk-strow" data-stop><label class="sr-only" for="mst-${m.id}">Status de ${esc(m.titulo)}</label><select class="pk-st" id="mst-${m.id}" data-matst="${m.id}">${opts}</select></div>
-    <div class="mf">${avsCard(m.resp)}${m.prazo ? `<span class="sub">${ic('relogio', 'sm')} ${dueHtml(m.prazo, m.status === 'entregue')}</span>` : ''}${m.prio !== 'normal' ? `<span class="flag" style="color:${PRIO[m.prio].c}">${ic('bandeira', 'sm')} ${PRIO[m.prio].l}</span>` : ''}</div>
-    <div class="tags" style="margin-top:8px">${tag(m.tipo, '#6666FF')}</div></article>`;
+function matCard(m){   /* MX-CARD: cartão redesenhado (cliente e obra, versões numa linha, barra de etapas, prazo com texto, status no menu ⋯) */
+  const c = matCount(m), run = runningOf(m).length, g = matGrupo(m), tt = timeTotal(m);
+  const opts = MAT_ST.map(s => `<option value="${s.k}"${s.k === m.status ? ' selected' : ''}>${s.l}</option>`).join('');
+  const cli = g.g === 'Sem cliente' ? 'Sem cliente vinculado' : g.g + (g.e ? ' | ' + g.e : '');
+  const pecas = matTrilhas(m).map(t => esc(t.nome) + ' ' + verLbl(trkAt(t))).join(' | ');
+  const pr = m.procId && procById(m.procId), pz = matPausaHtml(m), nc = comsPublicos(m.coms).length;
+  const aviso = m.status === 'validacao' ? `Para ${esc(first(aprovFor(m)))} validar` : '';
+  let pzc = 'mc-pz', pzt;
+  if(m.status === 'entregue'){ pzt = 'Entregue'; pzc += ' ok'; }
+  else if(!m.prazo){ pzt = 'Sem prazo'; pzc += ' none'; }
+  else { const n = diffDays(m.prazo); if(n < 0){ pzt = 'Venceu ' + fmtD(m.prazo); pzc += ' late'; } else if(n === 0){ pzt = 'Hoje'; pzc += ' soon'; } else if(n === 1){ pzt = 'Amanhã'; pzc += ' soon'; } else pzt = n <= 30 ? 'Em ' + n + ' dias' : fmtD(m.prazo); }
+  return `<article class="mcard mc2" draggable="true" data-mat="${m.id}" tabindex="-1" aria-labelledby="mct-${m.id}">
+    <div class="mc-top"><span class="mc-tipo" title="${esc(m.tipo)}">${esc(m.tipo)}</span>${m.prio !== 'normal' ? `<span class="mc-prio" style="color:${PRIO[m.prio].c}">${ic('bandeira', 'sm')} ${PRIO[m.prio].l}</span>` : ''}<details class="mc-menu" data-stop><summary aria-label="Mais ações de ${esc(m.titulo)}">⋯</summary><div class="mc-pop"><label for="mst-${m.id}">Mudar status</label><select class="pk-st" id="mst-${m.id}" data-matst="${m.id}">${opts}</select></div></details></div>
+    <h3 class="mt" id="mct-${m.id}"><button type="button" class="pk-open">${esc(m.titulo || 'Sem título')}</button></h3>
+    <div class="mc-ln mc-cli" title="${esc(cli)}">${ic('pin', 'sm')}<span>${esc(cli)}</span></div>
+    <div class="mc-ln mc-pc">${ic('doc', 'sm')}<span>${pecas}</span>${pr ? `<span class="mc-proc" title="Processo vinculado">${esc(pcod(pr))}</span>` : ''}${ntTag(m)}</div>
+    ${aviso || pz ? `<div class="mc-av">${aviso}${pz}</div>` : ''}
+    ${c.t ? `<div class="mc-pg" title="Checklist: ${c.f} de ${c.t} itens"><span class="mc-bar"><i style="width:${Math.round(c.f * 100 / c.t)}%"></i></span><span>${c.f} de ${c.t}</span></div>` : ''}
+    <div class="mc-ft">${avsCard(m.resp, 3)}<span class="mc-meta">${nc ? `<span title="Comentários">${ic('comentario', 'sm')} ${nc}</span>` : ''}${run ? `<span class="tmr on"><i></i><span ${liveAttr(m)}>${fmtClock(tt)}</span></span>` : ''}<span class="${pzc}">${ic('relogio', 'sm')} ${pzt}</span></span></div>
+  </article>`;
 }
 function renderMats(){
   const q = norm(ui.mq || '');
@@ -11249,7 +11259,7 @@ renderMats = (function(){ return function(){
       return `<div class="mcol" data-mcol="${st.k}"><div class="mh"><h2 class="mst" style="--c:${st.c}" title="${st.l}">${st.l}</h2><span class="sub mcnt">${ms.length}</span></div>
         ${ms.map(matCard).join('')}
         <div class="madd"><input data-madd="${st.k}" placeholder="Novo material" title="Digite o título e aperte Enter" aria-label="Novo material em ${st.l}: digite o título e aperte Enter"></div></div>`; }).join('')}</div><button type="button" class="pk-nav next" aria-label="Ver mais colunas" hidden>›</button></div>
-      <p class="hint" style="margin-top:-24px">Arraste os cartões ou use o seletor de status de cada um. O cronômetro liga em <b>Em elaboração</b> e <b>Ajustes</b>; em <b>Pausado</b> ele para e começa a contar o tempo parado. Ao ir para <b>Validação interna</b>, você escolhe quem valida (sugestão: ${esc(first(aprovMat()))}).</p>`;
+      <p class="hint" style="margin-top:-24px">Arraste os cartões ou mude o status pelo menu ⋯ de cada um. O cronômetro liga em <b>Em elaboração</b> e <b>Ajustes</b>; em <b>Pausado</b> ele para e começa a contar o tempo parado. Ao ir para <b>Validação interna</b>, você escolhe quem valida (sugestão: ${esc(first(aprovMat()))}).</p>`;
   }
   const crumb = !hideT && (ui.mSel || {}).g ? `<div class="crumb"><a class="link" data-mtall>Todos</a> / ${ui.mSel.e ? `<a class="link" data-mtg="${esc(ui.mSel.g)}">${esc(ui.mSel.g)}</a> / <b>${esc(ui.mSel.e)}</b>` : `<b>${esc(ui.mSel.g)}</b>`}</div>` : '';
   const scroll = $('.tree')?.scrollTop || 0;
@@ -21567,6 +21577,143 @@ html[data-r20card="g"] #view .pk-board .mcard .pk-s{font-size:13px}
     if(en) editarNo(no, en, function(nv){ return renomearLista(g, en, nv); }); else editarNo(no, g, function(nv){ return renomearPasta(g, nv); }); }, true);
 
   window.r20 = {renomearPasta:renomearPasta, renomearLista:renomearLista, vis:vis};   /* usado nos testes */
+})();
+</script>
+<style id="mx-css">
+/* MX-CARD | cartão do quadro de Material técnico */
+#view .mcol .mcard.mc2{display:flex!important;flex-direction:column;gap:7px;padding:12px 12px 10px!important;min-width:0}
+#view .mcard.mc2 .mc-top{display:flex;align-items:center;gap:6px;min-width:0}
+#view .mcard.mc2 .mc-tipo{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--mu-info-bg,#EEF0FF);color:var(--mu-info,#1A2BB5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#view .mcard.mc2 .mc-prio{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;white-space:nowrap}
+#view .mcard.mc2 .mc-menu{margin-left:auto;position:relative;z-index:3;flex:none}
+#view .mcard.mc2 .mc-menu summary{list-style:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mu-text-3,#6B6F88);font-weight:800;font-size:16px}
+#view .mcard.mc2 .mc-menu summary::-webkit-details-marker{display:none}
+#view .mcard.mc2 .mc-menu summary:hover,#view .mcard.mc2 .mc-menu[open] summary{background:var(--mu-sunken)}
+#view .mcard.mc2 .mc-pop{position:absolute;right:0;top:36px;z-index:20;width:210px;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--mu-surface,#fff);border:1px solid var(--mu-border,#E3E5EE);border-radius:10px;box-shadow:0 10px 28px rgba(14,16,48,.16)}
+#view .mcard.mc2 .mc-pop label{font-size:12px;font-weight:700;color:var(--mu-text-3,#6B6F88)}
+#view .mcard.mc2 .mc-pop .pk-st{width:100%;min-height:40px;opacity:1!important}
+#view .mcard.mc2 .mt{margin:0!important;font-size:14.5px!important;line-height:1.3!important;text-transform:none!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#view .mcard.mc2 .mc-ln{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.35;color:var(--mu-text-3,#5A5E78);min-width:0}
+#view .mcard.mc2 .mc-ln .ic{flex:none;width:14px;height:14px;margin-top:1px}
+#view .mcard.mc2 .mc-cli span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#view .mcard.mc2 .mc-pc{flex-wrap:wrap;align-items:center;color:var(--mu-text-2,#3D4160)}
+#view .mcard.mc2 .mc-proc{font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--mu-info-bg,#EEF0FF);color:var(--mu-info,#1A2BB5)}
+#view .mcard.mc2 .mc-av{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;font-weight:600;padding:5px 8px;border-radius:7px;background:var(--mu-sunken);color:var(--mu-text-2,#3D4160)}
+#view .mcard.mc2 .mc-pg{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mu-text-3,#5A5E78)}
+#view .mcard.mc2 .mc-bar{flex:1;height:6px;border-radius:3px;background:var(--mu-sunken);overflow:hidden}
+#view .mcard.mc2 .mc-bar i{display:block;height:100%;border-radius:3px;background:var(--azul,#0000FF)}
+#view .mcard.mc2 .mc-ft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--mu-border,#EEF0F5);min-width:0}
+#view .mcard.mc2 .mc-meta{margin-left:auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 8px;font-size:12px;color:var(--mu-text-3,#5A5E78);min-width:0}
+#view .mcard.mc2 .mc-meta>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#view .mcard.mc2 .mc-pz{font-weight:700;padding:2px 8px;border-radius:6px;background:var(--mu-sunken);color:var(--mu-text-2,#3D4160)}
+#view .mcard.mc2 .mc-pz.late{background:var(--mu-err-bg);color:var(--mu-err)}
+#view .mcard.mc2 .mc-pz.soon{background:var(--mu-warn-bg);color:var(--mu-warn)}
+#view .mcard.mc2 .mc-pz.ok{background:var(--mu-ok-bg);color:var(--mu-ok)}
+#view .mcard.mc2 .mc-pz.none{background:transparent;color:var(--mu-text-3,#6B6F88)}
+#view .mcard.mc2 .mc-pz .ic{width:12px;height:12px}
+html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-pg){display:none!important}
+
+/* MX-MAT | janela do material */
+#layer .modal .mleft{overflow-x:hidden!important}
+#layer .modal .mleft .props{grid-template-columns:auto minmax(0,1fr)!important}
+#layer .modal .mleft .props>*{min-width:0}
+#layer .modal .mleft select,#layer .modal .mleft input{max-width:100%}
+#layer .modal .mleft .whopick{display:flex;flex-wrap:wrap;gap:6px}
+#layer .modal .mleft .whopick button:not(.on){opacity:.6}
+#layer .modal .mleft .whopick button:not(.on):hover,#layer .modal .mleft .whopick button:not(.on):focus-visible{opacity:1}
+#layer .mx-sum{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px}
+#layer .mx-cli{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mu-text-3,#5A5E78)}
+#layer .mx-cli .ic{width:15px;height:15px;flex:none}
+#layer .mx-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#layer .mx-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:8px;font-size:13px;font-weight:700;background:var(--mu-sunken);color:var(--mu-text-2,#3D4160);white-space:nowrap}
+#layer .mx-chip>i{width:9px;height:9px;border-radius:50%;display:inline-block}
+#layer .mx-chip.late{background:var(--mu-err-bg);color:var(--mu-err)}
+#layer .mx-chip.soon,#layer .mx-chip.warn{background:var(--mu-warn-bg);color:var(--mu-warn)}
+#layer .mx-chip.ok{background:var(--mu-ok-bg);color:var(--mu-ok)}
+#layer .mx-chip .mx-bar{width:60px;height:6px;border-radius:3px;background:var(--mu-border,#DADCE6);overflow:hidden;display:inline-block}
+#layer .mx-chip .mx-bar i{display:block;height:100%;background:var(--azul,#0000FF)}
+#layer .mx-chip .ic{width:13px;height:13px}
+#layer .mx-sec{border:1px solid var(--mu-border,#E3E5EE);border-radius:12px;padding:16px;margin:0 0 16px;background:var(--mu-surface,#fff)}
+#layer .mx-sec>h2{margin:0 0 12px;font-size:15px;font-weight:800}
+#layer .mx-sec .props{margin:0!important}
+#layer .mx-sec>label.f:last-of-type,#layer .mx-sec .fields{margin-bottom:0!important}
+#layer .mleft .sect.mx-dados{margin-bottom:16px}
+#layer .mhead .mx-menu{position:relative}
+#layer .mhead .mx-menu summary{list-style:none;width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;font-size:18px;color:var(--mu-text-3,#5A5E78)}
+#layer .mhead .mx-menu summary::-webkit-details-marker{display:none}
+#layer .mhead .mx-menu summary:hover,#layer .mhead .mx-menu[open] summary{background:var(--mu-sunken)}
+#layer .mhead .mx-pop{position:absolute;right:0;top:40px;z-index:30;min-width:190px;padding:6px;background:var(--mu-surface,#fff);border:1px solid var(--mu-border,#E3E5EE);border-radius:10px;box-shadow:0 10px 28px rgba(14,16,48,.16)}
+#layer .mhead .mx-pop .mx-del{width:100%;justify-content:flex-start;color:var(--mu-err);background:transparent;border:0;min-height:40px}
+#layer .mhead .mx-pop .mx-del:hover{background:var(--mu-err-bg)}
+#layer .mhead .mx-tchip{display:inline-flex;align-items:center;gap:6px}
+#layer .mx-sec .ckl{background:transparent!important;border:0!important;padding:0!important;margin:0 0 12px!important}
+#layer .mx-sec .ckh{background:transparent!important;padding:6px 0!important;margin:0!important}
+#layer .mx-sec .cki{display:flex!important;align-items:center;gap:10px;min-height:44px;padding:4px 0!important;border-top:1px solid var(--mu-border,#EEF0F5)!important;background:transparent!important}
+#layer .mx-sec .cki .ckt{flex:1;min-width:0}
+#layer .mx-sec .cki select{flex:none;width:auto;max-width:150px;height:32px;font-size:12.5px;border-radius:7px}
+#layer .mx-sec .cki .x{opacity:0}
+#layer .mx-sec .cki:hover .x,#layer .mx-sec .cki .x:focus-visible{opacity:1}
+#layer .mx-sec .cki.add{border-top:0!important}
+@media (hover:none){#layer .mx-sec .cki .x{opacity:1}}
+</style>
+<script id="mx-js">
+/* MX-MAT | janela do material: resumo no topo, seções na ordem de uso, Excluir no menu ⋯, sem corte lateral */
+(function(){
+  if(typeof renderMat !== 'function') return;
+  const CXL = {baixa:'baixa', media:'média', alta:'alta'};
+  function topo(el, L){ while(el && el.parentElement !== L) el = el.parentElement; return el; }
+  function secao(L, titulo, nodes){ nodes = nodes.filter(Boolean); if(!nodes.length) return null; const s = document.createElement('section'); s.className = 'mx-sec';
+    if(titulo){ const h = document.createElement('h2'); h.textContent = titulo; s.appendChild(h); } nodes.forEach(n => s.appendChild(n)); L.appendChild(s); return s; }
+  function prazoChip(m){
+    if(m.status === 'entregue') return '<span class="mx-chip ok">Entregue</span>';
+    if(!m.prazo) return '<span class="mx-chip">Sem prazo</span>';
+    const n = diffDays(m.prazo);
+    if(n < 0) return `<span class="mx-chip late">${ic('relogio', 'sm')} Venceu ${fmtD(m.prazo)} | ${-n} ${n === -1 ? 'dia' : 'dias'} de atraso</span>`;
+    if(n <= 1) return `<span class="mx-chip soon">${ic('relogio', 'sm')} ${n === 0 ? 'Vence hoje' : 'Vence amanhã'}</span>`;
+    return `<span class="mx-chip">${ic('relogio', 'sm')} ${fmtD(m.prazo)} | em ${n} dias</span>`;
+  }
+  function decorar(){
+    const m = matById(ui.mat); if(!m) return; const L = $('#layer .mleft'); if(!L) return; const head = $('#layer .mhead');
+    /* Excluir vai para o menu ⋯ */
+    const del = head && head.querySelector('[data-matdel]');
+    if(del && !head.querySelector('.mx-menu')){ const d = document.createElement('details'); d.className = 'mx-menu'; d.innerHTML = '<summary aria-label="Mais ações">⋯</summary><div class="mx-pop"></div>';
+      del.parentNode.insertBefore(d, del); d.querySelector('.mx-pop').appendChild(del); del.className = 'btn sm mx-del'; del.textContent = 'Excluir material'; }
+    /* cronômetro vira botão no topo */
+    const tbox = L.querySelector('.timebox');
+    if(tbox && head && !head.querySelector('[data-mxtime]')){ const menu = head.querySelector('.mx-menu') || head.querySelector('[data-tclose]');
+      menu.insertAdjacentHTML('beforebegin', `<button type="button" class="btn sm mx-tchip" data-mxtime title="Ver o tempo registrado">${ic('relogio', 'sm')} ${fmtClock(timeTotal(m))}</button>`); }
+    /* resumo abaixo do título */
+    const tt = $('.ttitle', L);
+    if(tt && !L.querySelector('.mx-sum')){
+      const g = matGrupo(m), c = matCount(m), st = MS[m.status];
+      const cli = g.g === 'Sem cliente' ? 'Sem cliente vinculado' : [g.g, g.e, (m.dados || {}).municipio].filter(Boolean).map(esc).join(' | ');
+      const cx = m.complexidade && CXL[m.complexidade] ? `<span class="mx-chip">Complexidade ${CXL[m.complexidade]}</span>` : '<span class="mx-chip warn">Complexidade a definir</span>';
+      tt.insertAdjacentHTML('afterend', `<div class="mx-sum"><div class="mx-cli">${ic('pin', 'sm')}<span>${cli}</span></div>
+        <div class="mx-chips"><span class="mx-chip" style="background:${st.bg};color:#16182B"><i style="background:${st.c}"></i>${st.l}</span>${prazoChip(m)}
+        <span class="mx-chip">Prioridade ${esc(PRIO[m.prio].l.toLowerCase())}</span>${cx}
+        ${c.t ? `<span class="mx-chip">${c.f} de ${c.t} itens <span class="mx-bar"><i style="width:${Math.round(c.f * 100 / c.t)}%"></i></span></span>` : ''}${avsCard(m.resp, 4)}</div></div>`);
+    }
+    if((ui.mtab || 'dados') !== 'dados') return;
+    L.querySelectorAll('select[data-mckr] option[value=""]').forEach(o => { o.textContent = 'Sem responsável'; });
+    /* seções na ordem de uso */
+    const props = $('.props', L), ver = $('.verbox', L);
+    const dadosH = [...L.querySelectorAll('.sect h3')].find(h => /Dados do processo/.test(h.textContent));
+    const dados = dadosH ? topo(dadosH, L) : null; if(dadosH){ dadosH.textContent = 'Cliente e imóvel'; dados.classList.add('mx-dados'); }
+    const obj = topo(L.querySelector('[data-mf="objetivo"]'), L), hist = topo(L.querySelector('[data-mf="historico"]'), L), links = topo(L.querySelector('[data-mf="pasta"]'), L);
+    const ckls = [...L.querySelectorAll('.ckl')].map(x => topo(x, L)), ckHead = ckls.length ? ckls[0].previousElementSibling : null, ckNew = topo(L.querySelector('#mckNew'), L);
+    const tempo = tbox ? topo(tbox, L) : null;
+    secao(L, 'Distribuição', [props && topo(props, L)]);
+    if(dados) L.appendChild(dados);
+    secao(L, '', [ckHead].concat(ckls, [ckNew]));
+    if(ver) L.appendChild(topo(ver, L));
+    secao(L, 'Objetivo e arquivos', [obj, hist, links]);
+    if(tempo) L.appendChild(tempo);
+  }
+  renderMat = (function(base){ return function(){ base.apply(this, arguments); try{ decorar(); }catch(err){ console.warn('[mx] janela do material', err); } }; })(renderMat);
+  document.addEventListener('click', function(e){
+    const t = e.target.closest && e.target.closest('[data-mxtime]'); if(t){ e.stopPropagation(); const b = document.querySelector('#layer .timebox'); if(b) b.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+    document.querySelectorAll('details.mc-menu[open], details.mx-menu[open]').forEach(d => { if(!d.contains(e.target)) d.removeAttribute('open'); });
+  }, true);
 })();
 </script>
 </body>
