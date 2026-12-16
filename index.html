@@ -4541,7 +4541,8 @@ label:has(> #gq:focus-visible){box-shadow:var(--mu-focus)!important;border-color
 .cert-res span{padding:3px 10px;border-radius:var(--mu-r-pill);font:600 var(--mu-fs-1)/1.6 var(--mu-font);background:var(--mu-sunken);color:var(--mu-text-2)}
 .cert-res .venc{background:var(--mu-err-bg);color:var(--mu-err)}.cert-res .alerta{background:var(--mu-warn-bg);color:var(--mu-warn)}.cert-res .ok{background:var(--mu-ok-bg);color:var(--mu-ok)}
 .cert-blk{padding:0;overflow:auto}
-table.atable.cert-t{min-width:640px}
+table.atable.cert-t{min-width:740px}
+.cert-t input.cert-pz{width:84px;font-variant-numeric:tabular-nums}
 table.atable.cert-t td{vertical-align:middle}
 .cert-t input{width:100%;min-width:0;height:34px;padding:0 8px;font-size:13px}
 .cert-t td.cert-n{font-weight:600;color:var(--mu-text);overflow-wrap:anywhere}
@@ -6528,6 +6529,9 @@ const avsCard = (ids, max) => { max = max || 4;   /* FIX-01: nos cartões e na l
     + (nomes ? `<span class="sr-only">Equipe: ${esc(nomes)}</span>` : '');
 };
 /* UX-D1: controle de validade das certidões do processo (p.certidoes = [{id, nome, validade, link}]) */
+/* UX-D39: campo opcional prazo (dias corridos): validade = emissão + prazo */
+const certCalc = (emissao, prazo) => emissao && +prazo > 0 ? addDays(emissao, Math.round(+prazo)) : '';
+const certDias = (a, b) => a && b ? Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5) : '';
 const CERT_ALERTA = 15; /* dias antes do vencimento em que a certidão fica em alerta */
 const CERT_SUG = ['CND Federal (Receita/PGFN)', 'CND Estadual', 'CND Municipal', 'CNDT Trabalhista', 'CRF (FGTS)', 'Certidão de inteiro teor da matrícula', 'Certidão de ônus reais', 'Certidão negativa de débitos ambientais'];
 function certSt(c){ if(!c.validade) return 'sem'; const d = diffDays(c.validade); return d < 0 ? 'venc' : d <= CERT_ALERTA ? 'alerta' : 'ok'; }
@@ -6542,13 +6546,14 @@ function certHtml(p){
   const cs = [...(p.certidoes || [])].sort((x, y) => (x.validade || '9999').localeCompare(y.validade || '9999')), n = k => cs.filter(c => certSt(c) === k).length;
   const linha = c => { const st = certSt(c); return `<tr class="nohover cert-r ${st}"><td class="cert-n">${/^https?:/.test(c.link || '') ? `<a class="link" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.nome)} ↗</a>` : esc(c.nome)}</td>
       <td><label><span class="sr-only">Emissão de ${esc(c.nome)}</span><input type="date" data-certemi="${c.id}" value="${esc(c.emissao || '')}"></label></td>
+      <td><label><span class="sr-only">Prazo de validade de ${esc(c.nome)}, em dias corridos</span><input type="number" min="1" max="3650" inputmode="numeric" class="cert-pz" data-certpz="${c.id}" value="${esc(c.prazo || '')}" placeholder="dias" title="Prazo de validade em dias corridos: a validade é calculada a partir da emissão"></label></td>
       <td><label><span class="sr-only">Validade de ${esc(c.nome)}</span><input type="date" data-certval="${c.id}" value="${esc(c.validade || '')}" title="Renovou? Troque a validade aqui"></label></td>
       <td><span class="cert-st ${st}">${certTxt(c)}</span></td><td class="facts"><button type="button" class="x" data-certdel="${c.id}" aria-label="Remover ${esc(c.nome)}">✕</button></td></tr>`; };
-  return `<div class="cert-tab"><p class="sub cert-dica">Cadastre as certidões do processo com a data de emissão e a validade. A certidão fica em alerta ${CERT_ALERTA} dias antes de vencer e o aviso aparece no cartão do processo. Renovou? Troque as datas na própria linha.</p>
+  return `<div class="cert-tab"><p class="sub cert-dica">Cadastre as certidões do processo com a data de emissão e o prazo em dias corridos: a validade é calculada sozinha (ou informe a validade direto). A certidão fica em alerta ${CERT_ALERTA} dias antes de vencer e o aviso aparece no cartão do processo. Renovou? Troque as datas na própria linha.</p>
     ${cs.length ? `<div class="cert-res">${n('venc') ? `<span class="venc">${n('venc')} vencida${n('venc') > 1 ? 's' : ''}</span>` : ''}${n('alerta') ? `<span class="alerta">${n('alerta')} vence${n('alerta') > 1 ? 'm' : ''} em até ${CERT_ALERTA} dias</span>` : ''}${n('ok') ? `<span class="ok">${n('ok')} em dia</span>` : ''}${n('sem') ? `<span class="sem">${n('sem')} sem validade</span>` : ''}</div>` : ''}
-    <div class="blk cert-blk"><table class="atable cert-t"><thead><tr><th>Certidão</th><th>Emissão</th><th>Validade</th><th>Situação</th><th class="facts"><span class="sr-only">Remover</span></th></tr></thead><tbody>
-      ${cs.map(linha).join('') || '<tr class="nohover"><td colspan="5" class="empty">Nenhuma certidão cadastrada.</td></tr>'}
-      <tr class="nohover cert-add"><td><input list="dlCert" data-certf="nome" placeholder="Nova certidão (ex.: CND Federal)" aria-label="Nome da nova certidão"></td><td><input type="date" data-certf="emissao" aria-label="Emissão da nova certidão"></td><td><input type="date" data-certf="validade" aria-label="Validade da nova certidão"></td>
+    <div class="blk cert-blk"><table class="atable cert-t"><thead><tr><th>Certidão</th><th>Emissão</th><th>Prazo (dias)</th><th>Validade</th><th>Situação</th><th class="facts"><span class="sr-only">Remover</span></th></tr></thead><tbody>
+      ${cs.map(linha).join('') || '<tr class="nohover"><td colspan="6" class="empty">Nenhuma certidão cadastrada.</td></tr>'}
+      <tr class="nohover cert-add"><td><input list="dlCert" data-certf="nome" placeholder="Nova certidão (ex.: CND Federal)" aria-label="Nome da nova certidão"></td><td><input type="date" data-certf="emissao" aria-label="Emissão da nova certidão"></td><td><input type="number" min="1" max="3650" inputmode="numeric" class="cert-pz" data-certf="prazo" placeholder="dias" aria-label="Prazo de validade da nova certidão, em dias corridos"></td><td><input type="date" data-certf="validade" aria-label="Validade da nova certidão (calculada pela emissão e o prazo)"></td>
         <td><input type="url" data-certf="link" placeholder="Link do PDF (opcional)" aria-label="Link do PDF"></td><td class="facts"><button type="button" class="btn sm primary" data-certsave>Adicionar</button></td></tr></tbody></table>
       <datalist id="dlCert">${CERT_SUG.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div></div>`; }
 /* Título do cartão no padrão do ClickUp:
@@ -10213,9 +10218,22 @@ function respPopHtml(p, rs){
 function fichaCheia(){ try{ return localStorage.getItem('mannare.fichaCheia') === '1'; }catch(_){ return false; } }
 document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('#drawer [data-certemi]'); if(!el) return; const p = ui.drawer && procById(ui.drawer.id), c = p && (p.certidoes || []).find(x => x.id === el.dataset.certemi); if(!c) return;
   if(el.value && c.validade && c.validade < el.value){ toast('A emissão não pode ser depois da validade'); el.value = c.emissao || ''; return; }
-  const ant = c.emissao; c.emissao = el.value; logP(p, `alterou a emissão da certidão “${c.nome}”: ${ant ? fmtD(ant) : '—'} → ${el.value ? fmtD(el.value) : '—'}`); save(); renderDrawer(); toast('Emissão atualizada'); });
+  const nv = c.prazo ? certCalc(el.value, c.prazo) : '';
+  if(!nv && el.value && c.validade && c.validade < el.value){ toast('A emissão não pode ser depois da validade'); el.value = c.emissao || ''; return; }
+  const ant = c.emissao, antV = c.validade; c.emissao = el.value; if(nv) c.validade = nv;
+  logP(p, `alterou a emissão da certidão “${c.nome}”: ${ant ? fmtD(ant) : '—'} → ${el.value ? fmtD(el.value) : '—'}${nv && nv !== antV ? ` (validade ${antV ? fmtD(antV) + ' → ' : ''}${fmtD(nv)}, prazo de ${c.prazo} dias)` : ''}`); save(); render(); renderDrawer(); toast(nv ? 'Emissão atualizada | validade ' + fmtD(nv) : 'Emissão atualizada'); });
+/* UX-D39: prazo em dias corridos de uma certidão existente */
+document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('#drawer [data-certpz]'); if(!el) return; const p = ui.drawer && procById(ui.drawer.id), c = p && (p.certidoes || []).find(x => x.id === el.dataset.certpz); if(!c) return;
+  const n = Math.round(+el.value); if(el.value !== '' && !(n > 0 && n <= 3650)){ toast('Informe o prazo em dias (de 1 a 3650)'); el.value = c.prazo || ''; return; }
+  if(el.value === ''){ delete c.prazo; logP(p, `tirou o prazo da certidão “${c.nome}”`); save(); renderDrawer(); return; }
+  c.prazo = n; const nv = certCalc(c.emissao, n), antV = c.validade; if(nv) c.validade = nv;
+  logP(p, `definiu o prazo da certidão “${c.nome}”: ${n} dias corridos${nv ? ` (validade ${antV && antV !== nv ? fmtD(antV) + ' → ' : ''}${fmtD(nv)})` : ''}`); save(); render(); renderDrawer();
+  toast(nv ? 'Validade calculada: ' + fmtD(nv) : 'Prazo salvo. Informe a emissão para calcular a validade'); });
+/* UX-D39: na linha nova, a validade aparece enquanto você digita */
+document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('#drawer [data-certf="emissao"], #drawer [data-certf="prazo"]'); if(!el) return;
+  const q = k => $('#drawer [data-certf="' + k + '"]'), v = certCalc((q('emissao') || {}).value, (q('prazo') || {}).value), val = q('validade'); if(v && val){ val.value = v; val.dataset.auto = '1'; } });
 document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('#drawer [data-certval]'); if(!el) return; const p = ui.drawer && procById(ui.drawer.id), c = p && (p.certidoes || []).find(x => x.id === el.dataset.certval); if(!c || !el.value) return;
-  const ant = c.validade; c.validade = el.value; logP(p, `renovou a certidão “${c.nome}”: validade ${ant ? fmtD(ant) + ' → ' : ''}${fmtD(el.value)}`); save(); render(); renderDrawer(); toast('Validade atualizada'); });
+  const ant = c.validade; c.validade = el.value; if(c.prazo && c.emissao){ const d = certDias(c.emissao, el.value); if(d > 0) c.prazo = d; else delete c.prazo; } logP(p, `renovou a certidão “${c.nome}”: validade ${ant ? fmtD(ant) + ' → ' : ''}${fmtD(el.value)}`); save(); render(); renderDrawer(); toast('Validade atualizada'); });
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.closest && e.target.closest('#drawer [data-certf]')){ e.preventDefault(); const b = $('#drawer [data-certsave]'); if(b) b.click(); } });
 function procEditClick(tg){
   let el;
@@ -10229,9 +10247,12 @@ function procEditClick(tg){
   if(tg.closest('[data-certadd]')){ ui.certAdd = ui.drawer && ui.drawer.id; renderDrawer(); setTimeout(() => { const i = $('#drawer [data-certf="nome"]'); if(i) i.focus(); }, 0); return true; }
   if(tg.closest('[data-certcancel]')){ ui.certAdd = null; renderDrawer(); return true; }
   if(tg.closest('[data-certsave]')){ const p = ui.drawer && procById(ui.drawer.id); if(!p) return true; const v = k => (($('#drawer [data-certf="' + k + '"]') || {}).value || '').trim();
-    const nome = v('nome'), emissao = v('emissao'), validade = v('validade'), link = v('link');
+    const nome = v('nome'), emissao = v('emissao'), pzTxt = v('prazo'), prazo = pzTxt ? Math.round(+pzTxt) : 0, link = v('link');
+    if(pzTxt && !(prazo > 0 && prazo <= 3650)){ avisoCampo($('#drawer [data-certf="prazo"]'), 'Informe o prazo em dias (de 1 a 3650)'); return true; }
+    const validade = v('validade') || certCalc(emissao, prazo);
+    if(prazo && !emissao && !v('validade')){ avisoCampo($('#drawer [data-certf="emissao"]'), 'Informe a emissão para calcular a validade'); return true; }
     if(!nome){ avisoCampo($('#drawer [data-certf="nome"]'), 'Informe o nome da certidão'); return true; } if(!validade){ avisoCampo($('#drawer [data-certf="validade"]'), 'Informe a validade'); return true; } if(emissao && validade < emissao){ toast('A validade não pode ser antes da emissão'); return true; } if(link && !/^https?:\/\//i.test(link)){ toast('O link precisa começar com https://'); return true; }
-    (p.certidoes = p.certidoes || []).push({id:uid(), nome, emissao, validade, link, por:me, em:nowISO()}); logP(p, `cadastrou a certidão “${nome}” (${emissao ? 'emissão ' + fmtD(emissao) + ', ' : ''}validade ${fmtD(validade)})`);
+    (p.certidoes = p.certidoes || []).push(Object.assign({id:uid(), nome, emissao, validade, link, por:me, em:nowISO()}, prazo ? {prazo} : {})); logP(p, `cadastrou a certidão “${nome}” (${emissao ? 'emissão ' + fmtD(emissao) + ', ' : ''}${prazo ? 'prazo de ' + prazo + ' dias, ' : ''}validade ${fmtD(validade)})`);
     ui.certAdd = null; save(); render(); renderDrawer(); setTimeout(() => { const i = $('#drawer [data-certf="nome"]'); if(i) i.focus(); }, 0); toast('Certidão cadastrada'); return true; }
   if((el = tg.closest('[data-certdel]'))){ const p = ui.drawer && procById(ui.drawer.id), c = p && (p.certidoes || []).find(x => x.id === el.dataset.certdel); if(!c) return true;
     if(!confirm(`Remover a certidão “${c.nome}” deste processo?`)) return true; p.certidoes = p.certidoes.filter(x => x !== c); logP(p, `removeu a certidão “${c.nome}”`); save(); render(); renderDrawer(); return true; }
