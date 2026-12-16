@@ -14079,8 +14079,16 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       (p.log || []).forEach(function(l){ if(l.por !== me && l.em > lim) out.push({id:'lp' + p.id + l.em, procId:p.id, txt:'<b>' + esc(first(l.por)) + '</b> ' + esc(l.txt), em:l.em, por:l.por, lida:l.em <= visto(), _outro:true}); });
       (p.tarefas || []).forEach(function(t){ (t.log || []).forEach(function(l){ if(l.por !== me && l.em > lim) out.push({id:'lt' + t.id + l.em, procId:p.id, taskId:t.id, txt:'<b>' + esc(first(l.por)) + '</b> ' + esc(l.txt) + ' <span class="ibx-ctx">em ' + esc(t.titulo) + '</span>', em:l.em, por:l.por, lida:l.em <= visto(), _outro:true}); }); });
     });
-    return out;
+    /* UX-D41: "Limpar" no Acompanhando: esconde o que já foi limpo; novidade depois disso volta a aparecer */
+    var lp = limpos();
+    return out.filter(function(n){ var k = chave(n), ate = lp[k] && lp[k] > (lp._todos || '') ? lp[k] : lp._todos || ''; return !ate || n.em > ate; })
+      .map(function(n){ var li = (lidosO()[chave(n)] || ''); if(li && n.em <= li) n.lida = true; return n; });
   }
+  function limpos(){ return ((S.cfg.inboxLimpo || {})[me]) || {}; }
+  function lidosO(){ return ((S.cfg.inboxLidoO || {})[me]) || {}; }
+  function marcaO(campo, k, ate){ S.cfg[campo] = S.cfg[campo] || {}; var m = S.cfg[campo][me] = Object.assign({}, S.cfg[campo][me] || {}); m[k] = ate;
+    var lim = new Date(Date.now() - 31 * DIA).toISOString(); Object.keys(m).forEach(function(x){ if(x !== '_todos' && m[x] < lim) delete m[x]; }); }   /* guarda só o último mês */
+  function ultimoO(k){ return atividadeOutro().filter(function(n){ return chave(n) === k; }).reduce(function(a, n){ return n.em > a ? n.em : a; }, ''); }
   function grupos(tab){
     var lista = tab === 'outro' ? atividadeOutro() : notifsDaAba(tab), mapa = {};
     lista.forEach(function(n){ var k = chave(n); (mapa[k] = mapa[k] || []).push(n); });
@@ -14123,7 +14131,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
         : '<button class="ibx-act" data-ibxunread="' + g.k + '" aria-label="Marcar como não lida" title="Marcar como não lida">' + ICO.mail + '</button>';
       var acoes = t === 'removidas'
         ? '<button class="ibx-clear" data-ibxrestore="' + g.k + '">' + ICO.restore + ' Restaurar</button>'
-        : t === 'outro' ? '<button class="ibx-clear" data-ibx="' + g.k + '">Abrir</button>'
+        : t === 'outro' ? '<button class="ibx-act" data-ibx="' + g.k + '" aria-label="Abrir" title="Abrir">' + ICO.open + '</button>'
+          + (g.un ? '<button class="ibx-act" data-ibxoread="' + g.k + '" aria-label="Marcar como vista" title="Marcar como vista">' + ICO.mailOpen + '</button>' : '')
+          + '<button class="ibx-clear" data-ibxolimpa="' + g.k + '" aria-label="Limpar (tirar da lista até ter novidade)">' + ICO.check + ' Limpar</button>'
         : '<button class="ibx-act" data-ibx="' + g.k + '" aria-label="Abrir" title="Abrir">' + ICO.open + '</button>'
           + envelope
           + (t === 'tarde' ? '<button class="ibx-act" data-ibxnow="' + g.k + '" aria-label="Trazer de volta agora" title="Trazer de volta agora">' + ICO.back + '</button>'
@@ -14143,7 +14153,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     $('#view').innerHTML =
       '<div class="pagehead"><div><h1>Caixa de entrada</h1><p>Menções, comentários, atribuições e novidades dos seus processos.</p></div><span class="spacer"></span>'
       + (t === 'principal' ? '<button class="btn" data-ibxreadall>' + ICO.check + ' Marcar tudo como lido</button><button class="btn" data-ibxclear>' + ICO.trash + ' Limpar lidas</button>' : '')
-      + (t === 'outro' ? '<button class="btn" data-ibxseen>' + ICO.check + ' Marcar tudo como visto</button>' : '') + '</div>'
+      + (t === 'outro' ? '<button class="btn" data-ibxseen>' + ICO.check + ' Marcar tudo como visto</button><button class="btn" data-ibxolimpatudo>' + ICO.trash + ' Limpar tudo</button>' : '') + '</div>'
       + '<div class="ibx-card"><div class="tabs ibx-tabs">'
       + aba('principal', 'Principal', nP ? nP + ' não lido(s)' : 'em dia') + aba('outro', 'Acompanhando', nO ? nO + ' com novidade' : '') + aba('tarde', 'Mais tarde', nT ? nT + ' adiada(s)' : '') + aba('removidas', 'Removidas', '')
       + '</div><div class="ibx-tools"><label class="minis ibx-q">' + ic('busca', 'sm') + '<input id="ibxq" placeholder="Buscar na caixa de entrada" value="' + esc(ui.ibx.q || '') + '" aria-label="Buscar na caixa de entrada"></label>'
@@ -14170,7 +14180,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   /* ---------- ações ---------- */
   function dosGrupo(k){ return S.notifs.filter(function(n){ return n.para === me && chave(n) === k; }); }
   function abrir(k){
-    if(ui.ibx.tab === 'outro'){ var go = atividadeOutro().filter(function(n){ return chave(n) === k; }).sort(function(a, b){ return b.em.localeCompare(a.em); })[0]; return go ? navegar(go) : null; }
+    if(ui.ibx.tab === 'outro'){ var go = atividadeOutro().filter(function(n){ return chave(n) === k; }).sort(function(a, b){ return b.em.localeCompare(a.em); })[0]; if(go){ marcaO('inboxLidoO', k, go.em); save(); } return go ? navegar(go) : null; }
     var ns = dosGrupo(k).filter(function(n){ return ui.ibx.tab === 'removidas' ? n.removida : !n.removida; }).sort(function(a, b){ return b.em.localeCompare(a.em); });
     ns.forEach(function(n){ n.lida = true; }); save(); if(ns[0]) navegar(ns[0]);
   }
@@ -14203,6 +14213,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     if((el = tg.closest('[data-ibxrestore]'))){ e.stopPropagation(); dosGrupo(el.dataset.ibxrestore).forEach(function(n){ delete n.removida; }); save(); render(); toast('Restaurada'); return; }
     if(tg.closest('[data-ibxreadall]')){ e.stopPropagation(); notifsDaAba('principal').forEach(function(n){ n.lida = true; }); save(); render(); return; }
     if(tg.closest('[data-ibxclear]')){ e.stopPropagation(); notifsDaAba('principal').forEach(function(n){ if(n.lida) n.removida = true; }); save(); render(); toast('Lidas movidas para Removidas'); return; }
+    if((el = tg.closest('[data-ibxolimpa]'))){ e.stopPropagation(); var u0 = ultimoO(el.dataset.ibxolimpa); if(u0){ marcaO('inboxLimpo', el.dataset.ibxolimpa, u0); save(); } render(); toast('Limpo. Volta a aparecer se tiver novidade'); return; }
+    if((el = tg.closest('[data-ibxoread]'))){ e.stopPropagation(); var u1 = ultimoO(el.dataset.ibxoread); if(u1){ marcaO('inboxLidoO', el.dataset.ibxoread, u1); save(); } render(); return; }
+    if(tg.closest('[data-ibxolimpatudo]')){ e.stopPropagation(); var ag = new Date().toISOString(); S.cfg.inboxLimpo = S.cfg.inboxLimpo || {}; S.cfg.inboxLimpo[me] = {_todos:ag}; S.cfg.inboxVisto = S.cfg.inboxVisto || {}; S.cfg.inboxVisto[me] = ag; save(); render(); toast('Acompanhando limpo'); return; }
     if(tg.closest('[data-ibxseen]')){ e.stopPropagation(); S.cfg.inboxVisto = S.cfg.inboxVisto || {}; S.cfg.inboxVisto[me] = new Date().toISOString(); save(); render(); return; }
     if((el = tg.closest('[data-ibx]'))){ e.stopPropagation(); abrir(el.dataset.ibx); return; }
   }, true);
