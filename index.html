@@ -21737,5 +21737,42 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }, true);
 })();
 </script>
+<script id="mannare-acomp-avisos">
+/* ===== UX-D40 | avisos do "Acompanhando" =====
+   Quando alguém registra uma atividade num processo (ou numa tarefa dele), as outras pessoas que participam
+   do processo recebem uma notificação: sino, Caixa de entrada e aviso no celular/computador (push).
+   Sem e-mail. Atividades seguidas da mesma pessoa no mesmo processo viram um aviso só (30 min).
+   Campos novos e opcionais na notificação: acomp, por, qt. */
+(function(){
+  if(typeof S === 'undefined' || typeof logP !== 'function' || typeof logT !== 'function') return;
+  var JANELA = 30 * 60e3, fila = [], agendado = false;
+  function participantes(p){
+    var ids = [].concat(typeof people === 'function' ? people(p) : [p.resp], p.respExtra || []), out = [];
+    ids.forEach(function(id){ (typeof membrosDe === 'function' ? membrosDe(id) : [id]).forEach(function(x){ x = String(x || '').toLowerCase(); if(x && x !== String(me).toLowerCase() && U[x] && !U[x].inativo && out.indexOf(x) < 0) out.push(x); }); });
+    return out;
+  }
+  function procDaTarefa(t){ return (S.procs || []).find(function(p){ return (p.tarefas || []).indexOf(t) >= 0; }); }
+  function enfileirar(p, t, txt){ if(!p || !txt || !me) return; fila.push({p:p, t:t, txt:String(txt), em:Date.now()}); if(!agendado){ agendado = true; setTimeout(despachar, 0); } }
+  function despachar(){
+    agendado = false; var lote = fila.splice(0), mudou = false;
+    lote.forEach(function(ev){
+      var p = ev.p; if(!procById(p.id)) return;
+      participantes(p).forEach(function(para){
+        /* a ação já gerou um aviso direto para essa pessoa (menção, atribuição...): não repete */
+        var direto = S.notifs.some(function(n){ return !n.acomp && n.para === para && n.procId === p.id && Date.now() - new Date(n.em).getTime() < 8000; });
+        if(direto) return;
+        var txt = '<b>' + esc(first(me)) + '</b> ' + esc(ev.txt) + (ev.t ? ' <span class="ibx-ctx">em ' + esc(ev.t.titulo || 'tarefa') + '</span>' : '');
+        var ant = S.notifs.find(function(n){ return n.acomp && n.para === para && n.procId === p.id && n.por === me && !n.lida && !n.removida && Date.now() - new Date(n.em).getTime() < JANELA; });
+        if(ant){ ant.qt = (ant.qt || 1) + 1; ant.txt = txt + ' <span class="ibx-ctx">e mais ' + (ant.qt - 1) + ' atualizaç' + (ant.qt - 1 === 1 ? 'ão' : 'ões') + '</span>'; ant.em = nowISO(); ant.taskId = ev.t ? ev.t.id : null; }
+        else S.notifs.unshift({id:uid(), para:para, txt:txt, procId:p.id, taskId:ev.t ? ev.t.id : null, em:nowISO(), lida:false, acomp:true, por:me});
+        mudou = true;
+      });
+    });
+    if(mudou) save();
+  }
+  logP = (function(base){ return function(p, txt){ var r = base.apply(this, arguments); try{ if(p && p.tarefas) enfileirar(p, null, txt); }catch(_){} return r; }; })(logP);
+  logT = (function(base){ return function(t, txt){ var r = base.apply(this, arguments); try{ var p = t && procDaTarefa(t); if(p) enfileirar(p, t, txt); }catch(_){} return r; }; })(logT);
+})();
+</script>
 </body>
 </html>
