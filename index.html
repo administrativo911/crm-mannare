@@ -11410,10 +11410,10 @@ const matsDoProc = p => (S.mats || []).filter(m => m.procId === p.id);
 function matProcHtml(p){
   const ms = matsDoProc(p), livres = (S.mats || []).filter(m => m.procId !== p.id);
   return `<div class="sect" style="padding:0;overflow:hidden">${ms.map(m => { const c = matCount(m), st = MS[m.status];
-      return `<div class="vrow mrow" data-mat="${m.id}"><span class="mst" style="--c:${st.c}">${st.l}</span><div style="flex:1;min-width:0"><b>${esc(m.titulo || m.codigo)}</b><div class="sub">${esc(m.codigo)} | ${esc(m.tipo)} | checklist ${c.f}/${c.t}${m.status === 'revisao' && m.pausa && m.pausa.ini ? ' | pausado' : ''}</div></div>${avs(m.resp)}<span style="min-width:60px;text-align:right">${dueHtml(m.prazo, m.status === 'entregue')}</span><button class="x" data-matunlink="${m.id}" title="Desvincular do processo">✕</button></div>`; }).join('') || '<div class="sub" style="padding:14px">Nenhum material técnico vinculado.</div>'}</div>
+      return `<div class="vrow mrow" data-mat="${m.id}"><span class="mst" style="--c:${st.c}">${st.l}</span><div style="flex:1;min-width:0"><b>${esc(matTitulo(m))}</b><div class="sub">${esc(m.codigo)} | checklist ${c.f}/${c.t}${m.status === 'revisao' && m.pausa && m.pausa.ini ? ' | pausado' : ''}</div></div>${avs(m.resp)}<span style="min-width:60px;text-align:right">${dueHtml(m.prazo, m.status === 'entregue')}</span><button class="x" data-matunlink="${m.id}" title="Desvincular do processo">✕</button></div>`; }).join('') || '<div class="sub" style="padding:14px">Nenhum material técnico vinculado.</div>'}</div>
     <div class="sect"><h3>Vincular</h3>
       <div class="vadd"><input class="inp" id="matNovoTit" placeholder="Novo material para este processo (ex.: Memorial descritivo)"><select class="inp" id="matNovoTipo" style="max-width:220px">${MAT_TIPOS.map(t => `<option>${t}</option>`).join('')}</select><button class="btn sm primary" data-matnovoproc>Criar</button></div>
-      ${livres.length ? `<div class="vadd"><select class="inp" id="matLink"><option value="">Vincular material já existente…</option>${livres.map(m => `<option value="${m.id}">${esc(m.codigo)} | ${esc(m.titulo || '')}${m.procId && procById(m.procId) ? ' (hoje em ' + esc(pcod(procById(m.procId))) + ')' : ''}</option>`).join('')}</select><button class="btn sm" data-matlink>Vincular</button></div>` : ''}</div>`;
+      ${livres.length ? `<div class="vadd"><select class="inp" id="matLink"><option value="">Vincular material já existente…</option>${livres.map(m => `<option value="${m.id}">${esc(m.codigo)} | ${esc(matTitulo(m))}${m.procId && procById(m.procId) ? ' (hoje em ' + esc(pcod(procById(m.procId))) + ')' : ''}</option>`).join('')}</select><button class="btn sm" data-matlink>Vincular</button></div>` : ''}</div>`;
 }
 
 document.addEventListener('change', e => {
@@ -22353,7 +22353,7 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   function enhance(sel, oque){
     if(!sel || sel.dataset.bv) return; sel.dataset.bv = '1';
     var w = document.createElement('div'); w.className = 'bv'; var lid = 'bvl' + Math.random().toString(36).slice(2, 8);
-    w.innerHTML = '<span class="bv-ic">' + LUPA + '</span><input class="bv-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + lid + '" aria-label="Buscar ' + oque + '" placeholder="Buscar ' + oque + ' (código, empreendimento, serviço…)" autocomplete="off"><ul class="bv-ls" id="' + lid + '" role="listbox" hidden></ul>';
+    w.innerHTML = '<span class="bv-ic">' + LUPA + '</span><input class="bv-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + lid + '" aria-label="Buscar ' + oque + '" placeholder="Buscar ' + oque + ' (código, ' + (oque === 'material' ? 'tipo, empreendimento, matrícula' : 'empreendimento, serviço') + '…)" autocomplete="off"><ul class="bv-ls" id="' + lid + '" role="listbox" hidden></ul>';
     sel.parentNode.insertBefore(w, sel); sel.hidden = true; sel.tabIndex = -1;
     var inp = w.querySelector('.bv-in'), ls = w.querySelector('.bv-ls'), ativo = -1, itens = [];
     inp.value = rotulo(sel);
@@ -22380,9 +22380,11 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
     ls.addEventListener('mousedown', function(e){ e.preventDefault(); var li = e.target.closest('[data-bvi]'); if(li) escolhe(+li.dataset.bvi); });
   }
   function aplica(){ var L = document.getElementById('layer'); if(!L) return;
+    var dm = document.querySelector('#drawer #matLink'); if(dm) enhance(dm, 'material');
     enhance(L.querySelector('select[data-mf="procId"]'), 'processo'); enhance(L.querySelector('select[data-mf="propId"]'), 'proposta'); enhance(L.querySelector('#mnProc'), 'processo'); }
   if(typeof renderMat === 'function') renderMat = (function(base){ return function(){ var r = base.apply(this, arguments); try{ aplica(); }catch(_){} return r; }; })(renderMat);
   if(typeof matNovoModal === 'function') matNovoModal = (function(base){ return function(){ var r = base.apply(this, arguments); try{ aplica(); }catch(_){} return r; }; })(matNovoModal);
+  if(typeof renderDrawer === 'function') renderDrawer = (function(base){ return function(){ var r = base.apply(this, arguments); try{ aplica(); }catch(_){} return r; }; })(renderDrawer);
   window.bvAplica = aplica;
 })();
 </script>
