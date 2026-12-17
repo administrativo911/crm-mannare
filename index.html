@@ -1716,17 +1716,17 @@ input[type="checkbox"]{border-radius:3px!important}
 .crleft{flex:none;overflow-x:auto;border-right:1px solid var(--line)}
 .crin{width:1506px}
 /* visões da tabela do cronograma */
-.crwrap.v-plan .gcrr{grid-template-columns:32px 24px 38px 240px 64px 92px 112px 112px 100px 46px!important}
+.crwrap.v-plan .gcrr{grid-template-columns:32px 24px 38px var(--crnome,240px) 64px 92px 112px 112px 100px 46px!important}
 .crwrap.v-plan .gcrr:not(.vazio):not(.add)>span:nth-child(10),.crwrap.v-plan .gcrr:not(.vazio):not(.add)>span:nth-child(11),.crwrap.v-plan .gcrr:not(.vazio):not(.add)>span:nth-child(12),.crwrap.v-plan .gcrr:not(.vazio):not(.add)>span:nth-child(13),.crwrap.v-plan .gcrr:not(.vazio):not(.add)>span:nth-child(14),.crwrap.v-plan .gcrr:not(.vazio):not(.add)>span:nth-child(15){display:none!important}
-.crwrap.v-plan .crin{width:860px}
-.crwrap.v-acomp .gcrr{grid-template-columns:32px 24px 240px 64px 112px 112px 112px 112px 64px!important}
+.crwrap.v-plan .crin{width:calc(620px + var(--crnome,240px))}
+.crwrap.v-acomp .gcrr{grid-template-columns:32px 24px var(--crnome,240px) 64px 112px 112px 112px 112px 64px!important}
 .crwrap.v-acomp .gcrr:not(.vazio):not(.add)>span:nth-child(3),.crwrap.v-acomp .gcrr:not(.vazio):not(.add)>span:nth-child(6),.crwrap.v-acomp .gcrr:not(.vazio):not(.add)>span:nth-child(9),.crwrap.v-acomp .gcrr:not(.vazio):not(.add)>span:nth-child(13),.crwrap.v-acomp .gcrr:not(.vazio):not(.add)>span:nth-child(14),.crwrap.v-acomp .gcrr:not(.vazio):not(.add)>span:nth-child(15),.crwrap.v-acomp .gcrr:not(.vazio):not(.add)>span:nth-child(16){display:none!important}
-.crwrap.v-acomp .crin{width:872px}
-.crwrap.v-lb .gcrr{grid-template-columns:32px 24px 240px 64px 112px 112px 96px 96px 60px!important}
+.crwrap.v-acomp .crin{width:calc(632px + var(--crnome,240px))}
+.crwrap.v-lb .gcrr{grid-template-columns:32px 24px var(--crnome,240px) 64px 112px 112px 96px 96px 60px!important}
 .crwrap.v-lb .gcrr:not(.vazio):not(.add)>span:nth-child(3),.crwrap.v-lb .gcrr:not(.vazio):not(.add)>span:nth-child(6),.crwrap.v-lb .gcrr:not(.vazio):not(.add)>span:nth-child(9),.crwrap.v-lb .gcrr:not(.vazio):not(.add)>span:nth-child(10),.crwrap.v-lb .gcrr:not(.vazio):not(.add)>span:nth-child(11),.crwrap.v-lb .gcrr:not(.vazio):not(.add)>span:nth-child(12),.crwrap.v-lb .gcrr:not(.vazio):not(.add)>span:nth-child(16){display:none!important}
-.crwrap.v-lb .crin{width:836px}
-.crwrap.v-tudo .gcrr{grid-template-columns:32px 24px 38px 240px 64px 92px 112px 112px 100px 112px 112px 64px 96px 96px 60px 46px!important}
-.crwrap.v-tudo .crin{width:1400px}
+.crwrap.v-lb .crin{width:calc(596px + var(--crnome,240px))}
+.crwrap.v-tudo .gcrr{grid-template-columns:32px 24px 38px var(--crnome,240px) 64px 92px 112px 112px 100px 112px 112px 64px 96px 96px 60px 46px!important}
+.crwrap.v-tudo .crin{width:calc(1160px + var(--crnome,240px))}
 .gcrr .c-dv,.gcrr.hd .c-dv{justify-content:center!important;padding:0 4px!important;text-align:center}
 .gcrr .c-dv.dsv{background:var(--mu-surface-2)}.gcrr.hd .c-dv.dsv{background:var(--mu-sunken)}
 .gcrr.hd .c-d,.gcrr.hd .c-c{justify-content:flex-end;text-align:right}
@@ -1759,7 +1759,7 @@ input[type="checkbox"]{border-radius:3px!important}
 .ferrow{display:flex;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--mu-border-soft);font-size:13px}.ferrow>span:first-child{min-width:110px}
 .crsplit{flex:none;width:6px;align-self:stretch;cursor:col-resize;background:var(--mu-sunken)}.crsplit:hover{background:var(--m-azul,#4948d1)}
 .crright{flex:1;min-width:0;overflow-x:auto}
-.gcrr{display:grid;grid-template-columns:32px 24px 38px 230px 64px 92px 112px 112px 100px 112px 112px 64px 96px 96px 60px 46px;height:34px;align-items:center;border-bottom:1px solid var(--mu-border-soft)}
+.gcrr{display:grid;grid-template-columns:32px 24px 38px var(--crnome,230px) 64px 92px 112px 112px 100px 112px 112px 64px 96px 96px 60px 46px;height:34px;align-items:center;border-bottom:1px solid var(--mu-border-soft)}
 .gcrr>span{height:100%;display:flex;align-items:center;border-right:1px solid var(--mu-border-soft);min-width:0;overflow:hidden}
 .gcrr.hd{height:46px;background:var(--mu-bg);font-weight:600;font-size:11.5px;color:var(--mu-text-2);border-bottom:1px solid var(--line)}.gcrr.hd>span{padding:0 6px;line-height:1.15}
 .gcrr.sel{background:var(--mu-azul-soft)}.gcrr.res{background:var(--mu-surface-2)}.gcrr.res .c-nome input{font-weight:700}
@@ -5493,10 +5493,16 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D45: largura ajustável do nome da tarefa no cronograma */
+.gcrr.hd .cr-nomehd{position:relative}
+.cr-rsz{position:absolute;top:0;right:-4px;bottom:0;width:9px;cursor:col-resize;z-index:3;touch-action:none}
+.cr-rsz::after{content:"";position:absolute;top:6px;bottom:6px;left:4px;width:2px;border-radius:2px;background:transparent;transition:background-color .15s ease}
+.cr-rsz:hover::after,.cr-rsz:focus-visible::after,.cr-rsz.on::after{background:var(--mn-azul,#1F3BFF)}
+.cr-rsz:focus-visible{outline:none}
 /* UX-D43: subtarefas em árvore */
 .sb-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .sb-arv{container-type:inline-size}
-.sb-r{position:relative;display:grid;grid-template-columns:calc(var(--nv,0) * 18px + 46px) minmax(0,1fr) 140px 38px 30px 28px 56px;grid-template-areas:"lead t o n cm pes dt";align-items:start;gap:5px;min-height:42px;padding:3px 8px 3px 4px;border-bottom:1px solid var(--mu-surface);transition:background-color .15s ease}
+.sb-r{position:relative;display:grid;grid-template-columns:calc(var(--nv,0) * 18px + 46px + var(--sel,0px)) minmax(0,1fr) 38px 30px 28px 56px;grid-template-areas:"lead t n cm pes dt" "lead o o o o o";align-items:start;column-gap:5px;row-gap:0;min-height:42px;padding:3px 8px 5px 4px;border-bottom:1px solid var(--mu-surface);transition:background-color .15s ease}
 .sb-r:hover,.sb-r:focus-within{background:color-mix(in srgb,var(--mu-surface) 55%,transparent)}
 .sb-lead{grid-area:lead;display:flex;justify-content:flex-end;align-items:center;gap:6px;height:32px}
 .sb-chev{width:20px;height:20px;border:0;background:none;border-radius:5px;cursor:pointer;color:var(--mu-text-3);display:grid;place-items:center;padding:0}
@@ -5508,8 +5514,10 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 .sb-r textarea.sb-t{grid-area:t;padding:6px 7px;background:transparent;font-size:14px;font-weight:500;color:var(--mu-text)}
 .sb-r textarea.sb-t:hover,.sb-r textarea.sb-t:focus{border-color:var(--line);background:var(--mu-surface)}
 .sb-r.done textarea.sb-t{color:var(--mu-text-3);text-decoration:line-through}
-.sb-r textarea.sb-o{grid-area:o;padding:5px 9px;background:var(--mu-surface);font-size:12.5px;color:var(--mu-text-2)}
-.sb-r textarea.sb-o::placeholder{color:#A3A7BD}.sb-r textarea.sb-o:hover{border-color:var(--line)}
+.sb-r textarea.sb-o{grid-area:o;padding:4px 7px;background:var(--mu-surface);font-size:12.5px;color:var(--mu-text-2)}
+.sb-r textarea.sb-o:placeholder-shown{background:transparent;padding-block:1px}
+.sb-r textarea.sb-o:placeholder-shown:focus{background:var(--mu-surface);padding-block:4px}
+.sb-r textarea.sb-o::placeholder{color:#B4B8CC}.sb-r textarea.sb-o:hover{border-color:var(--line)}
 .sb-n{grid-area:n;justify-self:end;margin-top:7px;font-size:11.5px;font-weight:700;color:var(--mu-text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sb-n:not(:empty){background:var(--mu-surface);border-radius:999px;padding:2px 7px}.sb-n.ok{color:#12B76A}
 .sb-chip{position:relative;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;height:28px;min-width:28px;border-radius:8px;color:var(--mu-text-3);cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap}
@@ -5526,16 +5534,28 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 .sb-a b{font-size:11.5px}.sb-a .ic{width:14px;height:14px}
 .sb-a.tem{opacity:1;color:var(--mn-azul,#1F3BFF)}
 .sb-r:hover .sb-a,.sb-r:focus-within .sb-a{opacity:1}.sb-a:hover{background:var(--mu-surface);color:var(--mn-azul,#1F3BFF)}.sb-a.sb-del:hover{color:#D92D20}
-.sb-bl{padding:0 12px 6px calc(var(--nv,0) * 18px + 64px);font-size:12px;color:var(--mu-text-3);border-bottom:1px solid var(--mu-surface);margin-top:-4px}
-.sb-cm{padding:6px 12px 10px calc(var(--nv,0) * 18px + 64px);border-bottom:1px solid var(--mu-surface)}
-.sb-novo{padding:6px 12px 8px calc(var(--nv,0) * 18px + 64px);border-bottom:1px solid var(--mu-surface)}
+.sb-bl{padding:0 12px 6px calc(var(--nv,0) * 18px + 64px + var(--sel,0px));font-size:12px;color:var(--mu-text-3);border-bottom:1px solid var(--mu-surface);margin-top:-4px}
+.sb-cm{padding:6px 12px 10px calc(var(--nv,0) * 18px + 64px + var(--sel,0px));border-bottom:1px solid var(--mu-surface)}
+.sb-novo{padding:6px 12px 8px calc(var(--nv,0) * 18px + 64px + var(--sel,0px));border-bottom:1px solid var(--mu-surface)}
 .sb-novo input{width:100%;min-height:0;height:34px;border:1px dashed #B8C2DC;border-radius:8px;padding:0 10px;background:var(--mu-surface);font:inherit}
 @container (max-width:540px){
-  .sb-r{grid-template-columns:calc(var(--nv,0) * 18px + 46px) minmax(0,1fr) 30px 28px 56px auto;grid-template-areas:"lead t t t t n" "lead o o o o o" "lead . cm pes dt acts";row-gap:2px;padding-block:4px}
+  .sb-r{grid-template-columns:calc(var(--nv,0) * 18px + 46px + var(--sel,0px)) minmax(0,1fr) 30px 28px 56px auto;grid-template-areas:"lead t t t t n" "lead o o o o o" "lead . cm pes dt acts";row-gap:2px;padding-block:4px}
 }
+/* UX-D44: selecionar várias */
+.sb-arv.sel{--sel:24px}
+.sb-sel{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--mn-azul,#1F3BFF);cursor:pointer;flex:none}
+.sb-selbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--mu-azul-soft,#EBEBFF);border-bottom:1px solid var(--mu-surface);font-size:13px}
+.sb-selbar b{color:var(--mn-azul,#1F3BFF)}
+.sb-selbar .link{background:none;border:0;padding:4px 2px;min-height:32px;font:inherit;font-weight:600;color:var(--mn-azul,#1F3BFF);text-decoration:underline;cursor:pointer}
+.sb-selbar .btn[disabled]{opacity:.5;cursor:default}
+.t-selbar{border-radius:12px;margin:0 0 8px;border:0}
+.t-selon{display:flex;justify-content:flex-end;margin:0 0 6px}
+.tlist.t-sel .trow{cursor:pointer}.tlist.t-sel .trow.on{background:var(--mu-azul-soft,#EBEBFF)}
+.tlist.t-sel .trow{grid-template-columns:18px 20px 1fr auto 74px auto}
+@media (max-width:860px){.tlist.t-sel .trow{grid-template-columns:18px 20px 1fr auto}}
 @media (hover:none){
   .sb-a{opacity:1}.sb-chip:not(.tem) .ic{opacity:1}
-  .sb-r{grid-template-columns:calc(var(--nv,0) * 18px + 46px) minmax(0,1fr) 30px 28px 56px auto;grid-template-areas:"lead t t t t n" "lead o o o o o" "lead . cm pes dt acts";row-gap:2px;padding-block:4px}
+  .sb-r{grid-template-columns:calc(var(--nv,0) * 18px + 46px + var(--sel,0px)) minmax(0,1fr) 30px 28px 56px auto;grid-template-areas:"lead t t t t n" "lead o o o o o" "lead . cm pes dt acts";row-gap:2px;padding-block:4px}
   .sb-acts{position:static;grid-area:acts;justify-self:end;transform:none;opacity:1;pointer-events:auto;box-shadow:none;border:0;background:none;padding:0}
 }
 /* UX-D37: Desempenho */
@@ -12028,7 +12048,7 @@ function crHtml(o, ref){
       <div class="seg">${Object.keys(CR_ZOOM).map(z => `<button data-crzoom="${z}" class="${zoom === z ? 'on' : ''}">${z === 'dia' ? 'Dias' : z === 'semana' ? 'Semanas' : 'Meses'}</button>`).join('')}</div>
       ${crBtnAvanc()}<button class="btn sm" data-crfull="${ref}">${full ? '✕ Fechar tela cheia' : '⤢ Tela cheia'}</button>`}</div>
     <div class="crbody"><div class="crleft" style="width:${ui.crL || (CRVW[view] + 2)}px"><div class="crin">
-        ${simples ? crCabSimples(ref) : `<div class="gcrr hd"><span class="c-n" data-crall="${ref}" title="Selecionar todas">Id</span><span class="c-i" title="Indicadores">ⓘ</span><span class="c-m" title="Modo da tarefa">Modo</span><span class="c-nome">Nome da tarefa</span><span class="c-d">Duração</span><span class="c-c" title="Dias corridos, do início ao término (conta fins de semana e feriados)">Dias corridos</span><span class="c-dt">Início plan.</span><span class="c-dt">Término plan.</span><span class="c-p">Predecessoras</span><span class="c-dt">Início real</span><span class="c-dt">Término real</span><span class="c-dv dsv" title="Desvio do término real (ou de hoje, se atrasada) em relação ao término planejado, em dias úteis">Desvio</span><span class="c-dt lb">Início da linha de base</span><span class="c-dt lb">Término da linha de base</span><span class="c-dv" title="Variação do término planejado em relação à linha de base (dias úteis)">Var. LB</span><span class="c-mk">Marco</span></div>`}${linha0}
+        ${simples ? crCabSimples(ref) : `<div class="gcrr hd"><span class="c-n" data-crall="${ref}" title="Selecionar todas">Id</span><span class="c-i" title="Indicadores">ⓘ</span><span class="c-m" title="Modo da tarefa">Modo</span><span class="c-nome cr-nomehd">Nome da tarefa<span class="cr-rsz" data-crrsz role="separator" aria-orientation="vertical" aria-label="Ajustar a largura do nome da tarefa" title="Arraste para ajustar a largura. Clique duas vezes para voltar ao padrão." tabindex="0"></span></span><span class="c-d">Duração</span><span class="c-c" title="Dias corridos, do início ao término (conta fins de semana e feriados)">Dias corridos</span><span class="c-dt">Início plan.</span><span class="c-dt">Término plan.</span><span class="c-p">Predecessoras</span><span class="c-dt">Início real</span><span class="c-dt">Término real</span><span class="c-dv dsv" title="Desvio do término real (ou de hoje, se atrasada) em relação ao término planejado, em dias úteis">Desvio</span><span class="c-dt lb">Início da linha de base</span><span class="c-dt lb">Término da linha de base</span><span class="c-dv" title="Variação do término planejado em relação à linha de base (dias úteis)">Var. LB</span><span class="c-mk">Marco</span></div>`}${linha0}
         ${linhas || `<div class="gcrr vazio"><span class="sub" style="padding:8px 10px">Nenhuma tarefa. Use <b>+ Tarefa</b> ou <b>${ref.startsWith('m:') ? 'Trazer checklists' : 'Trazer tarefas do processo'}</b>.</span></div>`}
         <div class="gcrr add"><input data-cradd="${ref}" placeholder="+ Digite o nome de uma nova tarefa e Enter"></div></div></div>
       <div class="crsplit" data-crsplit title="Arraste para ajustar"></div>
@@ -21873,10 +21893,10 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
       var late = !s.feito && s.prazo && diffDays(s.prazo) < 0;
       var nv5 = Math.min(nv, 5), dataTxt = s.prazo ? fmtD(s.prazo) : '';
       return '<div class="sb-r' + (s.feito ? ' done' : '') + '" data-sub="' + s.id + '" style="--nv:' + nv5 + '">'
-        + '<span class="sb-lead"><button type="button" class="sb-chev' + (fs.length ? '' : ' vz') + (ab ? '' : ' fech') + '" data-sbtog="' + s.id + '" aria-expanded="' + ab + '" aria-label="' + (ab ? 'Fechar' : 'Abrir') + ' ' + esc(s.titulo) + '"' + (fs.length ? '' : ' tabindex="-1"') + '>' + CHEV + '</button>'
+        + '<span class="sb-lead">' + (ui.sbSel ? '<input type="checkbox" class="sb-sel" data-sbsel="' + s.id + '"' + (ui.sbSel[s.id] ? ' checked' : '') + ' aria-label="Selecionar ' + esc(s.titulo) + '">' : '') + '<button type="button" class="sb-chev' + (fs.length ? '' : ' vz') + (ab ? '' : ' fech') + '" data-sbtog="' + s.id + '" aria-expanded="' + ab + '" aria-label="' + (ab ? 'Fechar' : 'Abrir') + ' ' + esc(s.titulo) + '"' + (fs.length ? '' : ' tabindex="-1"') + '>' + CHEV + '</button>'
         + '<button type="button" class="sb-ck' + (s.feito ? ' on' : '') + '" data-sbdone="' + s.id + '" role="checkbox" aria-checked="' + !!s.feito + '" aria-label="Concluir: ' + esc(s.titulo) + '"></button></span>'
         + '<textarea class="sb-t" rows="1" data-sf="titulo" aria-label="Título da subtarefa">' + esc(s.titulo) + '</textarea>'
-        + '<textarea class="sb-o" rows="1" data-sf="obs" placeholder="Observação" aria-label="Observação de ' + esc(s.titulo) + '">' + esc(s.obs || '') + '</textarea>'
+        + '<textarea class="sb-o" rows="1" data-sf="obs" placeholder="+ Observação" aria-label="Observação de ' + esc(s.titulo) + '">' + esc(s.obs || '') + '</textarea>'
         + '<span class="sb-n' + (c && c.f === c.t ? ' ok' : '') + '">' + (c ? c.f + '/' + c.t : '') + '</span>'
         + '<label class="sb-chip sb-pes' + (s.resp ? ' tem' : '') + '" title="' + (s.resp ? 'Responsável: ' + esc((U[s.resp] || {}).nome || s.resp) : 'Definir responsável') + '">' + (s.resp ? av(s.resp, true, true) : ICO_PES)
         + '<select class="sb-ov" data-sf="resp" aria-label="Responsável de ' + esc(s.titulo) + '"><option value="">— sem responsável</option>' + USERS.map(function(u){ return '<option value="' + u.id + '"' + (s.resp === u.id ? ' selected' : '') + '>' + esc(first(u.id)) + '</option>'; }).join('') + '</select></label>'
@@ -21893,9 +21913,13 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
         if(filhos(t, s.id).length && aberto(t, s)) h += rec(s.id, nv + 1);
         if(ui.sbAdd === s.id) h += '<div class="sb-novo" style="--nv:' + Math.min(nv + 1, 5) + '"><input id="sbNovo" data-sbpai="' + s.id + '" placeholder="Nova subtarefa dentro de “' + esc(s.titulo.slice(0, 40)) + '” (Enter; Esc fecha)" aria-label="Nova subtarefa dentro de ' + esc(s.titulo) + '"></div>';
         return h; }).join(''); };
+    var selOn = !!ui.sbSel, nSel = selOn ? Object.keys(ui.sbSel).length : 0;
+    var barra = selOn ? '<div class="sb-selbar" role="toolbar" aria-label="Subtarefas selecionadas"><b>' + nSel + ' selecionada' + (nSel === 1 ? '' : 's') + '</b><button type="button" class="link" data-sbselall>' + (nSel === tot ? 'Desmarcar todas' : 'Selecionar todas') + '</button><span class="spacer"></span>'
+      + '<button type="button" class="btn sm danger" data-sbseldel' + (nSel ? '' : ' disabled') + '>Excluir selecionadas</button><button type="button" class="btn sm" data-sbselfim>Cancelar</button></div>' : '';
     return '<div class="sb-h"><b style="color:var(--navy)">Subtarefas</b><div class="prog" style="flex:1"><div class="bar" style="flex:1"><i style="width:' + (tot ? fe * 100 / tot : 0) + '%"></i></div>' + fe + '/' + tot + '</div>'
-      + (temPai ? '<button type="button" class="btn sm ghost" data-sball>' + (tudoAb ? 'Recolher tudo' : 'Expandir tudo') + '</button>' : '') + '</div>'
-      + '<div class="subs sb-arv">' + rec(null, 0) + '<div class="addrow"><input id="newSub" placeholder="+ Nova subtarefa (Enter)"></div></div>';
+      + (temPai ? '<button type="button" class="btn sm ghost" data-sball>' + (tudoAb ? 'Recolher tudo' : 'Expandir tudo') + '</button>' : '')
+      + (tot > 1 && !selOn ? '<button type="button" class="btn sm ghost" data-sbselon>Selecionar</button>' : '') + '</div>'
+      + '<div class="subs sb-arv' + (selOn ? ' sel' : '') + '">' + barra + rec(null, 0) + '<div class="addrow"><input id="newSub" placeholder="+ Nova subtarefa (Enter)"></div></div>';
   };
 
   /* comentários do item: usam a mesma conversa do antigo checklist (com atribuição e respostas) */
@@ -21910,8 +21934,25 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
     if(!t.subs.length || !t.subs.every(function(x){ return x.feito; }) || t.status === 'concluida') return;
     if(t.param){ setTaskStatus(p, t, 'concluida'); toast('Parametrização concluída'); } else toast('Todas as subtarefas feitas: pode concluir a tarefa');
   }
+  /* seleção de várias subtarefas para excluir de uma vez */
+  document.addEventListener('click', function(e){
+    var tg = e.target; if(!tg.closest || !tg.closest('#layer') || !ui.task) return; var el = tg.closest('[data-sbselon],[data-sbselfim],[data-sbselall],[data-sbseldel]'); if(!el) return;
+    e.stopPropagation(); var pt = curTask(), t = pt[1]; if(!t) return;
+    if(el.dataset.sbselon !== undefined){ ui.sbSel = {}; ui.sbAdd = null; renderTask(); return; }
+    if(el.dataset.sbselfim !== undefined){ ui.sbSel = null; renderTask(); return; }
+    if(el.dataset.sbselall !== undefined){ var todas = Object.keys(ui.sbSel || {}).length === t.subs.length; ui.sbSel = {}; if(!todas){ t.subs.forEach(function(x){ ui.sbSel[x.id] = 1; ui.sbAb[x.id] = true; }); } renderTask(); return; }
+    if(el.dataset.sbseldel !== undefined){ var ids = Object.keys(ui.sbSel || {}); if(!ids.length) return;
+      var fora = []; ids.forEach(function(id){ var x = t.subs.find(function(y){ return y.id === id; }); if(!x) return; [x].concat(desc(t, id)).forEach(function(y){ if(fora.indexOf(y) < 0) fora.push(y); }); });
+      var extra = fora.length - ids.length;
+      if(!confirm('Excluir ' + ids.length + ' subtarefa' + (ids.length === 1 ? '' : 's') + (extra > 0 ? ' e mais ' + extra + ' que estão dentro delas' : '') + '? Isso não pode ser desfeito.')) return;
+      t.subs = t.subs.filter(function(y){ return fora.indexOf(y) < 0; }); logT(t, 'excluiu ' + fora.length + ' subtarefa' + (fora.length === 1 ? '' : 's') + ' de uma vez');
+      ui.sbSel = null; cascata(t); save(); renderTask(); render(); toast(fora.length + ' subtarefa' + (fora.length === 1 ? ' excluída' : 's excluídas')); return; }
+  }, true);
+  document.addEventListener('change', function(e){ var tg = e.target; if(!tg.matches || !tg.matches('#layer .sb-sel')) return; e.stopPropagation(); if(!ui.sbSel) return;
+    if(tg.checked) ui.sbSel[tg.dataset.sbsel] = 1; else delete ui.sbSel[tg.dataset.sbsel]; renderTask(); foco('[data-sbsel="' + tg.dataset.sbsel + '"]'); }, true);
   document.addEventListener('click', function(e){
     var tg = e.target; if(!tg.closest || !tg.closest('#layer') || !ui.task) return; var el, pt, p, t, s;
+
     if(!(el = tg.closest('[data-sbtog],[data-sbdone],[data-sbadd],[data-sbdel],[data-sbcom],[data-sball]'))) return;
     e.stopPropagation(); pt = curTask(); p = pt[0]; t = pt[1]; if(!t) return;
     if(el.dataset.sball !== undefined){ var abrir = !t.subs.every(function(x){ return !filhos(t, x.id).length || aberto(t, x); }); t.subs.forEach(function(x){ if(filhos(t, x.id).length) ui.sbAb[x.id] = abrir; }); renderTask(); return; }
@@ -21944,9 +21985,62 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
     logT(t, 'criou a subtarefa “' + v + '” dentro de “' + pai.titulo + '”'); cascata(t); save(); renderTask(); render(); foco('#sbNovo');
   }, true);
 
-  /* a de cima acompanha as de dentro mesmo quando a subtarefa é marcada fora da janela (Minhas tarefas, Carga...) */
+  /* seleção de várias tarefas do processo para excluir de uma vez */
+  if(typeof renderDrawer === 'function') renderDrawer = (function(base){ return function(){
+    var r = base.apply(this, arguments);
+    try{
+      if(!ui.drawer || ui.drawer.kind !== 'proc' || ui.dtab !== 'tarefas'){ ui.tSel = null; return r; }
+      if(ui.tSelProc !== ui.drawer.id){ ui.tSelProc = ui.drawer.id; ui.tSel = null; }
+      var p = procById(ui.drawer.id), lista = document.querySelector('#drawer .tlist'); if(!p || !lista || p.tarefas.length < 2) return r;
+      var n = ui.tSel ? Object.keys(ui.tSel).length : 0;
+      lista.insertAdjacentHTML('beforebegin', ui.tSel
+        ? '<div class="sb-selbar t-selbar" role="toolbar" aria-label="Tarefas selecionadas"><b>' + n + ' selecionada' + (n === 1 ? '' : 's') + '</b><button type="button" class="link" data-tselall>' + (n === p.tarefas.length ? 'Desmarcar todas' : 'Selecionar todas') + '</button><span class="spacer"></span><button type="button" class="btn sm danger" data-tseldel' + (n ? '' : ' disabled') + '>Excluir selecionadas</button><button type="button" class="btn sm" data-tselfim>Cancelar</button></div>'
+        : '<div class="t-selon"><button type="button" class="btn sm ghost" data-tselon>Selecionar tarefas</button></div>');
+      if(ui.tSel){ lista.classList.add('t-sel'); lista.querySelectorAll('.trow[data-task]').forEach(function(row){ var id = row.dataset.task; row.classList.toggle('on', !!ui.tSel[id]);
+        row.insertAdjacentHTML('afterbegin', '<input type="checkbox" class="sb-sel t-selck" data-tsel="' + id + '"' + (ui.tSel[id] ? ' checked' : '') + ' aria-label="Selecionar tarefa">'); }); }
+    }catch(err){ console.warn('seleção de tarefas:', err); }
+    return r;
+  }; })(renderDrawer);
+  document.addEventListener('click', function(e){
+    var tg = e.target; if(!tg.closest || !tg.closest('#drawer') || !ui.drawer) return; var el, p = procById(ui.drawer.id); if(!p) return;
+    if(tg.closest('[data-tselon]')){ e.stopPropagation(); ui.tSel = {}; renderDrawer(); return; }
+    if(tg.closest('[data-tselfim]')){ e.stopPropagation(); ui.tSel = null; renderDrawer(); return; }
+    if(tg.closest('[data-tselall]')){ e.stopPropagation(); var todas = Object.keys(ui.tSel || {}).length === p.tarefas.length; ui.tSel = {}; if(!todas) p.tarefas.forEach(function(t){ ui.tSel[t.id] = 1; }); renderDrawer(); return; }
+    if(tg.closest('[data-tseldel]')){ e.stopPropagation(); var ids = Object.keys(ui.tSel || {}); if(!ids.length) return;
+      var alvo = p.tarefas.filter(function(t){ return ids.indexOf(t.id) >= 0; });
+      if(!confirm('Excluir ' + alvo.length + ' tarefa' + (alvo.length === 1 ? '' : 's') + '? As subtarefas, os comentários e o tempo registrado nelas também são apagados. Isso não pode ser desfeito.')) return;
+      p.tarefas = p.tarefas.filter(function(t){ return alvo.indexOf(t) < 0; }); logP(p, 'excluiu ' + alvo.length + ' tarefa' + (alvo.length === 1 ? '' : 's') + ' de uma vez: ' + alvo.map(function(t){ return '“' + t.titulo + '”'; }).join(', '));
+      ui.tSel = null; save(); render(); renderDrawer(); toast(alvo.length + ' tarefa' + (alvo.length === 1 ? ' excluída' : 's excluídas')); return; }
+    if(ui.tSel && (el = tg.closest('#drawer .tlist.t-sel .trow[data-task]'))){ e.stopPropagation(); e.preventDefault(); var id = el.dataset.task; if(ui.tSel[id]) delete ui.tSel[id]; else ui.tSel[id] = 1; renderDrawer(); var c = document.querySelector('#drawer [data-tsel="' + id + '"]'); if(c) c.focus(); return; }
+  }, true);
+
+  /* a de cima acompanha as de dentro
+ mesmo quando a subtarefa é marcada fora da janela (Minhas tarefas, Carga...) */
   if(typeof save === 'function') save = (function(base){ return function(){ try{ (S.procs || []).forEach(function(p){ (p.tarefas || []).forEach(cascata); }); }catch(_){} return base.apply(this, arguments); }; })(save);
-  if(typeof renderTask === 'function') renderTask = (function(base){ return function(){ if(ui.task && ui.sbTask !== ui.task.taskId){ ui.sbTask = ui.task.taskId; ui.sbAdd = null; ui.sbCom = null; } var r = base.apply(this, arguments); document.querySelectorAll('#layer textarea.sb-t,#layer textarea.sb-o').forEach(ajusta); return r; }; })(renderTask);
+  if(typeof renderTask === 'function') renderTask = (function(base){ return function(){ if(ui.task && ui.sbTask !== ui.task.taskId){ ui.sbTask = ui.task.taskId; ui.sbAdd = null; ui.sbCom = null; ui.sbSel = null; } var r = base.apply(this, arguments); document.querySelectorAll('#layer textarea.sb-t,#layer textarea.sb-o').forEach(ajusta); return r; }; })(renderTask);
+})();
+</script>
+<script id="mannare-cr-nome">
+/* UX-D45: arrastar a borda do título "Nome da tarefa" ajusta a largura da coluna (fica guardada neste navegador) */
+(function(){
+  var MIN = 140, MAX = 640, PAD = 240;
+  function aplica(w){ document.documentElement.style.setProperty('--crnome', w + 'px'); }
+  try{ var w0 = +localStorage.getItem('mannare.crNome'); if(w0 >= MIN && w0 <= MAX) aplica(w0); }catch(_){}
+  function guarda(w){ try{ if(w) localStorage.setItem('mannare.crNome', w); else localStorage.removeItem('mannare.crNome'); }catch(_){} }
+  function atual(h){ var c = h.closest('.c-nome'); return c ? c.getBoundingClientRect().width : PAD; }
+  document.addEventListener('pointerdown', function(e){
+    var h = e.target.closest && e.target.closest('[data-crrsz]'); if(!h) return; e.preventDefault(); e.stopPropagation();
+    var x0 = e.clientX, w0 = atual(h), w = w0, L = h.closest('.crleft'), l0 = L ? L.offsetWidth : 0, lw = 0; h.classList.add('on'); try{ h.setPointerCapture(e.pointerId); }catch(_){}
+    var mv = function(ev){ w = Math.round(Math.max(MIN, Math.min(MAX, w0 + ev.clientX - x0))); aplica(w);
+      if(L){ lw = Math.max(260, Math.min(1400, l0 + (w - w0))); L.style.width = lw + 'px'; } };   /* o painel da tabela acompanha, para a borda ficar sob o mouse */
+    var up = function(){ h.classList.remove('on'); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); guarda(w);
+      if(L && lw){ ui.crL = lw; try{ localStorage.setItem('mannare.crL', lw); }catch(_){} } };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  }, true);
+  document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-crrsz]')){ e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('dblclick', function(e){ if(!(e.target.closest && e.target.closest('[data-crrsz]'))) return; e.stopPropagation(); document.documentElement.style.removeProperty('--crnome'); guarda(0); }, true);
+  document.addEventListener('keydown', function(e){ var h = e.target.closest && e.target.closest('[data-crrsz]'); if(!h || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; e.preventDefault();
+    var w = Math.max(MIN, Math.min(MAX, Math.round(atual(h)) + (e.key === 'ArrowRight' ? 20 : -20))); aplica(w); guarda(w); }, true);
 })();
 </script>
 </body>
