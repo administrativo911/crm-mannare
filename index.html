@@ -5493,6 +5493,51 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D43: subtarefas em árvore */
+.sb-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sb-arv{container-type:inline-size}
+.sb-r{position:relative;display:grid;grid-template-columns:calc(var(--nv,0) * 18px + 46px) minmax(0,1fr) 140px 38px 30px 28px 56px;grid-template-areas:"lead t o n cm pes dt";align-items:start;gap:5px;min-height:42px;padding:3px 8px 3px 4px;border-bottom:1px solid var(--mu-surface);transition:background-color .15s ease}
+.sb-r:hover,.sb-r:focus-within{background:color-mix(in srgb,var(--mu-surface) 55%,transparent)}
+.sb-lead{grid-area:lead;display:flex;justify-content:flex-end;align-items:center;gap:6px;height:32px}
+.sb-chev{width:20px;height:20px;border:0;background:none;border-radius:5px;cursor:pointer;color:var(--mu-text-3);display:grid;place-items:center;padding:0}
+.sb-chev:hover{background:var(--mu-surface)}.sb-chev svg{transition:transform .15s ease}.sb-chev.fech svg{transform:rotate(-90deg)}.sb-chev.vz{visibility:hidden}
+.sb-ck{width:18px;height:18px;border:2px solid #A3A7BD;border-radius:5px;background:var(--mu-surface);cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
+.sb-ck.on{background:#12B76A;border-color:#12B76A}.sb-ck.on::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.sb-ck:focus-visible,.sb-chev:focus-visible,.sb-a:focus-visible,.sb-chip:focus-within{outline:2px solid var(--mn-azul,#1F3BFF);outline-offset:2px}
+.sb-r textarea.sb-t,.sb-r textarea.sb-o{display:block;min-width:0;width:100%;min-height:0;resize:none;overflow:hidden;field-sizing:content;line-height:1.4;font-family:inherit;border:1px solid transparent;border-radius:8px}
+.sb-r textarea.sb-t{grid-area:t;padding:6px 7px;background:transparent;font-size:14px;font-weight:500;color:var(--mu-text)}
+.sb-r textarea.sb-t:hover,.sb-r textarea.sb-t:focus{border-color:var(--line);background:var(--mu-surface)}
+.sb-r.done textarea.sb-t{color:var(--mu-text-3);text-decoration:line-through}
+.sb-r textarea.sb-o{grid-area:o;padding:5px 9px;background:var(--mu-surface);font-size:12.5px;color:var(--mu-text-2)}
+.sb-r textarea.sb-o::placeholder{color:#A3A7BD}.sb-r textarea.sb-o:hover{border-color:var(--line)}
+.sb-n{grid-area:n;justify-self:end;margin-top:7px;font-size:11.5px;font-weight:700;color:var(--mu-text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sb-n:not(:empty){background:var(--mu-surface);border-radius:999px;padding:2px 7px}.sb-n.ok{color:#12B76A}
+.sb-chip{position:relative;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;height:28px;min-width:28px;border-radius:8px;color:var(--mu-text-3);cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap}
+.sb-chip:hover{background:var(--mu-surface);color:var(--mu-text)}
+.sb-pes{grid-area:pes}.sb-data{grid-area:dt;justify-self:start;padding:0 4px}
+.sb-chip:not(.tem) .ic{opacity:0;transition:opacity .15s ease}.sb-r:hover .sb-chip .ic,.sb-r:focus-within .sb-chip .ic{opacity:1}
+.sb-data.tem{color:var(--mu-text-2)}.sb-data.late{color:#b42318}
+.sb-chip .sb-ov{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
+.sb-cmb{grid-area:cm;margin-top:2px}
+.sb-acts{position:absolute;right:6px;top:20px;z-index:2;display:flex;align-items:center;gap:1px;padding:2px;background:var(--mu-surface);border:1px solid var(--mu-border);border-radius:8px;box-shadow:0 2px 8px rgba(14,16,48,.08);opacity:0;pointer-events:none;transform:translateY(-50%) translateX(4px);transition:opacity .15s ease,transform .15s ease}
+.sb-r:hover .sb-acts,.sb-r:focus-within .sb-acts{opacity:1;pointer-events:auto;transform:translateY(-50%)}
+.sb-acts .sb-a{opacity:1}
+.sb-a{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;min-width:28px;padding:0 4px;border:0;background:none;border-radius:6px;color:var(--mu-text-3);cursor:pointer;font:600 15px var(--font-sans);opacity:0;transition:opacity .15s ease}
+.sb-a b{font-size:11.5px}.sb-a .ic{width:14px;height:14px}
+.sb-a.tem{opacity:1;color:var(--mn-azul,#1F3BFF)}
+.sb-r:hover .sb-a,.sb-r:focus-within .sb-a{opacity:1}.sb-a:hover{background:var(--mu-surface);color:var(--mn-azul,#1F3BFF)}.sb-a.sb-del:hover{color:#D92D20}
+.sb-bl{padding:0 12px 6px calc(var(--nv,0) * 18px + 64px);font-size:12px;color:var(--mu-text-3);border-bottom:1px solid var(--mu-surface);margin-top:-4px}
+.sb-cm{padding:6px 12px 10px calc(var(--nv,0) * 18px + 64px);border-bottom:1px solid var(--mu-surface)}
+.sb-novo{padding:6px 12px 8px calc(var(--nv,0) * 18px + 64px);border-bottom:1px solid var(--mu-surface)}
+.sb-novo input{width:100%;min-height:0;height:34px;border:1px dashed #B8C2DC;border-radius:8px;padding:0 10px;background:var(--mu-surface);font:inherit}
+@container (max-width:540px){
+  .sb-r{grid-template-columns:calc(var(--nv,0) * 18px + 46px) minmax(0,1fr) 30px 28px 56px auto;grid-template-areas:"lead t t t t n" "lead o o o o o" "lead . cm pes dt acts";row-gap:2px;padding-block:4px}
+}
+@media (hover:none){
+  .sb-a{opacity:1}.sb-chip:not(.tem) .ic{opacity:1}
+  .sb-r{grid-template-columns:calc(var(--nv,0) * 18px + 46px) minmax(0,1fr) 30px 28px 56px auto;grid-template-areas:"lead t t t t n" "lead o o o o o" "lead . cm pes dt acts";row-gap:2px;padding-block:4px}
+  .sb-acts{position:static;grid-area:acts;justify-self:end;transform:none;opacity:1;pointer-events:auto;box-shadow:none;border:0;background:none;padding:0}
+}
 /* UX-D37: Desempenho */
 .ds-fil{align-items:center}.ds-fil .seg{flex-wrap:wrap}.ds-cmp{margin:-6px 0 14px}
 .ds-kl{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}.ds-k .bik-v small{font-size:14px;font-weight:600;color:var(--sx-text-3)}
@@ -6177,6 +6222,12 @@ function normalizarTarefa(t, i, pid){
   t.resp = lista(t.resp); t.prazo = String(t.prazo || ''); if(!PRIO[t.prio]) t.prio = PRIO[norm(t.prio)] ? norm(t.prio) : 'normal'; t.desc = String(t.desc || '');
   t.subs = lista(t.subs).map((s, j) => typeof s === 'string' ? {id:t.id + '-s' + j, titulo:s, feito:false, resp:'', prazo:''}
     : Object.assign({resp:'', prazo:'', feito:false}, s, {id:s.id || t.id + '-s' + j, titulo:String(s.titulo || s.nome || '')}));
+  /* UX-D43: itens do checklist da parametrização viram subtarefas dentro do grupo (com observação e base legal) */
+  if(t.subs.some(s => Array.isArray(s.check))){ const out = [];
+    t.subs.forEach(s => { const ck = Array.isArray(s.check) ? s.check : null; if(ck) delete s.check; out.push(s);
+      (ck || []).forEach((c, k) => { if(!c) return; const n = {id:c.id || s.id + '-i' + k, pai:s.id, titulo:String(c.t || ''), feito:!!c.feito, resp:'', prazo:'', obs:c.o || '', base:c.b || ''};
+        ['tid', 'extra', 'por', 'em', 'notas', 'nota', 'notaPor', 'notaEm'].forEach(x => { if(c[x] !== undefined && c[x] !== '') n[x] = c[x]; }); out.push(n); }); });
+    t.subs = out; }
   t.coms = lista(t.coms); t.log = lista(t.log);
   return t;
 }
@@ -7342,16 +7393,7 @@ function renderTask(){
         </div>
         ${timeSectHtml(p, t)}${taskAprovHtml(p, t)}
         <label class="f" style="margin-bottom:16px">Descrição<textarea data-tf="desc" rows="3" placeholder="Detalhes, links do Drive, orientações…">${esc(t.desc)}</textarea></label>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b style="color:var(--navy)">Subtarefas</b><div class="prog" style="flex:1"><div class="bar" style="flex:1"><i style="width:${t.subs.length ? sd * 100 / t.subs.length : 0}%"></i></div>${sd}/${t.subs.length}</div></div>
-        <div class="subs">
-          ${t.subs.map(s => `<div class="srow ${s.feito ? 'done' : ''}" data-sub="${s.id}">
-            <span class="sq ${s.feito ? 'done' : ''}" style="border-color:#4948d1" data-sdone="${s.id}"></span>
-            <input class="st" data-sf="titulo" value="${esc(s.titulo)}">
-            <select data-sf="resp" title="Responsável"><option value="">— sem responsável</option>${USERS.map(u => `<option value="${u.id}" ${s.resp === u.id ? 'selected' : ''}>${esc(first(u.id))}</option>`).join('')}</select>
-            <input type="date" data-sf="prazo" value="${s.prazo}" title="Prazo" ${!s.feito && s.prazo && diffDays(s.prazo) < 0 ? 'style="border-color:#f04438;color:#b42318"' : ''}>
-            <button class="x" data-sdel="${s.id}" title="Excluir">✕</button></div>`).join('')}
-          <div class="addrow"><input id="newSub" placeholder="+ Nova subtarefa (Enter)"></div>
-        </div>
+        ${typeof sbHtml === 'function' ? sbHtml(p, t) : ''}
       </div>
       <div class="mright">
         <div class="feedtabs"><button class="tab ${ui.feedTab === 'com' ? 'on' : ''}" data-ftab="com">Comentários${comsPublicos(t.coms).length ? ` <span class="n">${comsPublicos(t.coms).length}</span>` : ''}</button><button class="tab ${ui.feedTab === 'log' ? 'on' : ''}" data-ftab="log">Atividade</button></div>
@@ -10756,11 +10798,12 @@ const paramTitulo = a => a.tipo === 'check' && a.g.length ? 'Parametrização | 
 function paramTask(k, a, resp, d){
   const t = mkTask(paramTitulo(a), [], {resp:resp || [], param:{k, aba:a.id}});
   if(a.tipo === 'tabela') t.tabela = {c:a.c.slice(), l:a.l.map(x => ({t:x, v:a.c.map(() => '')}))};
-  else t.subs = a.g.map(g => paramSub(g));
+  else t.subs = [].concat(...a.g.map(g => paramSub(g)));
   if(d && d.arq && a === d.abas[0]) t.desc = 'Arquivos de apoio: ' + d.arq;
   return t;
 }
-const paramSub = g => ({id:uid(), titulo:g.t, feito:false, resp:'', prazo:'', tid:g.id, check:g.i.map(paramItem)});
+const paramSub = g => { const s = {id:uid(), titulo:g.t, feito:false, resp:'', prazo:'', tid:g.id}; return [s].concat(g.i.map(i => paramItemSub(i, s.id))); };   /* UX-D43: grupo + itens como subtarefas */
+const paramItemSub = (i, pai) => ({id:uid(), pai, titulo:i.t, feito:false, resp:'', prazo:'', obs:i.o || '', base:i.b || '', tid:i.id});
 const paramItem = i => ({id:uid(), tid:i.id, t:i.t, o:i.o || '', b:i.b || '', feito:false, nota:''});
 function paramInserir(p, novas){
   if(!novas.length) return;
@@ -10779,10 +10822,10 @@ function paramAplicar(p, k){
       a.c.forEach(c => { if(!t.tabela.c.includes(c)){ t.tabela.c.push(c); t.tabela.l.forEach(l => l.v.push('')); n++; } });
       a.l.forEach(x => { if(!t.tabela.l.some(l => l.t === x)){ t.tabela.l.push({t:x, v:t.tabela.c.map(() => '')}); n++; } });
       return; }
-    a.g.forEach(g => { let s = t.subs.find(x => x.tid === g.id);
-      if(!s){ t.subs.push(paramSub(g)); n += 1; return; }
-      s.check = s.check || [];
-      g.i.forEach(i => { if(!s.check.some(c => c.tid === i.id)){ s.check.push(paramItem(i)); s.feito = false; n++; } }); });
+    a.g.forEach(g => { let s = t.subs.find(x => x.tid === g.id && !x.pai);
+      if(!s){ t.subs.push(...paramSub(g)); n += 1; return; }
+      g.i.forEach(i => { if(!t.subs.some(c => c.pai === s.id && c.tid === i.id)){ const d = typeof sbDesc === 'function' ? sbDesc(t, s.id) : [], ult = d.length ? d[d.length - 1] : s;
+        t.subs.splice(t.subs.indexOf(ult) + 1, 0, paramItemSub(i, s.id)); s.feito = false; n++; } }); });
   });
   paramInserir(p, novas);
   return n;
@@ -10813,7 +10856,7 @@ function ckNorm(c){
   (c.notas || []).forEach(n => { if(n.por !== undefined && n.autor === undefined){ n.autor = n.por; delete n.por; } if(n.txt !== undefined && n.texto === undefined){ n.texto = n.txt; delete n.txt; } n.resps = n.resps || []; });
   return c.notas || [];
 }
-function ckNotasDe(t, comItem){ const out = []; (t.subs || []).forEach(s => (s.check || []).forEach(c => ckNorm(c).forEach(n => out.push(comItem ? {n, c, s} : n)))); return out; }
+function ckNotasDe(t, comItem){ const out = []; (t.subs || []).forEach(s => { if(!(s.notas || s.nota)) return; ckNorm(s).forEach(n => out.push(comItem ? {n, c:{t:s.titulo, id:s.id}, s} : n)); }); return out; }   /* UX-D43 */
 const ckNome = id => isEq(id) ? first(id) : U[id] ? U[id].nome.split(' ').slice(0, 2).join(' ') : 'Anotação';
 const ckAv = id => id && (U[id] || isEq(id)) ? av(id, true) : '<span class="av sm av-vazio">?</span>';
 function ckComsHtml(s, c){
@@ -14489,7 +14532,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     (S.procs || []).forEach(function(p){ if(!isOpen(p)) return; var pr = propById(p.propId) || {}, onde = pcod(p) + (pr.emp ? ' | ' + pr.emp : '');
       (p.tarefas || []).forEach(function(t){
         if(t.status !== 'concluida') out.push({ref:'t|' + p.id + '|' + t.id, k:'tarefa', titulo:t.titulo, onde:onde, prazo:t.prazo || '', prog:t.prog || '', resp:t.resp || [], st:t.status, obj:t, log:t, p:p, t:t});
-        (t.subs || []).forEach(function(s){ if(!s.feito) out.push({ref:'s|' + p.id + '|' + t.id + '|' + s.id, k:'subtarefa', titulo:s.titulo, onde:t.titulo + ' | ' + pcod(p), prazo:s.prazo || '', prog:s.prog || '', resp:s.resp ? [s.resp] : [], obj:s, log:t, p:p, t:t, s:s}); });
+        (t.subs || []).forEach(function(s){ if(!s.feito && !(s.pai && s.tid && !s.resp && !s.prazo)) out.push({ref:'s|' + p.id + '|' + t.id + '|' + s.id, k:'subtarefa', titulo:s.titulo, onde:t.titulo + ' | ' + pcod(p), prazo:s.prazo || '', prog:s.prog || '', resp:s.resp ? [s.resp] : [], obj:s, log:t, p:p, t:t, s:s}); });
       }); });
     (S.mats || []).forEach(function(m){ if(m.status !== 'entregue') out.push({ref:'m|' + m.id, k:'material', titulo:m.titulo || m.codigo, onde:m.codigo || 'Material técnico', prazo:m.prazo || '', prog:m.prog || '', resp:m.resp || [], obj:m, log:m.log ? m : null, m:m}); });
     if(typeof pnCargaItens === 'function') pnCargaItens().forEach(function(x){ out.push(x); }); /* FIX UX-7: tarefas avulsas contam no dia */
@@ -19765,7 +19808,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       a.querySelectorAll('div, form, section, fieldset').forEach(function(g){
         if(g.classList.contains('mx-1col') || g.children.length < 2) return;
         var cs = getComputedStyle(g); if(cs.display.indexOf('grid') < 0 || cs.gridTemplateColumns.split(' ').length < 2) return;
-        if(g.closest('.pboard, .mboard, .pgh, .pga, .pgb, .cal, .calgrid, .cg-row, .cg-hrow, .g')) return;
+        if(g.closest('.pboard, .mboard, .pgh, .pga, .pgb, .cal, .calgrid, .cg-row, .cg-hrow, .g, .sb-arv')) return;   /* UX-D43: linhas de subtarefa têm grade própria */
         var k = 0; for(var i = 0; i < g.children.length; i++){ var c = g.children[i]; if(/^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName) || c.querySelector('input:not([type=checkbox]):not([type=radio]), select, textarea')) k++; }
         if(k / g.children.length >= .5) g.classList.add('mx-1col');
       });
@@ -21796,6 +21839,114 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }
   logP = (function(base){ return function(p, txt){ var r = base.apply(this, arguments); try{ if(p && p.tarefas) enfileirar(p, null, txt); }catch(_){} return r; }; })(logP);
   logT = (function(base){ return function(t, txt){ var r = base.apply(this, arguments); try{ var p = t && procDaTarefa(t); if(p) enfileirar(p, t, txt); }catch(_){} return r; }; })(logT);
+})();
+</script>
+<script id="mannare-subarvore">
+/* ===== UX-D43 | subtarefas em árvore (níveis sem limite) com observação; substitui o checklist da parametrização =====
+   Dados: continuam na lista t.subs (plana). Campos novos e opcionais em cada subtarefa: pai (id da subtarefa de cima),
+   obs (observação), base (base legal, vinda da parametrização). Quem lê t.subs como lista simples continua funcionando.
+   Quando todas as de dentro são concluídas, a de cima se conclui sozinha. */
+(function(){
+  if(typeof S === 'undefined') return;
+  var ICO_COM = '<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg>';
+  var ICO_PES = '<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0z"/></svg>';
+  var ICO_CAL = '<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h4v18H3V4h4zm-2 8v10h14V10z"/></svg>';
+  var CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  ui.sbAb = ui.sbAb || {};
+  function filhos(t, id){ var ids = {}; t.subs.forEach(function(s){ ids[s.id] = 1; }); return t.subs.filter(function(s){ return id ? s.pai === id : !(s.pai && ids[s.pai] && s.pai !== s.id); }); }
+  function desc(t, id){ var out = [], vis = {}; (function rec(x){ filhos(t, x).forEach(function(s){ if(vis[s.id]) return; vis[s.id] = 1; out.push(s); rec(s.id); }); })(id); return out; }
+  function cascata(t){
+    if(!t || !t.subs || !t.subs.some(function(s){ return s.pai; })) return false; var mudou = false, vis = {};
+    function v(s){ if(vis[s.id]) return !!s.feito; vis[s.id] = 1; var f = filhos(t, s.id); if(!f.length) return !!s.feito; var ok = f.map(v).every(Boolean); if(!!s.feito !== ok){ s.feito = ok; mudou = true; } return ok; }
+    filhos(t, null).forEach(v); return mudou;
+  }
+  window.sbFilhos = filhos; window.sbDesc = desc; window.sbCascata = cascata;
+  var aberto = function(t, s){ return ui.sbAb[s.id] !== undefined ? ui.sbAb[s.id] : !t.param; };
+  var conta = function(t, id){ var d = desc(t, id); return {t:d.length, f:d.filter(function(x){ return x.feito; }).length}; };
+
+  window.sbHtml = function(p, t){
+    cascata(t);
+    var tot = t.subs.length, fe = t.subs.filter(function(s){ return s.feito; }).length, temPai = t.subs.some(function(s){ return filhos(t, s.id).length; });
+    var tudoAb = t.subs.every(function(s){ return !filhos(t, s.id).length || aberto(t, s); });
+    var linha = function(s, nv){
+      var fs = filhos(t, s.id), c = fs.length ? conta(t, s.id) : null, ab = aberto(t, s), nNotas = (typeof ckNorm === 'function' ? ckNorm(s) : (s.notas || [])).length;
+      var late = !s.feito && s.prazo && diffDays(s.prazo) < 0;
+      var nv5 = Math.min(nv, 5), dataTxt = s.prazo ? fmtD(s.prazo) : '';
+      return '<div class="sb-r' + (s.feito ? ' done' : '') + '" data-sub="' + s.id + '" style="--nv:' + nv5 + '">'
+        + '<span class="sb-lead"><button type="button" class="sb-chev' + (fs.length ? '' : ' vz') + (ab ? '' : ' fech') + '" data-sbtog="' + s.id + '" aria-expanded="' + ab + '" aria-label="' + (ab ? 'Fechar' : 'Abrir') + ' ' + esc(s.titulo) + '"' + (fs.length ? '' : ' tabindex="-1"') + '>' + CHEV + '</button>'
+        + '<button type="button" class="sb-ck' + (s.feito ? ' on' : '') + '" data-sbdone="' + s.id + '" role="checkbox" aria-checked="' + !!s.feito + '" aria-label="Concluir: ' + esc(s.titulo) + '"></button></span>'
+        + '<textarea class="sb-t" rows="1" data-sf="titulo" aria-label="Título da subtarefa">' + esc(s.titulo) + '</textarea>'
+        + '<textarea class="sb-o" rows="1" data-sf="obs" placeholder="Observação" aria-label="Observação de ' + esc(s.titulo) + '">' + esc(s.obs || '') + '</textarea>'
+        + '<span class="sb-n' + (c && c.f === c.t ? ' ok' : '') + '">' + (c ? c.f + '/' + c.t : '') + '</span>'
+        + '<label class="sb-chip sb-pes' + (s.resp ? ' tem' : '') + '" title="' + (s.resp ? 'Responsável: ' + esc((U[s.resp] || {}).nome || s.resp) : 'Definir responsável') + '">' + (s.resp ? av(s.resp, true, true) : ICO_PES)
+        + '<select class="sb-ov" data-sf="resp" aria-label="Responsável de ' + esc(s.titulo) + '"><option value="">— sem responsável</option>' + USERS.map(function(u){ return '<option value="' + u.id + '"' + (s.resp === u.id ? ' selected' : '') + '>' + esc(first(u.id)) + '</option>'; }).join('') + '</select></label>'
+        + '<label class="sb-chip sb-data' + (s.prazo ? ' tem' : '') + (late ? ' late' : '') + '" title="' + (s.prazo ? 'Prazo: ' + fmtD(s.prazo) : 'Definir prazo') + '">' + (s.prazo ? '<span>' + dataTxt + '</span>' : ICO_CAL)
+        + '<input class="sb-ov" type="date" data-sf="prazo" value="' + esc(s.prazo || '') + '" aria-label="Prazo de ' + esc(s.titulo) + '"></label>'
+        + '<button type="button" class="sb-a sb-cmb' + (nNotas ? ' tem' : '') + '" data-sbcom="' + s.id + '" title="Comentários deste item" aria-label="Comentários de ' + esc(s.titulo) + (nNotas ? ' (' + nNotas + ')' : '') + '">' + ICO_COM + (nNotas ? '<b>' + nNotas + '</b>' : '') + '</button>'
+        + '<span class="sb-acts"><button type="button" class="sb-a sb-mais" data-sbadd="' + s.id + '" title="Nova subtarefa dentro desta" aria-label="Nova subtarefa dentro de ' + esc(s.titulo) + '">+</button>'
+        + '<button type="button" class="sb-a sb-del" data-sbdel="' + s.id + '" title="Excluir" aria-label="Excluir ' + esc(s.titulo) + '">✕</button></span></div>'
+        + (s.base ? '<div class="sb-bl" style="--nv:' + Math.min(nv, 5) + '">Base legal: ' + esc(s.base) + '</div>' : '');
+    };
+    var rec = function(pai, nv){ return filhos(t, pai).map(function(s){
+        var h = linha(s, nv);
+        if(ui.sbCom === s.id) h += '<div class="sb-cm" data-ckbox="sb" style="--nv:' + Math.min(nv, 5) + '">' + (typeof ckComsHtml === 'function' ? ckComsHtml(s, s) : '') + '</div>';
+        if(filhos(t, s.id).length && aberto(t, s)) h += rec(s.id, nv + 1);
+        if(ui.sbAdd === s.id) h += '<div class="sb-novo" style="--nv:' + Math.min(nv + 1, 5) + '"><input id="sbNovo" data-sbpai="' + s.id + '" placeholder="Nova subtarefa dentro de “' + esc(s.titulo.slice(0, 40)) + '” (Enter; Esc fecha)" aria-label="Nova subtarefa dentro de ' + esc(s.titulo) + '"></div>';
+        return h; }).join(''); };
+    return '<div class="sb-h"><b style="color:var(--navy)">Subtarefas</b><div class="prog" style="flex:1"><div class="bar" style="flex:1"><i style="width:' + (tot ? fe * 100 / tot : 0) + '%"></i></div>' + fe + '/' + tot + '</div>'
+      + (temPai ? '<button type="button" class="btn sm ghost" data-sball>' + (tudoAb ? 'Recolher tudo' : 'Expandir tudo') + '</button>' : '') + '</div>'
+      + '<div class="subs sb-arv">' + rec(null, 0) + '<div class="addrow"><input id="newSub" placeholder="+ Nova subtarefa (Enter)"></div></div>';
+  };
+
+  /* comentários do item: usam a mesma conversa do antigo checklist (com atribuição e respostas) */
+  if(typeof ckAchar === 'function') ckAchar = function(v){
+    var pt = curTask(), p = pt[0], t = pt[1], a = String(v).split('|'), s = t.subs.find(function(x){ return x.id === a[0]; }), c = a[1] ? t.subs.find(function(x){ return x.id === a[1]; }) : null;
+    if(c && !Object.prototype.hasOwnProperty.call(c, 't')) Object.defineProperty(c, 't', {get:function(){ return this.titulo || ''; }, enumerable:false, configurable:true});
+    return {p:p, t:t, s:s, c:c};
+  };
+
+  function foco(sel){ setTimeout(function(){ var x = document.querySelector('#layer ' + sel); if(x) x.focus(); }, 0); }
+  function fimTarefa(p, t){
+    if(!t.subs.length || !t.subs.every(function(x){ return x.feito; }) || t.status === 'concluida') return;
+    if(t.param){ setTaskStatus(p, t, 'concluida'); toast('Parametrização concluída'); } else toast('Todas as subtarefas feitas: pode concluir a tarefa');
+  }
+  document.addEventListener('click', function(e){
+    var tg = e.target; if(!tg.closest || !tg.closest('#layer') || !ui.task) return; var el, pt, p, t, s;
+    if(!(el = tg.closest('[data-sbtog],[data-sbdone],[data-sbadd],[data-sbdel],[data-sbcom],[data-sball]'))) return;
+    e.stopPropagation(); pt = curTask(); p = pt[0]; t = pt[1]; if(!t) return;
+    if(el.dataset.sball !== undefined){ var abrir = !t.subs.every(function(x){ return !filhos(t, x.id).length || aberto(t, x); }); t.subs.forEach(function(x){ if(filhos(t, x.id).length) ui.sbAb[x.id] = abrir; }); renderTask(); return; }
+    var id = el.dataset.sbtog || el.dataset.sbdone || el.dataset.sbadd || el.dataset.sbdel || el.dataset.sbcom; s = t.subs.find(function(x){ return x.id === id; }); if(!s) return;
+    if(el.dataset.sbtog){ ui.sbAb[id] = !aberto(t, s); renderTask(); foco('[data-sbtog="' + id + '"]'); return; }
+    if(el.dataset.sbcom){ ui.sbCom = ui.sbCom === id ? null : id; renderTask(); if(ui.sbCom) foco('[data-ckcm="' + id + '|' + id + '"]'); return; }
+    if(el.dataset.sbadd){ ui.sbAdd = id; ui.sbAb[id] = true; renderTask(); foco('#sbNovo'); return; }
+    if(el.dataset.sbdel){ var d = desc(t, id); if(!confirm(d.length ? 'Excluir “' + s.titulo + '” e as ' + d.length + ' subtarefa(s) dentro dela?' : 'Excluir a subtarefa “' + s.titulo + '”?')) return;
+      var fora = [s].concat(d); t.subs = t.subs.filter(function(x){ return fora.indexOf(x) < 0; }); logT(t, 'excluiu a subtarefa “' + s.titulo + '”' + (d.length ? ' e ' + d.length + ' dentro dela' : ''));
+      cascata(t); save(); renderTask(); render(); return; }
+    if(el.dataset.sbdone){ var dd = desc(t, id);
+      if(dd.length){
+        if(s.feito){ toast('Para reabrir, desmarque uma subtarefa de dentro'); return; }
+        var abertas = dd.filter(function(x){ return !x.feito; }); if(abertas.length && !confirm('Concluir “' + s.titulo + '” marca também as ' + abertas.length + ' subtarefa(s) de dentro como feitas. Continuar?')) return;
+        dd.forEach(function(x){ x.feito = true; }); s.feito = true;
+      } else s.feito = !s.feito;
+      logT(t, (s.feito ? 'concluiu' : 'reabriu') + ' a subtarefa “' + s.titulo + '”'); cascata(t); fimTarefa(p, t); save(); renderTask(); render(); foco('[data-sbdone="' + id + '"]'); return; }
+  }, true);
+  function ajusta(el){ if(!el || (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+  document.addEventListener('input', function(e){ if(e.target.matches && e.target.matches('#layer textarea.sb-t,#layer textarea.sb-o')) ajusta(e.target); }, true);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && e.target.matches && e.target.matches('#layer textarea.sb-t,#layer textarea.sb-o')){ e.preventDefault(); e.target.blur(); } }, true);
+  document.addEventListener('click', function(e){ var d = e.target && e.target.matches && e.target.matches('#layer .sb-data input[type=date]') ? e.target : null; if(d && d.showPicker){ try{ d.showPicker(); }catch(_){} } }, true);
+  document.addEventListener('keydown', function(e){
+    var tg = e.target; if(!tg || tg.id !== 'sbNovo') return;
+    if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); ui.sbAdd = null; renderTask(); return; }
+    if(e.key !== 'Enter') return; e.preventDefault(); e.stopPropagation();
+    var v = tg.value.trim(); if(!v) return; var pt = curTask(), t = pt[1], pai = t.subs.find(function(x){ return x.id === tg.dataset.sbpai; }); if(!pai) return;
+    var d = desc(t, pai.id), ult = d.length ? d[d.length - 1] : pai, i = t.subs.indexOf(ult);
+    t.subs.splice(i + 1, 0, {id:uid(), pai:pai.id, titulo:v, feito:false, resp:'', prazo:''}); pai.feito = false;
+    logT(t, 'criou a subtarefa “' + v + '” dentro de “' + pai.titulo + '”'); cascata(t); save(); renderTask(); render(); foco('#sbNovo');
+  }, true);
+
+  /* a de cima acompanha as de dentro mesmo quando a subtarefa é marcada fora da janela (Minhas tarefas, Carga...) */
+  if(typeof save === 'function') save = (function(base){ return function(){ try{ (S.procs || []).forEach(function(p){ (p.tarefas || []).forEach(cascata); }); }catch(_){} return base.apply(this, arguments); }; })(save);
+  if(typeof renderTask === 'function') renderTask = (function(base){ return function(){ if(ui.task && ui.sbTask !== ui.task.taskId){ ui.sbTask = ui.task.taskId; ui.sbAdd = null; ui.sbCom = null; } var r = base.apply(this, arguments); document.querySelectorAll('#layer textarea.sb-t,#layer textarea.sb-o').forEach(ajusta); return r; }; })(renderTask);
 })();
 </script>
 </body>
