@@ -2971,7 +2971,7 @@ body.arrastando .pcol{transition:background-color .15s}
 .kp-more:focus-visible{outline:3px solid var(--mn-azul)!important;outline-offset:1px}
 .kp-more span{display:inline-block;transition:transform .15s}
 .kp-card.on .kp-more span{transform:rotate(90deg)}
-.kp-nv{display:inline-block;font:700 12px/1 var(--font-sans);padding:5px 9px;border-radius:999px!important;background:var(--sx-sunken);color:var(--sx-text-2);white-space:nowrap}
+.kp-nv{display:inline-flex;align-items:center;height:24px;font:600 12px/1 var(--font-sans);padding:0 8px;border-radius:6px!important;background:var(--sx-sunken);color:var(--sx-text-2);white-space:nowrap}
 .kp-nv.bom{background:var(--sx-success-bg);color:var(--sx-success)}
 .kp-nv.aten{background:var(--mn-amarelo-soft);color:var(--mn-amarelo-text)}
 .kp-nv.ruim{background:var(--sx-error-bg);color:var(--sx-error)}
@@ -3021,7 +3021,7 @@ body.arrastando .pcol{transition:background-color .15s}
 .kp-tile b.kp-pos{color:var(--mu-ok)}.kp-tile b.kp-neg{color:var(--sx-error)}.kp-tile b.kp-aten{color:var(--mn-amarelo-text)}
 .kp-tile em{font-style:normal;font:400 11.5px/1.35 var(--font-sans);color:var(--sx-text-3)}
 .kp-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.kp-form select,.kp-form input{height:36px!important;border-radius:999px!important;border:1px solid var(--sx-field)!important;padding:0 14px!important;font:500 13px var(--font-sans)!important;background-color:var(--mu-surface)!important;color:var(--sx-text)!important;width:auto!important}
+.kp-form select,.kp-form input{height:36px!important;border-radius:999px!important;border:1px solid var(--sx-field)!important;padding:0 var(--kp-pr,14px) 0 14px!important;font:500 13px var(--font-sans)!important;background-color:var(--mu-surface)!important;color:var(--sx-text)!important;width:auto!important}
 .kp-form input:not([type]){flex:1;min-width:180px}
 .kp-pausa{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .kp-lista{display:flex;flex-direction:column;margin-top:10px}
@@ -5493,6 +5493,29 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D49: material técnico abre como a ficha do processo (painel lateral de altura inteira, com tela cheia) */
+@media (min-width:861px){
+  #layer .mlayer.mat-sheet{justify-content:flex-end;align-items:stretch;padding:10px;overflow:hidden}
+  #layer .mlayer.mat-sheet>.modal{width:min(var(--rz-modal,1080px),calc(100% - 20px));max-height:none;height:calc(100vh - 20px);border-radius:16px}
+  #layer .mlayer.mat-sheet>.modal.is-full{width:calc(100% - var(--sx-rail,88px) - 20px)}
+  #layer .mlayer.mat-sheet>.modal.entra{animation:matIn .22s ease}
+}
+@keyframes matIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#layer .mlayer.mat-sheet>.modal.entra{animation:none}}
+.mat-cheia{display:inline-grid;place-items:center;width:36px;padding:0}.mat-cheia svg{width:16px;height:16px;fill:currentColor}
+/* UX-D47: fila do cliente com as duas datas e revisões do processo */
+.kp-form select,.kp-pausa select{--kp-pr:38px;min-width:220px;text-overflow:ellipsis}
+.kp-form{align-items:flex-end}
+.kp-dl{display:flex;flex-direction:column;gap:4px;font:600 12px var(--font-sans);color:var(--sx-text-3,var(--mu-text-3))}
+.kp-pausa .kp-dl input{height:36px;border-radius:999px;border:1px solid var(--sx-field);padding:0 14px;font:500 13px var(--font-sans);min-height:0}
+.kp-pausa{align-items:flex-end}
+.kp-form .btn,.kp-pausa .btn{height:40px;min-height:40px}
+.kp-li.kp-cli{flex-wrap:wrap}
+.kp-li.kp-cli>span:first-child{min-width:150px}
+.kp-datas{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kp-datas label{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.kp-datas input{height:30px;min-height:0;border:1px solid var(--sx-field,var(--mu-border));border-radius:8px;padding:0 8px;font:500 12.5px var(--font-sans);background:var(--mu-surface)}
+.kp-datas b{font-weight:600;color:var(--sx-text,var(--mu-text))}
 /* UX-D46: retorno previsto do órgão */
 .ntret{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px;font-weight:600;color:var(--mu-text)}
 .ntret .sub{font-weight:500}
@@ -7904,25 +7927,27 @@ const matById = id => (S.mats || []).find(m => m.id === id);
 const matCount = m => { let t = 0, f = 0; m.checks.forEach(c => c.itens.forEach(i => { t++; if(i.feito) f++; })); return {t, f}; };
 /* FIX #14: primeira versão de setMatStatus() removida — era código morto (a definição mais abaixo é a que o navegador usa) */
 /* FIX #14: primeira versão de notifyMat() removida — era código morto (a definição mais abaixo é a que o navegador usa) */
-function matCard(m){   /* MX-CARD: cartão redesenhado (cliente e obra, versões numa linha, barra de etapas, prazo com texto, status no menu ⋯) */
+function matCard(m){   /* UX-D49: mesmo layout do cartão de processo (título, "Em cliente / código", ícones, prazo e pessoas, etiquetas) */
   const c = matCount(m), run = runningOf(m).length, g = matGrupo(m), tt = timeTotal(m);
   const opts = MAT_ST.map(s => `<option value="${s.k}"${s.k === m.status ? ' selected' : ''}>${s.l}</option>`).join('');
-  const cli = g.g === 'Sem cliente' ? 'Sem cliente vinculado' : g.g + (g.e ? ' | ' + g.e : '');
-  const pecas = matTrilhas(m).map(t => esc(t.nome) + ' ' + verLbl(trkAt(t))).join(' | ');
-  const pr = m.procId && procById(m.procId), pz = matPausaHtml(m), nc = comsPublicos(m.coms).length;
-  const aviso = m.status === 'validacao' ? `Para ${esc(first(aprovFor(m)))} validar` : '';
-  let pzc = 'mc-pz', pzt;
-  if(m.status === 'entregue'){ pzt = 'Entregue'; pzc += ' ok'; }
-  else if(!m.prazo){ pzt = 'Sem prazo'; pzc += ' none'; }
-  else { const n = diffDays(m.prazo); if(n < 0){ pzt = 'Venceu ' + fmtD(m.prazo); pzc += ' late'; } else if(n === 0){ pzt = 'Hoje'; pzc += ' soon'; } else if(n === 1){ pzt = 'Amanhã'; pzc += ' soon'; } else pzt = n <= 30 ? 'Em ' + n + ' dias' : fmtD(m.prazo); }
-  return `<article class="mcard mc2" draggable="true" data-mat="${m.id}" tabindex="-1" aria-labelledby="mct-${m.id}">
-    <div class="mc-top"><span class="mc-tipo" title="${esc(m.tipo)}">${esc(m.tipo)}</span>${m.prio !== 'normal' ? `<span class="mc-prio" style="color:${PRIO[m.prio].c}">${ic('bandeira', 'sm')} ${PRIO[m.prio].l}</span>` : ''}<details class="mc-menu" data-stop><summary aria-label="Mais ações de ${esc(m.titulo)}">⋯</summary><div class="mc-pop"><label for="mst-${m.id}">Mudar status</label><select class="pk-st" id="mst-${m.id}" data-matst="${m.id}">${opts}</select></div></details></div>
-    <h3 class="mt" id="mct-${m.id}"><button type="button" class="pk-open">${esc(m.titulo || 'Sem título')}</button></h3>
-    <div class="mc-ln mc-cli" title="${esc(cli)}">${ic('pin', 'sm')}<span>${esc(cli)}</span></div>
-    <div class="mc-ln mc-pc">${ic('doc', 'sm')}<span>${pecas}</span>${pr ? `<span class="mc-proc" title="Processo vinculado">${esc(pcod(pr))}</span>` : ''}${ntTag(m)}</div>
-    ${aviso || pz ? `<div class="mc-av">${aviso}${pz}</div>` : ''}
-    ${c.t ? `<div class="mc-pg" title="Checklist: ${c.f} de ${c.t} itens"><span class="mc-bar"><i style="width:${Math.round(c.f * 100 / c.t)}%"></i></span><span>${c.f} de ${c.t}</span></div>` : ''}
-    <div class="mc-ft">${avsCard(m.resp, 3)}<span class="mc-meta">${nc ? `<span title="Comentários">${ic('comentario', 'sm')} ${nc}</span>` : ''}${run ? `<span class="tmr on"><i></i><span ${liveAttr(m)}>${fmtClock(tt)}</span></span>` : ''}<span class="${pzc}">${ic('relogio', 'sm')} ${pzt}</span></span></div>
+  const cli = g.g === 'Sem cliente' ? '' : g.g + (g.e && g.e !== g.g ? ' | ' + g.e : '');
+  const pr = m.procId && procById(m.procId), pz = matPausaHtml(m), nc = comsPublicos(m.coms).length, temRes = !!(m.objetivo || m.historico);
+  const late = m.status !== 'entregue' && m.prazo && diffDays(m.prazo) < 0;
+  let due;
+  if(m.status === 'entregue') due = `<span class="pk-due">${ic('check', 'sm')} Entregue</span>`;
+  else if(!m.prazo) due = `<span class="pk-due pk-nd">${ic('relogio', 'sm')} Sem prazo</span>`;
+  else { const n = diffDays(m.prazo); due = `<span class="pk-due ${n < 0 ? 'l' : n <= 3 ? 's' : ''}">${ic('relogio', 'sm')} Prazo ${fmtD(m.prazo)}</span>`; }
+  const TAG = '<svg class="ic sm pk-tgi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12V4h8l10 10-7 7z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>';
+  const etq = (late ? `<span class="pk-late">${ic('alerta', 'sm')} Atrasado ${-diffDays(m.prazo)} d</span>` : '') + `<span class="ctag" title="Tipo de material">${esc(m.tipo || 'Material')}</span>`
+    + (pr ? `<span class="ctag" title="Processo vinculado">${esc(pcod(pr))}</span>` : '') + ntTag(m) + (m.prio !== 'normal' && PRIO[m.prio] ? `<span class="ctag" style="color:${PRIO[m.prio].c}">${ic('bandeira', 'sm')} ${PRIO[m.prio].l}</span>` : '');
+  return `<article class="mcard pk ck mtk ${late ? 'is-late' : ''}" draggable="true" data-mat="${m.id}" tabindex="-1" aria-labelledby="mct-${m.id}">
+    <div class="pk-acts" data-stop><label class="sr-only" for="mst-${m.id}">Status de ${esc(m.titulo || m.codigo)}</label><select class="pk-st" id="mst-${m.id}" data-matst="${m.id}" title="Mudar o status">${opts}</select></div>
+    <h3 class="pk-t mt" id="mct-${m.id}"><button type="button" class="pk-open">${esc(m.titulo || 'Sem título')}</button></h3>
+    <div class="pk-s">${cli ? 'Em ' + esc(cli) + ' / ' : ''}${esc(m.codigo || '')}</div>
+    <div class="pk-meta"><span title="Versões das peças">${ic('doc', 'sm')} ${matTrilhas(m).map(t => esc(t.nome) + ' ' + verLbl(trkAt(t))).join(' | ')}</span>${temRes ? `<span title="Tem objetivo ou histórico">${ic('resumo', 'sm')}</span>` : ''}${c.t ? `<span title="Checklist">${ic('check', 'sm')} ${c.f}/${c.t}</span>` : ''}${nc ? `<span title="Comentários">${ic('comentario', 'sm')} ${nc}</span>` : ''}${m.pasta ? `<a href="${esc(m.pasta)}" target="_blank" rel="noopener" data-stop title="Pasta no Drive" aria-label="Abrir pasta no Drive">${ic('pasta', 'sm')}</a>` : ''}${run ? `<span class="tmr on"><i></i><span ${liveAttr(m)}>${fmtClock(tt)}</span></span>` : ''}</div>
+    <div class="pk-ln">${due}<span class="pk-pess">${avsCard(m.resp, 3)}</span></div>
+    ${m.status === 'validacao' ? `<div class="pk-s">Para ${esc(first(aprovFor(m)))} validar</div>` : ''}${pz ? `<div class="pk-s">${pz}</div>` : ''}
+    <div class="pk-tg">${TAG}${etq}</div>
   </article>`;
 }
 function renderMats(){
@@ -12310,7 +12335,7 @@ renderDrawer = (function(base){ return function(){ base.apply(this, arguments); 
 const DGRP = [
   {k:'resumo', l:'Resumo', n:() => [0], subs:[['resumo', 'Resumo'], ['descricao', 'Descrição e imóvel'], ['drive', 'Pasta no Drive'], ['vinculos', 'Vínculos'], ['proposta', 'Proposta']]},
   {k:'conv', l:'Conversas', n:p => [comsPublicos(p.coms).length], subs:[['comentarios', 'Comentários', p => comsPublicos(p.coms).length], ['atividade', 'Atividade']]},
-  {k:'plan', l:'Planejamento', n:p => [p.tarefas.filter(t => t.status !== 'concluida').length], subs:[['tarefas', 'Tarefas', p => p.tarefas.filter(t => t.status !== 'concluida').length], ['crono', 'Cronograma'], ['certidoes', 'Validade Certidões', p => (p.certidoes || []).filter(c => ['venc', 'alerta'].includes(certSt(c))).length]]}, /* UX-D2 */
+  {k:'plan', l:'Planejamento', n:p => [p.tarefas.filter(t => t.status !== 'concluida').length], subs:[['tarefas', 'Tarefas', p => p.tarefas.filter(t => t.status !== 'concluida').length], ['crono', 'Cronograma'], ['certidoes', 'Validade Certidões', p => (p.certidoes || []).filter(c => ['venc', 'alerta'].includes(certSt(c))).length], ['clirev', 'Cliente e revisões', p => ((p.kpi || {}).cli || []).filter(x => !x.fim).length]]}, /* UX-D2 | UX-D48: fila do cliente e revisões do processo */
   {k:'docs', l:'Material técnico', n:p => [matsDoProc(p).length], subs:[['material', 'Material técnico', p => matsDoProc(p).length]]},
   {k:'andam', l:'Andamento', n:p => [ntPend(p), true], subs:[['tramitacao', 'Tramitação', p => (p.tram || []).length], ['notas', 'Notificações', p => ntPend(p)]]},
   {k:'final', l:'Finalização', n:p => { const c = cfConta(p); return [c.t - c.f > 0 && !isOpen(p) ? c.t - c.f : 0, true]; }, subs:[['licenca', 'Licença', p => licsOf(p).length], ['conferencia', 'Conferência final', p => { const c = cfConta(p); return c.f; }], ['relatorio', 'Relatório']]}];
@@ -14955,7 +14980,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   var toIso = function(d){ return typeof d === 'string' && d.length === 10 ? d + 'T12:00:00' : d; };
   var t = function(d){ return d ? new Date(toIso(d)).getTime() : null; };
   var MOT_CLI = [['taxas', 'Pagamento de taxas'], ['procuracao', 'Procuração'], ['ajuste', 'Ajuste de projeto'], ['assinatura', 'Assinaturas'], ['documentos', 'Documentos'], ['outro', 'Outro']];
-  var MOT_REV = [['escopo', 'Mudança de escopo do cliente'], ['interna', 'Ajuste interno'], ['orgao', 'Exigência do órgão']];
+  var MOT_REV = [['escopo', 'Processo adicional (aditivo)'], ['interna', 'Ajuste interno'], ['orgao', 'Exigência do órgão']];   /* UX-D47: revisões do processo */
   var ORGAO = ['analise', 'notifdev'];
   var I = {
     kpi:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3a10 10 0 0 1 10 10c0 2.2-.7 4.2-1.9 5.9l-1.6-1.2A8 8 0 1 0 5.5 17.7l-1.6 1.2A10 10 0 0 1 12 3zm4.6 4.1 1.4 1.4-4.1 4.1A2 2 0 1 1 12.5 11z"/></svg>',
@@ -15081,7 +15106,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       + (semCusto ? '<div class="kp-aviso">' + I.info + '<span>Para calcular <b>Horas gastas vs. Fee</b> e o <b>Tempo economizado</b>, informe o custo da hora interna e o prazo padrão de cada órgão em <button class="link" data-kpcfg>Configurar</button>.</span></div>' : '')
       + sec(1, 'Rentabilidade e eficiência interna', 'Se a operação é escalável e se os honorários cobrem o esforço real da equipe.',
           card('horas', {t:'Horas gastas vs. Fee cobrado', v:pct(consumo), vs:consumo !== null ? ' do fee' : '', sub:comFee.length ? brl(custoT) + ' de custo interno para ' + brl(feeT) + ' cobrados' + (prejuizo ? ' | <b class="kp-neg">' + prejuizo + ' com prejuízo</b>' : '') : 'Sem horas registradas com fee no período.', f:'Horas do cronômetro × custo da hora interna, comparado ao valor da proposta', nv:nivel(consumo, 60, 100, true)})
-        + card('ret', {t:'Taxa de retrabalho (fora do escopo)', v:pct(taxaRet), sub:revT ? revE + ' de ' + revT + ' revisões por mudança do cliente' + (revE ? ' | base para aditivo' : '') : 'Registre as revisões na aba Indicadores de cada processo.', f:'(Revisões por mudança de escopo do cliente ÷ total de revisões) × 100', nv:nivel(taxaRet, 10, 30, true)})
+        + card('ret', {t:'Taxa de retrabalho (fora do escopo)', v:pct(taxaRet), sub:revT ? revE + ' de ' + revT + ' revisões com processo adicional' + (revE ? ' | base para aditivo' : '') : 'Registre as revisões em Planejamento › Cliente e revisões de cada processo.', f:'(Revisões com processo adicional ÷ total de revisões do processo) × 100', nv:nivel(taxaRet, 10, 30, true)})
         + card('wip', {hl:true, t:'Capacidade (WIP)', v:wip.toFixed(1).replace('.', ','), vs:' processos por analista', sub:abertos.length + ' processos ativos ÷ ' + analistas + ' analista' + (analistas === 1 ? '' : 's') + ' | meta até ' + wipMax, f:'Processos ativos simultâneos ÷ número de analistas', nv:nivel(wip, wipMax * .8, wipMax, true)}), ['horas', 'ret', 'wip'])
       + sec(2, 'Transparência e valor para o cliente', 'Números para os relatórios de status: agilidade e precisão técnica.',
           card('econ', {hl:econM !== null, t:'Tempo economizado vs. prazo padrão', v:econM !== null ? fmtDias(econM) : '—', vs:econM !== null ? ' em média' : '', sub:econs.length ? fmtDias(econT) + ' economizados em ' + econs.length + ' processo' + (econs.length === 1 ? '' : 's') + ' concluído' + (econs.length === 1 ? '' : 's') : 'Defina o prazo padrão de cada órgão em Configurar.', f:'Média histórica de tempo do órgão − tempo efetivo alcançado (protocolo → finalização)', nv:econM === null ? '' : econM > 0 ? 'bom' : econM < 0 ? 'ruim' : 'aten'})
@@ -15103,11 +15128,11 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       + cli.map(function(x){ var a = Math.max(x.ini, h.ini), b = Math.min(x.fim, h.fim); return b > a ? '<i class="cli" style="left:' + ((a - h.ini) * 100 / tot) + '%;width:' + ((b - a) * 100 / tot) + '%" title="Aguardando cliente: ' + fmtDias(dias(b - a)) + '"></i>' : ''; }).join('');
     return '<div class="kp-bar">' + segs + '</div><div class="kp-barleg"><span><i class="cons"></i>Consultoria ' + fmtDias(c.liq) + '</span><span><i class="cli"></i>Cliente ' + fmtDias(c.cli) + '</span><span><i class="org"></i>Órgão ' + fmtDias(c.org) + '</span><span class="kp-sub2">' + fmtD(isoOf(new Date(h.ini))) + ' → ' + (isOpen(c.p) ? 'hoje' : fmtD(isoOf(new Date(h.fim)))) + '</span></div>';
   }
-  function abaKpi(p){
+  function abaKpi(p, modo){   /* UX-D48: modo 'clirev' = só Fila do cliente e Revisões do processo (aba em Planejamento) */
     var c = calc(p), k = kp(p), slaMeta = +C('slaMeta', 5), agAlerta = +C('agingAlerta', 15);
     var tile = function(tit, v, sub, nv){ return '<div class="kp-tile"><span>' + tit + '</span><b class="' + (nv ? 'kp-' + nv : '') + '">' + v + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>'; };
     var hojeISO = isoOf(new Date());
-    return '<div class="kp-proc-wrap">'
+    return '<div class="kp-proc-wrap">' + (modo === 'clirev' ? '' : ''
       + '<div class="sect"><h3>Linha do tempo de responsabilidades</h3>' + barraTempo(c) + '</div>'
       + '<div class="kp-tiles">'
       + tile('Tempo total', fmtDias(c.total), isOpen(p) ? 'em andamento' : 'concluído')
@@ -15120,25 +15145,27 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       + tile('Horas vs. fee', c.consumo !== null ? pct(c.consumo) : c.horas ? c.horas.toFixed(1).replace('.', ',') + ' h' : '—', c.fee ? brl(c.custo) + ' de ' + brl(c.fee) : 'sem valor na proposta', c.consumo !== null && c.consumo > 100 ? 'neg' : '')
       + tile('Retrabalho fora do escopo', c.rev ? pct(c.revEsc * 100 / c.rev) : '—', c.rev ? c.revEsc + ' de ' + c.rev + ' revisões' : 'nenhuma revisão', c.revEsc ? 'neg' : '')
       + '</div>'
-      + '<div class="sect"><h3>Fila do cliente</h3><p class="kp-hint">Marque quando o processo depender do cliente (taxas, procurações, ajustes de projeto, assinaturas). Esse tempo sai do tempo da consultoria.</p>'
-      + (c.pausa ? '<div class="kp-pausa"><span class="kp-nv aten">Aguardando ' + esc((MOT_CLI.find(function(m){ return m[0] === c.pausa.motivo; }) || ['', 'cliente'])[1].toLowerCase()) + ' desde ' + fmtD(c.pausa.ini.slice(0, 10)) + '</span><button class="btn sm primary" data-kpclifim>Cliente entregou</button></div>'
-        : '<div class="kp-form"><select data-kpclimot aria-label="Motivo">' + MOT_CLI.map(function(m){ return '<option value="' + m[0] + '">' + m[1] + '</option>'; }).join('') + '</select><input type="date" data-kpcliini value="' + hojeISO + '" max="' + hojeISO + '" aria-label="Desde"><button class="btn sm" data-kpcliini-go>Marcar aguardando cliente</button></div>')
-      + ((k.cli || []).length ? '<div class="kp-lista">' + k.cli.slice().reverse().map(function(x){ return '<div class="kp-li"><span>' + esc((MOT_CLI.find(function(m){ return m[0] === x.motivo; }) || ['', 'Cliente'])[1]) + '</span><span class="kp-sub2">' + fmtD(x.ini.slice(0, 10)) + ' → ' + (x.fim ? fmtD(x.fim.slice(0, 10)) : 'hoje') + ' | ' + fmtDias(dias((x.fim ? t(x.fim) : Date.now()) - t(x.ini))) + '</span><button class="cg-mini" data-kpclidel="' + x.id + '" aria-label="Excluir período" title="Excluir">✕</button></div>'; }).join('') + '</div>' : '') + '</div>'
-      + '<div class="sect"><h3>Revisões do projeto</h3><p class="kp-hint">Cada revisão conta para a taxa de retrabalho. As causadas por mudança de escopo do cliente embasam a cobrança de aditivo.</p>'
-      + '<div class="kp-form"><select data-kprevmot aria-label="Motivo da revisão">' + MOT_REV.map(function(m){ return '<option value="' + m[0] + '">' + m[1] + '</option>'; }).join('') + '</select><input data-kprevobs placeholder="O que mudou? (opcional)" aria-label="Observação"><button class="btn sm" data-kprevadd>Registrar revisão</button></div>'
+      ) + (modo !== 'clirev' ? '' : ''
+      + '<div class="sect"><h3>Fila do cliente</h3><p class="kp-hint">Registre quando comunicamos uma pendência ao cliente (taxas, procurações, ajustes de projeto, assinaturas, documentos) e quando ele nos devolveu. Esse tempo sai do tempo da consultoria.</p>'
+      + (c.pausa ? '<div class="kp-pausa"><span class="kp-nv aten">Aguardando ' + esc((MOT_CLI.find(function(m){ return m[0] === c.pausa.motivo; }) || ['', 'cliente'])[1].toLowerCase()) + ' | comunicado em ' + fmtD(c.pausa.ini.slice(0, 10)) + '</span><label class="kp-dl">Cliente devolveu em<input type="date" data-kpclidev value="' + hojeISO + '" min="' + c.pausa.ini.slice(0, 10) + '" max="' + hojeISO + '"></label><button class="btn sm primary" data-kpclifim>Registrar devolução</button></div>'
+        : '<div class="kp-form"><label class="kp-dl">Pendência<select data-kpclimot aria-label="Motivo">' + MOT_CLI.map(function(m){ return '<option value="' + m[0] + '">' + m[1] + '</option>'; }).join('') + '</select></label><label class="kp-dl">Comunicamos ao cliente em<input type="date" data-kpcliini value="' + hojeISO + '" max="' + hojeISO + '"></label><label class="kp-dl">Cliente devolveu em<input type="date" data-kpclifimdt max="' + hojeISO + '" title="Deixe em branco se ainda estamos aguardando"></label><button class="btn sm" data-kpcliini-go>Registrar</button></div>')
+      + ((k.cli || []).length ? '<div class="kp-lista">' + k.cli.slice().reverse().map(function(x){ return '<div class="kp-li kp-cli"><span>' + esc((MOT_CLI.find(function(m){ return m[0] === x.motivo; }) || ['', 'Cliente'])[1]) + '</span><span class="kp-sub2 kp-datas"><label>Comunicado<input type="date" data-kpcled="' + x.id + '|ini" value="' + x.ini.slice(0, 10) + '" max="' + hojeISO + '"></label><span aria-hidden="true">→</span><label>Devolvido<input type="date" data-kpcled="' + x.id + '|fim" value="' + (x.fim ? x.fim.slice(0, 10) : '') + '" min="' + x.ini.slice(0, 10) + '" max="' + hojeISO + '"></label><b>' + (x.fim ? fmtDias(dias(t(x.fim) - t(x.ini))) : 'aguardando há ' + fmtDias(dias(Date.now() - t(x.ini)))) + '</b></span><button class="cg-mini" data-kpclidel="' + x.id + '" aria-label="Excluir período" title="Excluir">✕</button></div>'; }).join('') + '</div>' : '') + '</div>'
+      + '<div class="sect"><h3>Revisões do processo</h3><p class="kp-hint">Registre quando foi preciso fazer um processo a mais dentro deste (ex.: emitir uma declaração extra durante uma retificação imobiliária). Conta para a taxa de retrabalho; o processo adicional amplia o escopo, embasa o aditivo e explica a demora.</p>'
+      + '<div class="kp-form"><select data-kprevmot aria-label="Motivo da revisão">' + MOT_REV.map(function(m){ return '<option value="' + m[0] + '">' + m[1] + '</option>'; }).join('') + '</select><input data-kprevobs placeholder="Qual processo a mais? (opcional)" aria-label="Qual processo a mais"><button class="btn sm" data-kprevadd>Registrar revisão</button></div>'
       + ((k.rev || []).length ? '<div class="kp-lista">' + k.rev.slice().reverse().map(function(r){ return '<div class="kp-li"><span class="kp-nv ' + (r.motivo === 'escopo' ? 'ruim' : '') + '">' + esc((MOT_REV.find(function(m){ return m[0] === r.motivo; }) || ['', r.motivo])[1]) + '</span><span>' + esc(r.obs || '') + '</span><span class="kp-sub2">' + fmtD(r.em.slice(0, 10)) + ' | ' + esc(first(r.por)) + '</span><button class="cg-mini" data-kprevdel="' + r.id + '" aria-label="Excluir revisão" title="Excluir">✕</button></div>'; }).join('') + '</div>' : '') + '</div>'
+      ) + (modo === 'clirev' ? '' : ''
       + '<div class="sect"><h3>Datas do SLA</h3><p class="kp-hint">Preenchidas sozinhas pelo status (entrada em Protocolo e em Análise). Ajuste se a data real for outra.</p><div class="fields" style="margin:0">'
       + '<label class="f">Documentação final recebida em<input type="date" data-kpdata="docFinal" value="' + (k.docFinal || (c.docFinal ? isoOf(new Date(c.docFinal)) : '')) + '"></label>'
       + '<label class="f">Data do protocolo<input type="date" data-kpdata="dataProt" value="' + (k.dataProt || (c.dataProt ? isoOf(new Date(c.dataProt)) : '')) + '"></label></div></div>'
-      + '</div>';
+      ) + '</div>';
   }
   renderDrawer = (function(base){ return function(){
     base.apply(this, arguments);
-    if(!ui.drawer || ui.drawer.kind !== 'proc' || ui.dtab !== 'kpis') return;
+    if(!ui.drawer || ui.drawer.kind !== 'proc' || (ui.dtab !== 'kpis' && ui.dtab !== 'clirev')) return;
     var p = procById(ui.drawer.id), b = document.querySelector('#drawer .dbody'); if(!p || !b) return;
     var sub = b.querySelector(':scope > .dsub'), dz = b.querySelector(':scope > .delzone'); if(!sub) return;
     var n = sub.nextElementSibling; while(n && n !== dz){ var nx = n.nextElementSibling; n.remove(); n = nx; }
-    var w = document.createElement('div'); w.innerHTML = abaKpi(p); sub.insertAdjacentElement('afterend', w.firstChild);
+    var w = document.createElement('div'); w.innerHTML = abaKpi(p, ui.dtab); sub.insertAdjacentElement('afterend', w.firstChild);
   }; })(renderDrawer);
 
   /* ---------- configuração ---------- */
@@ -15180,12 +15207,14 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     }
     if(tg.closest('[data-kpcfg]')){ e.stopPropagation(); cfgModal(); return; }
     // aba do processo
-    if(tg.closest('#drawer') && ui.drawer && ui.drawer.kind === 'proc' && ui.dtab === 'kpis'){
+    if(tg.closest('#drawer') && ui.drawer && ui.drawer.kind === 'proc' && (ui.dtab === 'kpis' || ui.dtab === 'clirev')){
       var p = procById(ui.drawer.id); if(!p) return; var k;
       if(tg.closest('[data-kpcliini-go]')){ e.stopPropagation(); k = kpw(p); var mot = document.querySelector('#drawer [data-kpclimot]').value, d = document.querySelector('#drawer [data-kpcliini]').value || TODAY;
-        (k.cli = k.cli || []).push({id:uid(), ini:d === TODAY ? nowISO() : d + 'T09:00:00', fim:null, motivo:mot, por:me});
-        logP(p, 'marcou que o processo está aguardando o cliente (' + (MOT_CLI.find(function(m){ return m[0] === mot; }) || ['', mot])[1].toLowerCase() + ')'); save(); renderDrawer(); toast('Aguardando cliente'); return; }
-      if(tg.closest('[data-kpclifim]')){ e.stopPropagation(); k = kpw(p); var pa = (k.cli || []).find(function(x){ return !x.fim; }); if(pa){ pa.fim = nowISO(); logP(p, 'registrou que o cliente entregou (' + fmtDias(dias(t(pa.fim) - t(pa.ini))) + ' na fila do cliente)'); } save(); renderDrawer(); toast('Fila do cliente encerrada'); return; }
+        var df = (document.querySelector('#drawer [data-kpclifimdt]') || {}).value || ''; if(df && df < d){ toast('A devolução não pode ser antes da comunicação'); return; }
+        (k.cli = k.cli || []).push({id:uid(), ini:d === TODAY ? nowISO() : d + 'T09:00:00', fim:df ? (df === TODAY ? nowISO() : df + 'T18:00:00') : null, motivo:mot, por:me});
+        var motTx = (MOT_CLI.find(function(m){ return m[0] === mot; }) || ['', mot])[1].toLowerCase();
+        logP(p, df ? 'registrou pendência com o cliente (' + motTx + '): comunicada em ' + fmtD(d) + ', devolvida em ' + fmtD(df) : 'comunicou pendência ao cliente em ' + fmtD(d) + ' (' + motTx + ')'); save(); renderDrawer(); toast(df ? 'Período registrado' : 'Aguardando cliente'); return; }
+      if(tg.closest('[data-kpclifim]')){ e.stopPropagation(); k = kpw(p); var pa = (k.cli || []).find(function(x){ return !x.fim; }); if(pa){ var dv = (document.querySelector('#drawer [data-kpclidev]') || {}).value || TODAY; if(dv < pa.ini.slice(0, 10)){ toast('A devolução não pode ser antes da comunicação'); return; } pa.fim = dv === TODAY ? nowISO() : dv + 'T18:00:00'; logP(p, 'registrou que o cliente devolveu a pendência em ' + fmtD(dv) + ' (' + fmtDias(dias(t(pa.fim) - t(pa.ini))) + ' na fila do cliente)'); } save(); renderDrawer(); toast('Fila do cliente encerrada'); return; }
       if((el = tg.closest('[data-kpclidel]'))){ e.stopPropagation(); k = kpw(p); k.cli = (k.cli || []).filter(function(x){ return x.id !== el.dataset.kpclidel; }); save(); renderDrawer(); return; }
       if(tg.closest('[data-kprevadd]')){ e.stopPropagation(); k = kpw(p); var m2 = document.querySelector('#drawer [data-kprevmot]').value, obs = document.querySelector('#drawer [data-kprevobs]').value.trim();
         (k.rev = k.rev || []).push({id:uid(), em:nowISO(), motivo:m2, obs:obs, por:me}); logP(p, 'registrou uma revisão (' + (MOT_REV.find(function(m){ return m[0] === m2; }) || ['', m2])[1].toLowerCase() + ')' + (obs ? ': ' + obs : '')); save(); renderDrawer(); toast('Revisão registrada'); return; }
@@ -15200,6 +15229,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     if(tg.matches('[data-kpper]')){ kUI().per = tg.value; render(); return; }
     if(tg.matches('[data-kpserv]')){ kUI().serv = tg.value; render(); return; }
     if(tg.matches('[data-kpresp]')){ kUI().resp = tg.value; render(); return; }
+    if(tg.matches('[data-kpcled]') && ui.drawer && ui.drawer.kind === 'proc'){ e.stopPropagation(); var pc = procById(ui.drawer.id); if(!pc) return; var a2 = tg.dataset.kpcled.split('|'), x2 = (kpw(pc).cli || []).find(function(x){ return x.id === a2[0]; }); if(!x2) return;   /* UX-D47 */
+      var v2 = tg.value; if(a2[1] === 'ini'){ if(!v2){ renderDrawer(); return; } if(x2.fim && v2 > x2.fim.slice(0, 10)){ toast('A comunicação não pode ser depois da devolução'); renderDrawer(); return; } x2.ini = v2 + 'T09:00:00'; }
+      else { if(v2 && v2 < x2.ini.slice(0, 10)){ toast('A devolução não pode ser antes da comunicação'); renderDrawer(); return; } if(!v2 && (kpw(pc).cli || []).some(function(x){ return !x.fim && x !== x2; })){ toast('Já existe uma pendência em aberto com o cliente'); renderDrawer(); return; } x2.fim = v2 ? v2 + 'T18:00:00' : null; }
+      logP(pc, 'ajustou as datas da pendência com o cliente (' + fmtD(x2.ini.slice(0, 10)) + ' → ' + (x2.fim ? fmtD(x2.fim.slice(0, 10)) : 'aguardando') + ')'); save(); renderDrawer(); return; }
     if(tg.matches('[data-kpdata]') && ui.drawer && ui.drawer.kind === 'proc'){ e.stopPropagation(); var p = procById(ui.drawer.id); if(!p) return; kpw(p)[tg.dataset.kpdata] = tg.value || ''; save(); renderDrawer(); toast('Data atualizada'); return; }
   }, true);
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && ov){ e.stopPropagation(); fecharCfg(); } }, true);
@@ -22099,6 +22132,34 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
     if(fld === 'retornoEm' && n.retornoEm && typeof ntLog === 'function') ntLog(a.r, a.o, 'registrou que o ' + (n.orgao || 'órgão') + ' retornou em ' + fmtD(n.retornoEm));
     save(); ntRender(a.r);
     if(n.retorno && n.retorno !== antes) toast('Retorno previsto: ' + fmtD(n.retorno));
+  }, true);
+})();
+</script>
+<script id="mannare-mat-ficha">
+/* UX-D49: a janela do material técnico abre como a ficha do processo: painel à direita com altura inteira e botão de tela cheia (mesma preferência da ficha do processo) */
+(function(){
+  if(typeof renderMat !== 'function') return;
+  var ultimo = null;
+  var cheia = function(){ return typeof fichaCheia === 'function' ? fichaCheia() : false; };
+  renderMat = (function(base){ return function(){
+    var r = base.apply(this, arguments);
+    try{
+      var lay = document.querySelector('#layer > .mlayer'), mod = lay && lay.querySelector(':scope > .modal'); if(!lay || !mod || !ui.mat) return r;
+      lay.classList.add('mat-sheet'); mod.classList.add('mat-modal'); mod.classList.toggle('is-full', cheia());
+      if(ultimo !== ui.mat){ ultimo = ui.mat; mod.classList.add('entra'); }
+      var fx = mod.querySelector('.mhead [data-tclose]');
+      if(fx && !mod.querySelector('[data-matcheia]') && (!window.matchMedia || matchMedia('(min-width:861px)').matches)){
+        var on = cheia(), seta = on ? 'M9 4v2H6.4l4.3 4.3-1.4 1.4L5 7.4V10H3V4zm6 16v-2h2.6l-4.3-4.3 1.4-1.4 4.3 4.3V14h2v6z' : 'M3 3h6v2H6.4l4.3 4.3-1.4 1.4L5 6.4V9H3zm18 18h-6v-2h2.6l-4.3-4.3 1.4-1.4 4.3 4.3V15h2z';
+        fx.insertAdjacentHTML('beforebegin', '<button type="button" class="btn sm mat-cheia" data-matcheia aria-pressed="' + on + '" title="' + (on ? 'Voltar ao tamanho normal' : 'Abrir em tela cheia') + '" aria-label="' + (on ? 'Voltar ao tamanho normal' : 'Tela cheia') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + seta + '"/></svg></button>');
+      }
+    }catch(err){ console.warn('ficha do material:', err); }
+    return r;
+  }; })(renderMat);
+  if(typeof closeTask === 'function') closeTask = (function(base){ return function(){ ultimo = null; return base.apply(this, arguments); }; })(closeTask);
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('#layer [data-matcheia]'); if(!b) return; e.stopPropagation();
+    var on = !cheia(); try{ localStorage.setItem('mannare.fichaCheia', on ? '1' : '0'); }catch(_){}
+    renderMat(); setTimeout(function(){ var n = document.querySelector('#layer [data-matcheia]'); if(n) n.focus(); }, 0);
   }, true);
 })();
 </script>
