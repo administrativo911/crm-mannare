@@ -20496,13 +20496,13 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   function tiraCamada(){ paraAtencao(); if(cx){ cx.remove(); cx = null; } }
   var hm = function(iso){ var d = new Date(iso); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   function perguntar(st){
-    var ts = meusTimers(), o = ocupadoCom(me), min = Math.round((Date.now() - new Date(st.desde)) / 60000);
+    var ts = meusTimers(), o = ocupadoCom(me), min = st.min || Math.round((Date.now() - new Date(st.desde)) / 60000);
     camada('<div class="pz-card" role="alertdialog" aria-modal="true" aria-labelledby="pzT" aria-describedby="pzD"><div class="pz-ic" aria-hidden="true">' + ic('relogio') + '</div>'
-      + '<h2 id="pzT">Você ainda está aí?</h2><p id="pzD">O cronômetro está ligado há <b>' + min + ' minutos</b> seguidos' + (o ? ' em <b>' + esc(o.txt) + '</b>' : '') + '. Se estiver, vamos fazer uma pausa de 5 minutos para alongar e levantar.</p>'
+      + '<h2 id="pzT">Você ainda está aí?</h2><p id="pzD">Você já trabalhou <b>' + min + ' minutos</b>' + (o ? ' em <b>' + esc(o.txt) + '</b>' : '') + ' com o cronômetro ligado, sem uma pausa de verdade. Se estiver, vamos fazer uma pausa de 5 minutos para alongar e levantar.</p>'
       + '<p class="pz-sub">Sem resposta até ' + hm(new Date(new Date(st.perguntaEm).getTime() + RESPOSTA_MS).toISOString()) + ', o cronômetro é pausado às ' + hm(st.perguntaEm) + ' e o tempo fora não conta.</p>'
       + '<div class="pz-acts"><button class="btn primary" data-pzsim autofocus>Estou aqui, vamos pausar</button></div></div>', 'pz-pergunta');
     viewAntes = typeof ui !== 'undefined' ? ui.view : ''; chamaAtencao();
-    if(ts.length) notificar('Você ainda está aí? Cronômetro ligado há ' + min + ' minutos. Clique aqui para responder.');
+    if(ts.length) notificar('Você ainda está aí? ' + min + ' minutos de cronômetro sem pausa. Clique aqui para responder.');
   }
   var DICAS = [['Levante e caminhe', 'Saia da cadeira, vá até a janela, beba água, vá ao banheiro.'], ['Alongue pescoço e ombros', 'Incline a cabeça devagar para cada lado e gire os ombros para trás.'], ['Descanse a vista', 'Olhe para algo distante por uns 20 segundos e pisque algumas vezes.']];
   function travar(st){
@@ -20532,8 +20532,22 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       if(!cx || !cx.classList.contains('pz-pergunta')) perguntar(st); return;
     }
     if(!ts.length) return;
-    var ini = ts.map(function(x){ return x.ini; }).sort()[0], desde = st.ok && st.ok > ini ? st.ok : ini;
-    if(agora - new Date(desde) >= PERGUNTA_MS){ st.perguntaEm = new Date().toISOString(); st.desde = desde; lsSet(st); perguntar(st); }
+    var w = sequencia(st.ok);   /* UX-D54: soma as sessões seguidas; pausas curtas (menos de 10 min) não zeram a conta */
+    if(w.ms >= PERGUNTA_MS){ st.perguntaEm = new Date().toISOString(); st.desde = w.desde; st.min = Math.round(w.ms / 60000); lsSet(st); perguntar(st); }
+  }
+  var INTERVALO_MS = 10 * 60e3;
+  function sequencia(ok){
+    var agora = Date.now(), lim = Math.max(agora - 12 * 3600e3, ok ? new Date(ok).getTime() : 0), iv = [];
+    var add = function(z){ if(!z || z.por !== me || !z.ini) return; var a = Math.max(new Date(z.ini).getTime(), lim), b = z.fim ? new Date(z.fim).getTime() : agora; if(b > a) iv.push([a, b]); };
+    (S.procs || []).forEach(function(p){ (p.tarefas || []).forEach(function(t){ (t.time || []).forEach(add); }); });
+    (S.mats || []).forEach(function(m){ (m.time || []).forEach(add); });
+    minhas().forEach(function(x){ (x.time || []).forEach(add); });
+    if(!iv.length) return {ms:0, desde:''};
+    iv.sort(function(x, y){ return x[0] - y[0]; });
+    var bl = [], cur = null;   // blocos de trabalho: junta sobreposições e intervalos menores que 10 min
+    iv.forEach(function(x){ if(cur && x[0] - cur.fim < INTERVALO_MS){ var ini = Math.max(x[0], cur.fim); if(x[1] > ini) cur.ms += x[1] - ini; cur.fim = Math.max(cur.fim, x[1]); } else { cur = {ini:x[0], fim:x[1], ms:x[1] - x[0]}; bl.push(cur); } });
+    var u = bl[bl.length - 1]; if(agora - u.fim > 5e3) return {ms:0, desde:''};   // só conta se há cronômetro ligado agora
+    return {ms:u.ms, desde:new Date(u.ini).toISOString()};
   }
   window.pnPausaPasso = passo;
   function comecarPausa(){
