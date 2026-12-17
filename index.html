@@ -2032,7 +2032,7 @@ button:disabled:not(.btn){opacity:.5!important;cursor:not-allowed!important;tran
 
 /* ---------- formulários ---------- */
 label.f{font-size:var(--text-xs)!important;font-weight:600!important;color:var(--color-text-2)!important;gap:6px!important}
-.pladd,.props select:not(.stsel),.props input{min-height:36px;border:1px solid var(--color-border-control)!important;border-radius:var(--radius-md)!important;background:var(--color-surface)!important;color:var(--color-text)!important;font-size:var(--text-sm)!important;padding:0 var(--space-3)!important}
+.pladd,.props select:not(.stsel),.props input{min-height:36px;border:1px solid var(--color-border-control)!important;border-radius:var(--radius-md)!important;background:var(--color-surface)!important;color:var(--color-text)!important;font-size:var(--text-sm)!important;padding:0 var(--space-3) 0 var(--bv-pl,var(--space-3))!important}
 
 .props select:not(.stsel):hover,.props input:hover{border-color:var(--color-border-hover)!important}
 
@@ -2375,7 +2375,7 @@ button:disabled:not(.btn){opacity:.5!important;cursor:not-allowed!important;tran
 input[type="checkbox"]{width:18px;height:18px}
 
 /* ======================= CAMPOS ======================= */
-.pladd,.props select:not(.stsel),.props input,.minis{background:var(--mu-surface)!important;border:1px solid var(--sx-field)!important;border-radius:999px!important;box-shadow:none!important;color:var(--sx-text)!important;min-height:38px!important;padding:0 14px!important}
+.pladd,.props select:not(.stsel),.props input,.minis{background:var(--mu-surface)!important;border:1px solid var(--sx-field)!important;border-radius:999px!important;box-shadow:none!important;color:var(--sx-text)!important;min-height:38px!important;padding:0 14px 0 var(--bv-pl,14px)!important}
 .composer textarea{border-radius:16px!important;padding:10px 14px!important}
 .minis:hover{border-color:var(--sx-field-hover)!important}
 
@@ -5493,6 +5493,16 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.bv{position:relative;display:flex;align-items:center;width:100%;max-width:560px;min-width:0}
+.bv-ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);display:grid;place-items:center;color:var(--mu-text-3,#6B6E8F);pointer-events:none}
+.bv{--bv-pl:34px}
+.bv .bv-in{width:100%;padding-left:34px}
+.bv-ls{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;max-height:300px;overflow:auto;margin:0;padding:4px;list-style:none;background:var(--mu-surface);border:1px solid var(--mu-border);border-radius:10px;box-shadow:0 12px 32px rgba(14,16,48,.14)}
+.bv-ls li{padding:9px 10px;border-radius:6px;font-size:13px;line-height:1.35;cursor:pointer;color:var(--mu-text)}
+.bv-ls li.on,.bv-ls li:hover{background:color-mix(in srgb,var(--mu-azul,#0000FF) 8%,var(--mu-surface))}
+.bv-ls li.bv-sem{color:var(--mu-text-3,#6B6E8F);font-style:italic}
+.bv-ls li.bv-nada{cursor:default;color:var(--mu-text-3,#6B6E8F)}
+.bv-ls li.bv-nada:hover{background:none}
 @media (min-width:1101px) and (max-width:1279px){.kp-grid.kp-g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1280px){.kp-grid.kp-g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .verbox.vt{padding:14px 16px}
@@ -7995,10 +8005,15 @@ const matById = id => (S.mats || []).find(m => m.id === id);
 const matCount = m => { let t = 0, f = 0; m.checks.forEach(c => c.itens.forEach(i => { t++; if(i.feito) f++; })); return {t, f}; };
 /* FIX #14: primeira versão de setMatStatus() removida — era código morto (a definição mais abaixo é a que o navegador usa) */
 /* FIX #14: primeira versão de notifyMat() removida — era código morto (a definição mais abaixo é a que o navegador usa) */
+function matTitulo(m){   /* UX-D55: mesmo padrão do processo: tipo (matrícula única) | empreendimento */
+  const g = matGrupo(m), tipo = m.tipo && m.tipo !== 'Outro' ? m.tipo : (m.titulo || 'Material técnico');
+  const ms = [...new Set(String((m.dados || {}).matricula || '').split(/[,;\/\n]+/).map(x => x.trim()).filter(Boolean))];
+  const mt = ms.length === 1 ? (/^\d/.test(ms[0]) ? 'MT.\u00a0' + ms[0] : ms[0]) : '';
+  return String(tipo).toUpperCase() + (mt ? ' (' + mt + ')' : '') + (g.e ? ' | ' + String(g.e).toUpperCase() : ''); }
 function matCard(m){   /* UX-D49: mesmo layout do cartão de processo (título, "Em cliente / código", ícones, prazo e pessoas, etiquetas) */
   const c = matCount(m), run = runningOf(m).length, g = matGrupo(m), tt = timeTotal(m);
   const opts = MAT_ST.map(s => `<option value="${s.k}"${s.k === m.status ? ' selected' : ''}>${s.l}</option>`).join('');
-  const cli = g.g === 'Sem cliente' ? '' : g.g + (g.e && g.e !== g.g ? ' | ' + g.e : '');
+  const cli = g.g === 'Sem cliente' ? '' : g.g;   /* UX-D55: o empreendimento já está no título */
   const pr = m.procId && procById(m.procId), pz = matPausaHtml(m), nc = comsPublicos(m.coms).length, temRes = !!(m.objetivo || m.historico);
   const late = m.status !== 'entregue' && m.prazo && diffDays(m.prazo) < 0;
   let due;
@@ -8010,7 +8025,7 @@ function matCard(m){   /* UX-D49: mesmo layout do cartão de processo (título, 
     + (pr ? `<span class="ctag" title="Processo vinculado">${esc(pcod(pr))}</span>` : '') + ntTag(m) + (m.prio !== 'normal' && PRIO[m.prio] ? `<span class="ctag" style="color:${PRIO[m.prio].c}">${ic('bandeira', 'sm')} ${PRIO[m.prio].l}</span>` : '');
   return `<article class="mcard pk ck mtk ${late ? 'is-late' : ''}" draggable="true" data-mat="${m.id}" tabindex="-1" aria-labelledby="mct-${m.id}">
     <div class="pk-acts" data-stop><label class="sr-only" for="mst-${m.id}">Status de ${esc(m.titulo || m.codigo)}</label><select class="pk-st" id="mst-${m.id}" data-matst="${m.id}" title="Mudar o status">${opts}</select></div>
-    <h3 class="pk-t mt" id="mct-${m.id}"><button type="button" class="pk-open">${esc(m.titulo || 'Sem título')}</button></h3>
+    <h3 class="pk-t mt" id="mct-${m.id}"><button type="button" class="pk-open" title="${esc(m.titulo || '')}">${esc(matTitulo(m))}</button></h3>
     <div class="pk-s">${cli ? 'Em ' + esc(cli) + ' / ' : ''}${esc(m.codigo || '')}</div>
     <div class="pk-meta"><span title="Versões das peças">${ic('doc', 'sm')} ${matTrilhas(m).map(t => esc(t.nome) + ' ' + verLbl(trkAt(t))).join(' | ')}</span>${temRes ? `<span title="Tem objetivo ou histórico">${ic('resumo', 'sm')}</span>` : ''}${c.t ? `<span title="Checklist">${ic('check', 'sm')} ${c.f}/${c.t}</span>` : ''}${nc ? `<span title="Comentários">${ic('comentario', 'sm')} ${nc}</span>` : ''}${m.pasta ? `<a href="${esc(m.pasta)}" target="_blank" rel="noopener" data-stop title="Pasta no Drive" aria-label="Abrir pasta no Drive">${ic('pasta', 'sm')}</a>` : ''}${run ? `<span class="tmr on"><i></i><span ${liveAttr(m)}>${fmtClock(tt)}</span></span>` : ''}</div>
     <div class="pk-ln">${due}<span class="pk-pess">${avsCard(m.resp, 3)}</span></div>
@@ -8049,8 +8064,8 @@ function renderMat(){
         <span class="k">Responsáveis</span><span class="whopick">${USERS.map(u => `<button data-mwho="${u.id}" class="${m.resp.includes(u.id) ? 'on' : ''}">${av(u.id, true, true)}${esc(first(u.id))}</button>`).join('')}${equipes().map(e => `<button data-mwho="${e.id}" class="eqbtn ${m.resp.includes(e.id) ? 'on' : ''}">${av(e.id, true, true)}${esc(e.nome)}</button>`).join('')}</span>
         <span class="k">Prazo</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" data-mf="prazo" value="${m.prazo}"> ${m.prazo ? dueHtml(m.prazo, m.status === 'entregue') : ''} ${gcalBtn(m.titulo, m.prazo, m.codigo + ' | ' + m.tipo)}</span>
         <span class="k">Prioridade</span><span><select data-mf="prio">${Object.entries(PRIO).map(([k, v]) => `<option value="${k}" ${k === m.prio ? 'selected' : ''}>${v.l}</option>`).join('')}</select></span>
-        <span class="k">Proposta</span><span><select data-mf="propId"><option value="">Sem vínculo</option>${S.props.map(p => `<option value="${p.id}" ${p.id === m.propId ? 'selected' : ''}>${esc(p.codigo)} | ${esc(p.emp)}</option>`).join('')}</select></span>
-        <span class="k">Processo</span><span style="display:flex;gap:8px;align-items:center"><select data-mf="procId"><option value="">Sem vínculo</option>${S.procs.map(p => `<option value="${p.id}" ${p.id === m.procId ? 'selected' : ''}>${esc(pcod(p))} | ${esc((propById(p.propId) || {}).emp || '')} | ${esc(p.servico || '')}</option>`).join('')}</select>${m.procId && procById(m.procId) ? `<a class="link" data-goproc="${m.procId}">abrir</a>` : ''}</span>
+        <span class="k">Proposta</span><span><select data-mf="propId"><option value="">Sem vínculo</option>${S.props.map(p => `<option value="${p.id}" ${p.id === m.propId ? 'selected' : ''}>${esc([p.codigo, p.emp, p.cliente].filter(Boolean).join(' | '))}</option>`).join('')}</select></span>
+        <span class="k">Processo</span><span style="display:flex;gap:8px;align-items:center"><select data-mf="procId"><option value="">Sem vínculo</option>${S.procs.map(p => `<option value="${p.id}" ${p.id === m.procId ? 'selected' : ''}>${esc(procLabel(p))}</option>`).join('')}</select>${m.procId && procById(m.procId) ? `<a class="link" data-goproc="${m.procId}">abrir</a>` : ''}</span>
       </div>
       ${timeSectHtml(null, m).replace('Começa sozinho quando a tarefa vai para <b>Em andamento</b> e para quando sai desse status.', 'Liga sozinho em <b>Em elaboração</b> e <b>Ajustes</b> e para quando o material sai dessas colunas.').replace(/data-tstart/, 'data-mtstart').replace(/data-tpause/, 'data-mtpause')}
       <div class="sect" style="box-shadow:none;border:1px solid var(--line)"><h3>Dados do processo</h3><div class="fields" style="margin:0">${D.map(([k, l]) => `<label class="f">${l}<input data-md="${k}" value="${esc(m.dados[k] || '')}"></label>`).join('')}</div></div>
@@ -11227,7 +11242,7 @@ function procCronoHtml(p){ const d = pdat(p), dv = procDesvio(p), pend = procPre
 const procPred = p => (p.deps || []).map(procById).filter(Boolean);
 const procSuc = p => S.procs.filter(x => (x.deps || []).includes(p.id));
 function depAlcanca(de, alvo, vis){ vis = vis || new Set(); if(de === alvo) return true; if(vis.has(de)) return false; vis.add(de); const x = procById(de); return !!x && (x.deps || []).some(d => depAlcanca(d, alvo, vis)); }
-const procLabel = x => `${pcod(x)} | ${(propById(x.propId) || {}).emp || ''} | ${x.servico || ''}`;
+const procLabel = x => { const pr = propById(x.propId) || x.prop || {}; return [pcod(x), typeof procTitulo === 'function' ? procTitulo(x, pr) : x.servico || '', pr.cliente || pr.grupo || ''].filter(Boolean).join(' | '); };   /* UX-D55: com empreendimento e matrícula, para a busca */
 const procNome = x => `${pcod(x)} | ${String(x.servico || '').toUpperCase()} | ${String((propById(x.propId) || {}).emp || '').toUpperCase()}`;
 const procRels = p => (p.rels || []).map(procById).filter(Boolean);
 const procRelac = p => (p.relac || []).map(r => ({r, x:procById(r.id)})).filter(o => o.x);
@@ -11459,15 +11474,14 @@ renderMats = (function(){ return function(){
     body = tabs + `<div class="rows">${shown.sort((a, b) => MAT_ST.findIndex(x => x.k === a.status) - MAT_ST.findIndex(x => x.k === b.status) || (a.prazo || '9').localeCompare(b.prazo || '9')).map(matRow).join('') || '<div class="blk empty">Nenhum material com esses filtros.</div>'}</div>`;
   } else {
     body = `<div class="pk-wrap"><button type="button" class="pk-nav prev" aria-label="Ver colunas anteriores" hidden>‹</button><div class="mboard pk-board">${MAT_ST.filter(st => !ui.mSt || (ui.mSt === 'abertos' ? st.k !== 'entregue' : st.k === ui.mSt)).map(st => { const ms = list.filter(m => m.status === st.k);
-      return `<div class="mcol" data-mcol="${st.k}"><div class="mh"><h2 class="mst" style="--c:${st.c}" title="${st.l}">${st.l}</h2><span class="sub mcnt">${ms.length}</span></div>
-        ${ms.map(matCard).join('')}
-        <div class="madd"><input data-madd="${st.k}" placeholder="Novo material" title="Digite o título e aperte Enter" aria-label="Novo material em ${st.l}: digite o título e aperte Enter"></div></div>`; }).join('')}</div><button type="button" class="pk-nav next" aria-label="Ver mais colunas" hidden>›</button></div>
+      return `<div class="mcol" data-mcol="${st.k}"><div class="mh"><h2 class="mst" style="--c:${st.c}" title="${st.l}">${st.l}</h2><span class="sub mcnt">${ms.length}</span><button class="pk-add" data-mnovost="${st.k}" title="Novo material em ${st.l}" aria-label="Novo material em ${st.l}">${ic('mais', 'sm')}</button></div>
+        ${ms.map(matCard).join('')}</div>`; }).join('')}</div><button type="button" class="pk-nav next" aria-label="Ver mais colunas" hidden>›</button></div>
       <p class="hint" style="margin-top:-24px">Arraste os cartões ou mude o status pelo menu ⋯ de cada um. O cronômetro liga em <b>Em elaboração</b> e <b>Ajustes</b>; em <b>Pausado</b> ele para e começa a contar o tempo parado. Ao ir para <b>Validação interna</b>, você escolhe quem valida (sugestão: ${esc(first(aprovMat()))}).</p>`;
   }
   const crumb = !hideT && (ui.mSel || {}).g ? `<div class="crumb"><a class="link" data-mtall>Todos</a> / ${ui.mSel.e ? `<a class="link" data-mtg="${esc(ui.mSel.g)}">${esc(ui.mSel.g)}</a> / <b>${esc(ui.mSel.e)}</b>` : `<b>${esc(ui.mSel.g)}</b>`}</div>` : '';
   const scroll = $('.tree')?.scrollTop || 0;
   $('#view').innerHTML = `<div class="pagehead"><div><h1>Material técnico</h1><p>Retificações, remembramentos, pareceres e demais peças técnicas. A aprovação final é de ${esc(first(aprovMat()))} (validação interna).</p></div><span class="spacer"></span>
-      <button class="btn" data-matnew>${ic('mais', 'sm')} Material sem proposta</button>
+      <button class="btn" data-matnew>${ic('mais', 'sm')} Novo material</button>
       <button class="btn sm" data-mhidetree>${hideT ? ic('lista', 'sm') + ' Mostrar clientes' : 'Ocultar clientes'}</button>
       <div class="seg"><button data-mmode="quadro" class="${ui.mMode === 'quadro' ? 'on' : ''}">${ic('quadro', 'sm')} Quadro</button><button data-mmode="lista" class="${ui.mMode === 'lista' ? 'on' : ''}">${ic('lista', 'sm')} Lista</button></div></div>
     <div class="pwrap ${hideT ? 'notree' : ''}">${hideT ? '' : `<div>${matTreeHtml()}</div>`}<div class="pmain">${crumb}${alerts}${filtros}${body}</div></div>`;
@@ -11477,12 +11491,13 @@ function matNovoModal(){
   $('#layer').innerHTML = `<div class="mlayer"><div class="modal small" style="width:min(680px,100%)">
     <div class="mhead"><b>Novo material técnico</b><span class="spacer"></span><button class="btn ghost" data-mncancel>✕</button></div>
     <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
-      <p class="sub" style="margin:0">Para peças avulsas, sem proposta. Se houver um processo relacionado, vincule abaixo.</p>
-      <div class="fields" style="margin:0"><label class="f">Título<input class="inp" id="mnTit" placeholder="Ex.: Retificação de área | Lote 12"></label>
-        <label class="f">Tipo<select class="inp" id="mnTipo">${MAT_TIPOS.map(t => `<option>${t}</option>`).join('')}</select></label>
+      <p class="sub" style="margin:0">Escolha o cliente, o empreendimento, as matrículas e o tipo de material. O título do cartão sai sozinho: TIPO (matrícula) | EMPREENDIMENTO.</p>
+      <div class="fields" style="margin:0">
         <label class="f">Cliente<input class="inp" id="mnCli" list="dlMnCli"></label>
         <label class="f">Imóvel / obra<input class="inp" id="mnImo"></label>
-        <label class="f">Matrícula / transcrição<input class="inp" id="mnMat"></label>
+        <label class="f" hidden>Matrícula / transcrição<input class="inp" id="mnMat"></label>
+        <label class="f">Tipo de material<select class="inp" id="mnTipo">${MAT_TIPOS.map(t => `<option>${t}</option>`).join('')}</select></label>
+        <label class="f">Detalhe (opcional)<input class="inp" id="mnTit" placeholder="Ex.: Lote 12, planta de situação"></label>
         <label class="f">Responsável<select class="inp" id="mnResp">${optsResp(me, true)}</select></label>
         <label class="f">Prazo<input class="inp" type="date" id="mnPrazo"></label>
         <label class="f">Status inicial<select class="inp" id="mnSt">${MAT_ST.filter(x => x.k !== 'entregue').map(x => `<option value="${x.k}">${x.l}</option>`).join('')}</select></label></div>
@@ -11490,18 +11505,21 @@ function matNovoModal(){
       <datalist id="dlMnCli">${[...new Set([...(S.clis || []).map(c => c.nome), ...S.props.map(x => x.cliente)].filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
     </div>
     <div class="mfoot"><span class="spacer"></span><button class="btn" data-mncancel>Cancelar</button><button class="btn primary" data-mnsave>Criar material</button></div></div></div>`;
-  setTimeout(() => { const n = $('#mnTit'); if(n) n.focus(); }, 0);
+  setTimeout(() => { const n = $('#mnCliSel') || $('#mnTipo'); if(n) n.focus(); }, 0);
 }
 document.addEventListener('click', e => {
   const tg = e.target; if(!tg.closest) return; let el;
   if(tg.closest('[data-matnew]')){ e.stopPropagation(); matNovoModal(); return; }
+  if((el = tg.closest('[data-mnovost]'))){ e.stopPropagation(); matNovoModal(); const ss = $('#mnSt'); if(ss && MAT_ST.some(x => x.k === el.dataset.mnovost && x.k !== 'entregue')) ss.value = el.dataset.mnovost; return; }
   if(tg.closest('[data-mncancel]')){ e.stopPropagation(); $('#layer').innerHTML = ''; return; }
-  if(tg.closest('[data-mnsave]')){ e.stopPropagation(); const v = id => ($('#' + id).value || '').trim(), t = v('mnTit'); if(!t){ toast('Dê um título ao material'); $('#mnTit').focus(); return; }
-    const proc = procById(v('mnProc')), st = v('mnSt');
-    const m = mkMat({titulo:t, tipo:v('mnTipo'), resp:v('mnResp') ? [v('mnResp')] : [], prazo:v('mnPrazo'), status:st, procId:proc ? proc.id : '', dados:{cliente:v('mnCli'), imovel:v('mnImo'), matricula:v('mnMat'), municipio:'Fortaleza', nprocesso:proc ? pcod(proc) : ''}});
-    (S.mats = S.mats || []).push(m); if(MAT_TIMER.includes(st)) startTimer(null, m, me); if(st === 'revisao') matPausa(m, '', 'revisao');
-    if(proc) logP(proc, `vinculou o material técnico “${t}”`); if(m.resp[0]) notifyMat(m.resp[0], `atribuiu o material “${esc(t)}” a você`, m);
-    save(); $('#layer').innerHTML = ''; render(); openMat(m.id); toast(`${m.codigo} criado`); return; }
+  if(tg.closest('[data-mnsave]')){ e.stopPropagation(); const v = id => ($('#' + id).value || '').trim(), tipo = v('mnTipo'), det = v('mnTit');
+    const t = det ? (tipo !== 'Outro' ? tipo + ' | ' + det : det) : tipo;   /* UX-D55: título opcional; o cartão mostra TIPO (matrícula) | EMPREENDIMENTO */
+    const proc = procById(v('mnProc')), st = v('mnSt'), cada = window.__mnCada || null; window.__mnCada = null;
+    const mats = cada && cada.length > 1 ? cada : [v('mnMat')], novos = [];
+    mats.forEach(mt => { const m = mkMat({titulo:t, tipo, resp:v('mnResp') ? [v('mnResp')] : [], prazo:v('mnPrazo'), status:st, procId:proc ? proc.id : '', dados:{cliente:v('mnCli'), imovel:v('mnImo'), matricula:mt, municipio:'Fortaleza', nprocesso:proc ? pcod(proc) : ''}});
+      (S.mats = S.mats || []).push(m); novos.push(m); if(MAT_TIMER.includes(st)) startTimer(null, m, me); if(st === 'revisao') matPausa(m, '', 'revisao');
+      if(proc) logP(proc, `vinculou o material técnico “${matTitulo(m)}”`); if(m.resp[0]) notifyMat(m.resp[0], `atribuiu o material “${esc(matTitulo(m))}” a você`, m); });
+    save(); $('#layer').innerHTML = ''; render(); if(novos.length === 1) openMat(novos[0].id); toast(novos.length > 1 ? `${novos.length} materiais criados, um por matrícula` : `${novos[0].codigo} criado`); return; }
   if(!tg.closest('#view')) return;
   if(tg.closest('[data-mhidetree]')){ e.stopPropagation(); ui.mHideTree = !ui.mHideTree; render(); return; }
   if((el = tg.closest('[data-mmode]'))){ e.stopPropagation(); ui.mMode = el.dataset.mmode; render(); return; }
@@ -16076,8 +16094,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   function desenhaMats(pref){
     var lbE = document.getElementById(pref + 'EmpSel'); if(!lbE) return; var host = document.getElementById(pref + 'MatsBox');
     var cli = (document.getElementById(CAMPOS[pref][0]) || {}).value || '', emp = (document.getElementById(CAMPOS[pref][1]) || {}).value || '';
-    if(pref === 'mn'){ var mi = document.getElementById('mnMat'); if(!mi) return; var dl = document.getElementById('dlMnMat'); if(!dl){ mi.insertAdjacentHTML('afterend', '<datalist id="dlMnMat"></datalist>'); dl = document.getElementById('dlMnMat'); mi.setAttribute('list', 'dlMnMat'); mi.placeholder = 'Escolha ou digite'; }
-      dl.innerHTML = matsDoEmp(cli, emp).map(function(m){ return '<option value="' + esc(m) + '">'; }).join(''); return; }
     if(!host){ lbE.closest('label').insertAdjacentHTML('afterend', '<div class="f cd-mats" id="' + pref + 'MatsBox" style="grid-column:1/-1"></div>'); host = document.getElementById(pref + 'MatsBox'); }
     var ms = emp ? matsDoEmp(cli, emp) : [], marc = [].slice.call(host.querySelectorAll('[data-cdmat]:checked')).map(function(x){ return x.value; }), ext = matsExtra[pref] = (matsExtra[pref] || []);
     var todas = ms.concat(ext.filter(function(m){ return ms.indexOf(m) < 0; })), modo = (host.querySelector('[name="cdMatModo"]:checked') || {}).value || 'cada';
@@ -16086,7 +16102,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
           + (nova ? '<span class="cd-mnova">nova</span><button type="button" class="cg-mini" data-cdmatdel="' + esc(m) + '" aria-label="Tirar a matrícula ' + esc(m) + '" title="Tirar">✕</button>' : '') + '</div>'; }).join('')
         : '<div class="cg-sub" style="padding:4px 2px">' + (emp ? 'Nenhuma matrícula cadastrada para este empreendimento.' : 'Escolha o empreendimento.') + '</div>') + '</div>'
       + '<div class="cd-madd"><input class="inp" data-cdmatnova placeholder="+ Nova matrícula (Enter para adicionar)" inputmode="numeric" aria-label="Nova matrícula"><button type="button" class="btn sm" data-cdmatadd>Adicionar</button></div>'
-      + '<div class="cd-mmodo" hidden><label class="cd-mchk"><input type="radio" name="cdMatModo" value="cada" ' + (modo === 'cada' ? 'checked' : '') + '> Um processo para cada matrícula</label><label class="cd-mchk"><input type="radio" name="cdMatModo" value="junto" ' + (modo === 'junto' ? 'checked' : '') + '> Um processo só, com todas</label></div>';
+      + '<div class="cd-mmodo" hidden><label class="cd-mchk"><input type="radio" name="cdMatModo" value="cada" ' + (modo === 'cada' ? 'checked' : '') + '> Um ' + (pref === 'mn' ? 'material' : 'processo') + ' para cada matrícula</label><label class="cd-mchk"><input type="radio" name="cdMatModo" value="junto" ' + (modo === 'junto' ? 'checked' : '') + '> Um ' + (pref === 'mn' ? 'material' : 'processo') + ' só, com todas</label></div>';
     modoMats(pref);
   }
   var matsExtra = {};
@@ -16097,8 +16113,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     var n2 = host.querySelector('[data-cdmatnova]'); if(n2) n2.focus(); }
   function matsEscolhidas(pref){ var host = document.getElementById(pref + 'MatsBox'); if(!host) return []; return [].slice.call(host.querySelectorAll('[data-cdmat]:checked')).map(function(x){ return x.value; }); }
   function modoMats(pref){ var host = document.getElementById(pref + 'MatsBox'); if(!host) return; var n = matsEscolhidas(pref).length, md = host.querySelector('.cd-mmodo'); if(md) md.hidden = n < 2;
-    var b = document.querySelector('#layer [data-avgo]'); if(b){ var cada = n > 1 && (host.querySelector('[name="cdMatModo"]:checked') || {}).value === 'cada'; b.textContent = cada ? 'Criar ' + n + ' processos' : 'Criar processo'; } }
-  document.addEventListener('change', function(e){ var t = e.target; if(t.matches && (t.matches('[data-cdmat]') || t.matches('[name="cdMatModo"]'))) modoMats('av'); }, true);
+    var cada = n > 1 && (host.querySelector('[name="cdMatModo"]:checked') || {}).value === 'cada';
+    var b = document.querySelector(pref === 'mn' ? '#layer [data-mnsave]' : '#layer [data-avgo]'); if(b) b.textContent = pref === 'mn' ? (cada ? 'Criar ' + n + ' materiais' : 'Criar material') : (cada ? 'Criar ' + n + ' processos' : 'Criar processo'); }
+  document.addEventListener('change', function(e){ var t = e.target; if(t.matches && (t.matches('[data-cdmat]') || t.matches('[name="cdMatModo"]'))){ var bx = t.closest('.cd-mats'); modoMats(bx ? bx.id.replace('MatsBox', '') : 'av'); } }, true);
   document.addEventListener('keydown', function(e){ var t = e.target; if(t.matches && t.matches('[data-cdmatnova]') && e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); addMatNova(t.closest('.cd-mats').id.replace('MatsBox', '')); } }, true);
   window.addEventListener('click', function(e){ var t = e.target; if(!t.closest) return; var el;
     if(t.closest('[data-cdmatadd]')){ e.stopPropagation(); addMatNova(t.closest('.cd-mats').id.replace('MatsBox', '')); return; }
@@ -16137,6 +16154,9 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     var pref = go.matches('[data-avgo]') ? 'av' : 'mn'; if(!document.getElementById(pref + 'CliSel')) return; sincroniza(pref);
     var cli = document.getElementById(CAMPOS[pref][0]).value, emp = document.getElementById(CAMPOS[pref][1]).value;
     if(!cli){ e.stopPropagation(); avisoCampo(document.getElementById(pref + 'CliSel'), 'Escolha o cliente da lista'); return; }
+    if(pref === 'mn'){ var mm = matsEscolhidas('mn'), hm = document.getElementById('mnMatsBox'), cadaM = mm.length > 1 && hm && (hm.querySelector('[name="cdMatModo"]:checked') || {}).value === 'cada';
+      var mi = document.getElementById('mnMat'); if(mi) mi.value = mm.join(' / '); window.__mnCada = cadaM ? mm : null;
+      var c2 = cliDoGrupo(cli); if(mm.length && c2 && emp){ var ce2 = (c2.emps = c2.emps || []).find(function(x){ return normN(x.nome) === normN(emp); }); if(!ce2){ ce2 = {nome:up(emp), razao:'', cnpj:'', mats:[]}; c2.emps.push(ce2); } ce2.mats = ce2.mats || []; mm.forEach(function(m){ if(ce2.mats.indexOf(m) < 0) ce2.mats.push(m); }); } }
     if(pref === 'av'){ if(!emp){ e.stopPropagation(); avisoCampo(document.getElementById('avEmpSel'), 'Escolha o empreendimento'); return; }
       var mats = matsEscolhidas('av'), host = document.getElementById('avMatsBox'), cada = mats.length > 1 && host && (host.querySelector('[name="cdMatModo"]:checked') || {}).value === 'cada', posNovo = fxNovo; fxNovo = null;
       var n = S.procs.length; setTimeout(function(){ if(S.procs.length <= n) return; var p = S.procs[S.procs.length - 1], c = cliDoGrupo(cli);
@@ -22323,5 +22343,49 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }, true);
 })();
 </script>
+<script id="mannare-busca-vinculo">
+/* UX-D55: lupa para vincular processo e proposta no material técnico (campo de busca sobre o <select>, que continua sendo o que grava) */
+(function(){
+  if(typeof S === 'undefined') return;
+  var LUPA = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+  var nrm = function(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+  function rotulo(sel){ var o = sel.options[sel.selectedIndex]; return o && o.value ? o.text : ''; }
+  function enhance(sel, oque){
+    if(!sel || sel.dataset.bv) return; sel.dataset.bv = '1';
+    var w = document.createElement('div'); w.className = 'bv'; var lid = 'bvl' + Math.random().toString(36).slice(2, 8);
+    w.innerHTML = '<span class="bv-ic">' + LUPA + '</span><input class="bv-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + lid + '" aria-label="Buscar ' + oque + '" placeholder="Buscar ' + oque + ' (código, empreendimento, serviço…)" autocomplete="off"><ul class="bv-ls" id="' + lid + '" role="listbox" hidden></ul>';
+    sel.parentNode.insertBefore(w, sel); sel.hidden = true; sel.tabIndex = -1;
+    var inp = w.querySelector('.bv-in'), ls = w.querySelector('.bv-ls'), ativo = -1, itens = [];
+    inp.value = rotulo(sel);
+    function desenha(){
+      var q = nrm(inp.value).split(/\s+/).filter(Boolean), todos = [].slice.call(sel.options);
+      itens = todos.filter(function(o){ if(!o.value) return true; var t = nrm(o.text); return q.every(function(p){ return t.indexOf(p) >= 0; }); });
+      var vazio = itens.length === 1 && !itens[0].value && q.length;
+      itens = itens.slice(0, 41); ativo = Math.min(Math.max(ativo, 0), itens.length - 1);
+      ls.innerHTML = itens.map(function(o, i){ return '<li role="option" id="' + lid + '-' + i + '" aria-selected="' + (i === ativo) + '" class="' + (i === ativo ? 'on' : '') + (o.value ? '' : ' bv-sem') + '" data-bvi="' + i + '">' + esc(o.value ? o.text : 'Sem vínculo') + '</li>'; }).join('')
+        + (vazio ? '<li class="bv-nada" aria-disabled="true">Nada encontrado</li>' : '');
+      ls.hidden = false; inp.setAttribute('aria-expanded', 'true'); inp.setAttribute('aria-activedescendant', itens.length ? lid + '-' + ativo : '');
+      var on = ls.querySelector('.on'); if(on) on.scrollIntoView({block:'nearest'});
+    }
+    function fecha(){ ls.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.value = rotulo(sel); }
+    function escolhe(i){ var o = itens[i]; if(!o) return; ls.hidden = true; inp.setAttribute('aria-expanded', 'false'); if(sel.value !== o.value){ sel.value = o.value; sel.dispatchEvent(new Event('change', {bubbles:true})); } inp.value = rotulo(sel); }
+    inp.addEventListener('focus', function(){ inp.select(); ativo = Math.max(0, itens.indexOf(sel.options[sel.selectedIndex])); desenha(); });
+    inp.addEventListener('input', function(){ ativo = itens.length > 1 ? 1 : 0; desenha(); var p = itens.findIndex(function(o){ return o.value; }); if(p >= 0){ ativo = p; desenha(); } });
+    inp.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(ls.hidden){ desenha(); return; } ativo = (ativo + (e.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length; desenha(); }
+      else if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); if(!ls.hidden) escolhe(ativo); }
+      else if(e.key === 'Escape'){ if(!ls.hidden){ e.preventDefault(); e.stopPropagation(); fecha(); } }
+      else if(e.key === 'Tab'){ fecha(); } });
+    inp.addEventListener('blur', function(){ setTimeout(function(){ if(document.activeElement !== inp) fecha(); }, 150); });
+    ls.addEventListener('mousedown', function(e){ e.preventDefault(); var li = e.target.closest('[data-bvi]'); if(li) escolhe(+li.dataset.bvi); });
+  }
+  function aplica(){ var L = document.getElementById('layer'); if(!L) return;
+    enhance(L.querySelector('select[data-mf="procId"]'), 'processo'); enhance(L.querySelector('select[data-mf="propId"]'), 'proposta'); enhance(L.querySelector('#mnProc'), 'processo'); }
+  if(typeof renderMat === 'function') renderMat = (function(base){ return function(){ var r = base.apply(this, arguments); try{ aplica(); }catch(_){} return r; }; })(renderMat);
+  if(typeof matNovoModal === 'function') matNovoModal = (function(base){ return function(){ var r = base.apply(this, arguments); try{ aplica(); }catch(_){} return r; }; })(matNovoModal);
+  window.bvAplica = aplica;
+})();
+</script>
+
 </body>
 </html>
