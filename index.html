@@ -5493,6 +5493,10 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+/* UX-D46: retorno previsto do órgão */
+.ntret{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px;font-weight:600;color:var(--mu-text)}
+.ntret .sub{font-weight:500}
+.ctag.ret{background:#E6F7FB;color:#0B6B80;border-color:#B6E6F0}.ctag.ret.late{background:var(--mu-err-bg,#FEF3F2);color:#B42318;border-color:#FECDCA}
 /* UX-D45: largura ajustável do nome da tarefa no cronograma */
 .gcrr.hd .cr-nomehd{position:relative}
 .cr-rsz{position:absolute;top:0;right:-4px;bottom:0;width:9px;cursor:col-resize;z-index:3;touch-action:none}
@@ -7479,6 +7483,7 @@ function calHtml(items){
   const sel = ui.calDay || TODAY;
   const byDay = {}; items.forEach(i => { if(i.prazo) (byDay[i.prazo] = byDay[i.prazo] || []).push(i); });
   if(gcalOn() && gSync().trazer) gEventos().forEach(e => (byDay[e.data] = byDay[e.data] || []).push({g:e, titulo:e.titulo, prazo:e.data, feito:false, resp:[]}));
+  (S.procs || []).forEach(p => (p.notas || []).forEach(n => { if(n.retorno) (byDay[n.retorno] = byDay[n.retorno] || []).push({ret:n, p, titulo:['RETORNO', pcod(p), (typeof ntRetEmp === 'function' ? ntRetEmp(p) : '')].filter(Boolean).join(' | '), prazo:n.retorno, feito:!!n.retornoEm || !isOpen(p), resp:[p.resp].filter(Boolean)}); }));   /* UX-D46 */
   (S.lics || []).forEach(l => { const i = licInfo(l); (byDay[i.protocolarAte] = byDay[i.protocolarAte] || []).push({lic:l, titulo:'Protocolar renovação | ' + l.tipo, prazo:i.protocolarAte, feito:!!l.renovProcId || !!l.renovProtocolada, resp:[l.resp], obra:licObra(l).emp}); });
   let cells = '';
   for(let k = 0; k < 42; k++){ const d = new Date(start); d.setDate(start.getDate() + k); const iso = isoOf(d);
@@ -7490,7 +7495,7 @@ function calHtml(items){
   return `<div class="cal"><div class="hd"><b title="${MESN[m - 1]} de ${y}">${MESN[m - 1].slice(0, 3)}. ${y}</b><button type="button" class="gchip" data-view-go="integ" title="${gcalOn() ? 'Google Agenda conectada' : 'Conectar a Google Agenda'}">${gIcon(18)}<span class="gtx">${gcalOn() ? 'Sincronizada' : 'Conectar'}</span></button><button data-calnav="-1" title="Mês anterior">&#8249;</button><button data-calnav="1" title="Próximo mês">&#8250;</button></div>
     <div class="g">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(w => `<div class="w">${w}</div>`).join('')}${cells}</div>
     <div class="agenda"><h2 class="agh">${sel === TODAY ? 'Hoje | ' : ''}${sd} de ${MESN[sm - 1]}</h2>
-      ${dayIts.slice(0, 5).map(i => i.g ? `<div class="ag" data-view-go="integ"><span class="dot" style="background:#1A73E8"></span><div style="min-width:0"><div class="tt"><span class="ghr">${i.g.hora}</span>${esc(i.titulo)}</div><div class="sub">Google Agenda${i.g.local ? ' | ' + esc(i.g.local) : ''}</div></div></div>` : `<div class="ag" ${i.lic ? `data-golic="${i.lic.id}"` : `data-open="${i.p.id}|${i.t.id}"`}><span class="dot" style="background:${i.feito ? '#C2C4D3' : i.lic ? '#FDCA40' : diffDays(i.prazo) < 0 ? '#D92D20' : '#0000FF'}"></span><div style="min-width:0"><div class="tt" style="${i.feito ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(i.titulo)}</div><div class="sub">${esc(i.lic ? i.obra : propDoProcesso(i.p).emp)}${i.resp.length ? ' | ' + esc(i.resp.map(first).join(', ')) : ''}</div></div></div>`).join('') || '<div class="sub">Nenhum prazo neste dia.</div>'}
+      ${dayIts.slice(0, 5).map(i => i.g ? `<div class="ag" data-view-go="integ"><span class="dot" style="background:#1A73E8"></span><div style="min-width:0"><div class="tt"><span class="ghr">${i.g.hora}</span>${esc(i.titulo)}</div><div class="sub">Google Agenda${i.g.local ? ' | ' + esc(i.g.local) : ''}</div></div></div>` : `<div class="ag" ${i.lic ? `data-golic="${i.lic.id}"` : i.ret ? `data-dgo="proc|${i.p.id}|notas"` : `data-open="${i.p.id}|${i.t.id}"`}><span class="dot" style="background:${i.feito ? '#C2C4D3' : i.lic ? '#FDCA40' : i.ret ? '#00A9CC' : diffDays(i.prazo) < 0 ? '#D92D20' : '#0000FF'}"></span><div style="min-width:0"><div class="tt" style="${i.feito ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(i.titulo)}</div><div class="sub">${esc(i.lic ? i.obra : propDoProcesso(i.p).emp)}${i.resp.length ? ' | ' + esc(i.resp.map(first).join(', ')) : ''}</div></div></div>`).join('') || '<div class="sub">Nenhum prazo neste dia.</div>'}
       ${dayIts.length > 5 ? `<div class="sub">+ ${dayIts.length - 5} itens</div>` : ''}</div></div>`;
 }
 function kanbanHtml(){
@@ -11567,12 +11572,15 @@ function ntHtml(o, kind){
         <td><select data-ntf="${ik}|resp" title="Responsável"><option value="">—</option>${optsResp(it.resp || '')}</select></td>
         <td class="ac">${sub ? '' : `<button class="x" data-ntsub="${ik}" title="Adicionar subitem (a, b, c…)">+a)</button>`}<button class="x" data-ntdel="${ik}" title="Excluir">✕</button></td></tr>`; }).join('');
     return `<div class="ntcard ${n.aberta === false ? 'fech' : ''}"><div class="nth" data-nttog="${k}"><span class="mpcar">${n.aberta === false ? '▸' : '▾'}</span><b>${esc(ntTitulo(n, o))}</b>${n.orgao ? `<span class="orgtag" style="--oc:${ORG_COR[String(n.orgao).toUpperCase()] || '#52525B'}">${esc(n.orgao)}</span>` : ''}
-        <span class="ntst" style="--c:${stc}">${stl}</span>${venc !== null ? `<span class="ctag ${venc < 0 ? 'late' : venc <= 3 ? 'late' : ''}">${venc < 0 ? `resposta atrasada ${-venc}d` : venc === 0 ? 'responder hoje' : `responder em ${venc}d`}</span>` : ''}
+        <span class="ntst" style="--c:${stc}">${stl}</span>${typeof ntRetChip === 'function' ? ntRetChip(n) : ''}${venc !== null ? `<span class="ctag ${venc < 0 ? 'late' : venc <= 3 ? 'late' : ''}">${venc < 0 ? `resposta atrasada ${-venc}d` : venc === 0 ? 'responder hoje' : `responder em ${venc}d`}</span>` : ''}
         ${n.link ? `<a class="ntdrive" href="${esc(n.link)}" target="_blank" rel="noopener" title="Abrir a notificação no Drive">${ic('pasta', 'sm')} Drive</a>` : ''}<span class="spacer"></span><div class="prog" style="width:150px"><div class="bar" style="flex:1"><i style="width:${c.t ? c.f * 100 / c.t : 0}%;background:#12B76A"></i></div>${c.f}/${c.t}</div></div>
       ${n.aberta === false ? '' : `<div class="ntmeta"><label>Tipo<select data-ntm="${k}|tipo">${Object.entries(NT_TIPO).map(([v, l]) => `<option value="${v}" ${n.tipo === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label>Nº<input type="number" min="1" data-ntm="${k}|num" value="${n.num || 1}" style="width:64px"></label><label>Data<input type="date" data-ntm="${k}|data" value="${n.data || ''}"></label>
         <label>Órgão / emissor<input data-ntm="${k}|orgao" value="${esc(n.orgao || '')}" placeholder="SEUMA, AMC, cartório…" style="width:150px"></label><label>Prazo de resposta<input type="date" data-ntm="${k}|prazo" value="${n.prazo || ''}"></label>
-        <label>Respondida em<input type="date" data-ntm="${k}|respEm" value="${n.respEm || ''}"></label>
+        <label>Respondida / devolvida em<input type="date" data-ntm="${k}|respEm" value="${n.respEm || ''}"></label>
+        <label title="Prazo que o órgão ou cartório tem para responder, contado a partir da devolução">Prazo do órgão para retornar<span style="display:flex;gap:6px"><input type="number" min="1" max="365" inputmode="numeric" data-ntm="${k}|retPrazo" value="${esc(n.retPrazo || '')}" placeholder="dias" style="width:72px"><select data-ntm="${k}|retTipo"><option value="uteis" ${n.retTipo !== 'corridos' ? 'selected' : ''}>dias úteis</option><option value="corridos" ${n.retTipo === 'corridos' ? 'selected' : ''}>dias corridos</option></select></span></label>
+        <label>Retorno previsto<span class="ntret">${typeof ntRetInfo === 'function' ? ntRetInfo(n, o) : ''}</span></label>
+        ${n.retorno ? `<label>Órgão retornou em<input type="date" data-ntm="${k}|retornoEm" value="${n.retornoEm || ''}"></label>` : ''}
         <label style="flex:1;min-width:220px">Link no Drive<span style="display:flex;gap:6px"><input data-ntm="${k}|link" value="${esc(n.link || '')}" placeholder="https://drive.google.com/…" style="flex:1">${n.link ? `<a class="btn sm" href="${esc(n.link)}" target="_blank" rel="noopener" title="Abrir no Drive">${ic('pasta', 'sm')}</a>` : ''}</span></label><span class="spacer"></span><button class="btn sm ghost danger" data-ntrm="${k}">Excluir</button></div>
         <table class="nttab"><thead><tr><th style="width:44px">ITEM</th><th>PENDÊNCIA</th><th style="width:84px">RESOLVIDA</th><th>COMENTÁRIO</th><th style="width:110px">RESP.</th><th style="width:62px"></th></tr></thead><tbody>${linhas || '<tr><td colspan="6" class="sub" style="padding:10px">Nenhuma pendência ainda.</td></tr>'}</tbody></table>
         <div class="ntadd"><textarea rows="1" data-ntadd="${k}" placeholder="+ Adicionar pendência (Enter). Pode colar uma lista: linhas que começam com a), b)… viram subitens."></textarea></div>`}</div>`; }).join('');
@@ -22041,6 +22049,57 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   document.addEventListener('dblclick', function(e){ if(!(e.target.closest && e.target.closest('[data-crrsz]'))) return; e.stopPropagation(); document.documentElement.style.removeProperty('--crnome'); guarda(0); }, true);
   document.addEventListener('keydown', function(e){ var h = e.target.closest && e.target.closest('[data-crrsz]'); if(!h || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; e.preventDefault();
     var w = Math.max(MIN, Math.min(MAX, Math.round(atual(h)) + (e.key === 'ArrowRight' ? 20 : -20))); aplica(w); guarda(w); }, true);
+})();
+</script>
+<script id="mannare-retorno-orgao">
+/* UX-D46 | prazo de retorno do órgão ou cartório, contado da devolução da pendência (notificação / nota devolutiva)
+   Campos novos e opcionais na nota: retPrazo (número de dias), retTipo ('uteis' | 'corridos'), retorno (data prevista, calculada), retornoEm (quando o órgão respondeu).
+   Dias úteis pulam sábados, domingos e os feriados do cronograma (inclusive os cadastrados em Feriados). */
+(function(){
+  if(typeof S === 'undefined') return;
+  function calcula(n){
+    var dias = Math.round(+n.retPrazo || 0);
+    if(!n.respEm || !(dias > 0)) return '';
+    if(n.retTipo === 'corridos') return addDays(n.respEm, dias);
+    var d = n.respEm, k = 0, g = 0; while(k < dias && g++ < 2000){ d = crAdd(d, 1); if(crUtil(d)) k++; }
+    return d;
+  }
+  window.ntRetCalc = calcula;
+  function empDe(p){ try{ var pr = (typeof propDoProcesso === 'function' && propDoProcesso(p)) || (typeof propById === 'function' && propById(p.propId)) || p.prop || {}; return (p.ovr && p.ovr.emp) || pr.emp || ''; }catch(_){ return (p.ovr && p.ovr.emp) || (p.prop || {}).emp || ''; } }
+  window.ntRetEmp = empDe;
+  var txtDias = function(n){ return n.retPrazo + ' dia' + (+n.retPrazo === 1 ? '' : 's') + (n.retTipo === 'corridos' ? ' corrido' : ' út' + (+n.retPrazo === 1 ? 'il' : 'eis')) + (n.retTipo === 'corridos' && +n.retPrazo !== 1 ? 's' : ''); };
+  window.ntRetInfo = function(n, o){
+    if(!n.retPrazo) return '<span class="sub">informe o prazo</span>';
+    if(!n.respEm) return '<span class="sub">informe a data da devolução</span>';
+    if(!n.retorno) return '<span class="sub">—</span>';
+    var d = diffDays(n.retorno), st = n.retornoEm ? '<span class="sub">órgão retornou em ' + fmtD(n.retornoEm) + '</span>' : d < 0 ? '<span class="sub" style="color:#B42318">passou há ' + (-d) + ' dia' + (d < -1 ? 's' : '') + '</span>' : d === 0 ? '<span class="sub">é hoje</span>' : '<span class="sub">em ' + d + ' dia' + (d > 1 ? 's' : '') + '</span>';
+    var tit = o && o.tarefas ? ['RETORNO', pcod(o), empDe(o)].filter(Boolean).join(' | ') : ['RETORNO', o && (o.codigo || o.titulo)].filter(Boolean).join(' | ');
+    return fmtD(n.retorno) + ' ' + st + (n.retornoEm ? '' : ' ' + (typeof gcalBtn === 'function' ? gcalBtn(tit, n.retorno, 'Devolvido em ' + fmtD(n.respEm) + ' | prazo de ' + txtDias(n) + ' | ' + (NT_TIPO[n.tipo] || 'Notificação') + ' ' + (n.num || '')) : ''));
+  };
+  window.ntRetChip = function(n){
+    if(!n.retorno || n.retornoEm) return '';
+    var d = diffDays(n.retorno);
+    return '<span class="ctag ret' + (d < 0 ? ' late' : '') + '" title="Devolvido em ' + fmtD(n.respEm) + ', prazo de ' + txtDias(n) + '">' + (d < 0 ? 'retorno do órgão atrasado ' + (-d) + 'd' : d === 0 ? 'retorno do órgão hoje' : 'retorno do órgão ' + fmtD(n.retorno)) + '</span>';
+  };
+  /* no cartão do processo (e do material), ao lado das pendências */
+  if(typeof ntTag === 'function') ntTag = (function(base){ return function(o){
+    var h = base.apply(this, arguments);
+    try{ var ns = (o && o.notas || []).filter(function(n){ return n.retorno && !n.retornoEm; }).sort(function(a, b){ return a.retorno.localeCompare(b.retorno); });
+      if(ns.length && (!o.tarefas || isOpen(o))){ var n = ns[0], d = diffDays(n.retorno);
+        h += '<span class="ctag ret' + (d < 0 ? ' late' : '') + '" title="Retorno previsto do ' + esc(n.orgao || 'órgão') + ': devolvido em ' + fmtD(n.respEm) + ', prazo de ' + txtDias(n) + '">' + ic('relogio', 'sm') + ' ' + (d < 0 ? 'retorno atrasado ' + (-d) + 'd' : 'retorno ' + (d === 0 ? 'hoje' : fmtD(n.retorno))) + '</span>'; } }catch(_){}
+    return h; }; })(ntTag);
+  /* recalcula ao mudar a devolução ou o prazo (depois do registro normal do campo) */
+  document.addEventListener('change', function(e){
+    var tg = e.target; if(!tg.dataset || tg.dataset.ntm === undefined) return;
+    var parts = tg.dataset.ntm.split('|'), fld = parts.pop(); if(['respEm', 'retPrazo', 'retTipo', 'retornoEm'].indexOf(fld) < 0) return;
+    var a = ntAcha(parts.join('|')), n = a.n; if(!n) return;
+    if(fld === 'retPrazo'){ var v = Math.round(+tg.value || 0); if(tg.value !== '' && !(v > 0 && v <= 365)){ toast('Informe o prazo em dias (de 1 a 365)'); n.retPrazo = ''; } else n.retPrazo = v || ''; }
+    var antes = n.retorno; n.retorno = calcula(n); if(!n.retorno) delete n.retornoEm;
+    if(n.retorno && n.retorno !== antes && typeof ntLog === 'function') ntLog(a.r, a.o, 'definiu o retorno previsto do ' + (n.orgao || 'órgão') + ' para ' + fmtD(n.retorno) + ' (' + txtDias(n) + ' a partir de ' + fmtD(n.respEm) + ')');
+    if(fld === 'retornoEm' && n.retornoEm && typeof ntLog === 'function') ntLog(a.r, a.o, 'registrou que o ' + (n.orgao || 'órgão') + ' retornou em ' + fmtD(n.retornoEm));
+    save(); ntRender(a.r);
+    if(n.retorno && n.retorno !== antes) toast('Retorno previsto: ' + fmtD(n.retorno));
+  }, true);
 })();
 </script>
 </body>
