@@ -5493,6 +5493,65 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.verbox.vt{padding:14px 16px}
+.vt-tree{border:1px solid var(--mu-border);border-radius:10px;overflow:hidden;margin-top:10px}
+.vt-r{display:grid;grid-template-columns:20px 20px minmax(0,1fr) auto;row-gap:4px;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 8px;border-bottom:1px solid var(--mu-border-soft)}
+.vt-r.vt-task{grid-template-columns:20px 20px minmax(0,1fr) auto auto;row-gap:0;background:var(--mu-surface-2,#FBFCFE)}
+.vt-r:hover{background:color-mix(in srgb,var(--mu-azul-tint,#EBEBFF) 25%,var(--mu-surface))}
+.vt-r.vt-ver{padding:8px 12px 6px 34px;min-height:0;row-gap:2px}
+.vt-chev{width:20px;height:20px;min-height:0;border:0;background:none;border-radius:5px;cursor:pointer;color:var(--mu-text-3,#6B6E8F);display:grid;place-items:center;padding:0}
+.vt-chev:hover{background:var(--mu-border-soft)}.vt-chev svg{transition:transform .15s}.vt-chev.fech svg{transform:rotate(-90deg)}
+.vt-chev:focus-visible,.vt-ck:focus-visible,.vt-link:focus-visible,.vt-sel:focus-within{outline:2px solid var(--mu-azul,#0000FF);outline-offset:2px}
+.vt-ico{width:20px;height:20px;display:grid;place-items:center;color:var(--mu-text-3,#6B6E8F)}
+.vt-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 25%,var(--mu-surface))}
+.vt-ti{min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}
+.vt-ti b{font-weight:600}.vt-task .vt-ti b{font-weight:700;font-size:14.5px}
+.vt-ti small{font-size:12.5px;font-weight:500;color:var(--mu-text-3,#6B6E8F);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vt-ver.subst .vt-ti b{color:var(--mu-text-3,#6B6E8F)}
+.vt-ren{display:none}.vt-r:hover .vt-ren,.vt-ren:focus-visible{display:inline-flex}
+.vt-acts{display:inline-flex;gap:2px;margin-left:auto;opacity:0;transition:opacity .15s}.vt-r:hover .vt-acts,.vt-acts:focus-within{opacity:1}
+.vt-vm{grid-column:3/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+@media (hover:none){.vt-ren{display:inline-flex}.vt-acts{opacity:1}}
+.vt-dt{font-size:12px;color:var(--mu-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.kp-nv.ok{background:var(--mu-ok-bg,#ECFDF3);color:var(--mu-ok,#067647)}
+.kp-nv svg{width:13px;height:13px;flex:none;margin-right:5px}
+.vt-link{display:inline-flex;align-items:center;gap:5px;height:24px;min-height:0;padding:0 8px;border-radius:6px;border:0;background:#EBEBFF;color:#0000B3;font:600 12px/1 var(--font-sans);text-decoration:none;white-space:nowrap;cursor:pointer}
+.vt-link:hover{background:#DCDCFF}.vt-link svg{width:13px;height:13px;flex:none}
+.vt-link.vz{background:none;color:var(--mu-text-3,#6B6E8F);outline:1px dashed #C9CDDD;outline-offset:-1px}
+.vt-link.vz:hover{color:var(--mu-azul,#0000FF);outline-color:var(--mu-azul,#0000FF)}
+.vt-cl{padding:8px 14px 12px 62px;border-bottom:1px solid var(--mu-border-soft);background:var(--mu-surface)}
+.vt-obs{margin:0 0 8px}
+.vt-head{display:flex;align-items:center;gap:10px;margin:4px 0 6px;font-size:12.5px;color:var(--mu-text-3,#6B6E8F);font-weight:600}
+.vt-bar{flex:1;max-width:220px;height:6px;border-radius:99px;background:var(--mu-border-soft);overflow:hidden}.vt-bar i{display:block;height:100%;background:#12B76A;border-radius:99px;transition:width .2s}
+.vt-it{display:grid;grid-template-columns:18px minmax(0,1fr) 24px;gap:10px;align-items:start;padding:10px 0;border-top:1px dashed var(--mu-border)}
+.vt-it:first-of-type{border-top:0}
+.vt-ck{width:18px;height:18px;min-height:0;border:2px solid #A3A7BD;border-radius:5px;background:var(--mu-surface);cursor:pointer;padding:0;margin-top:4px;display:grid;place-items:center}
+.vt-ck.on{background:#12B76A;border-color:#12B76A}
+.vt-ck.on::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.vt-ck.man{background:#7A5AF8;border-color:#7A5AF8}.vt-ck.man::after{content:"";width:8px;height:2px;background:#fff}
+.vt-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.vt-tx textarea,.vt-cm{width:100%;min-height:0;border:1px solid transparent;border-radius:6px;background:none;padding:2px 6px;margin-left:-6px;font:inherit;color:var(--mu-text);resize:none;overflow:hidden;line-height:1.4}
+.vt-tx textarea:hover,.vt-cm:hover{border-color:var(--mu-border)}
+.vt-tx textarea:focus,.vt-cm:focus{border-color:var(--mu-azul,#0000FF);outline:0;background:var(--mu-surface)}
+.vt-tx .vt-t{font-weight:600}.vt-tx .vt-t2{font-size:13px;color:var(--mu-text-2)}
+.vt-it.feito .vt-t{color:var(--mu-text-3,#6B6E8F);text-decoration:line-through}
+.vt-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 2px}
+.vt-tx .vt-cm{font-size:12.5px;font-style:italic;color:var(--mu-text-3,#6B6E8F);height:26px}
+.vt-sel{position:relative;display:inline-flex;align-items:center}
+.vt-sel select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;border:0;padding:0}
+.vt-resp{gap:6px;height:24px;padding:0 8px 0 2px;border-radius:6px;font:600 12px/1 var(--font-sans);color:var(--mu-text-2);white-space:nowrap}
+.vt-resp:hover{background:var(--mu-border-soft)}
+.vt-resp .av{width:20px;height:20px;font-size:8px;margin:0}
+.vt-resp.vz{color:var(--mu-text-3,#6B6E8F)}
+.vt-del{opacity:0;transition:opacity .15s}.vt-it:hover .vt-del,.vt-del:focus-visible{opacity:1}
+@media (hover:none){.vt-del{opacity:1}}
+.vt-add{display:flex;gap:10px;align-items:center;margin-top:8px}
+.vt-add .altadd{flex:1;min-height:34px;border:1px dashed #C9CDDD;border-radius:6px;padding:7px 10px;font:500 13px var(--font-sans);background:var(--mu-surface);resize:none}
+.vt-add .link{min-height:0;white-space:nowrap;font-size:12.5px}
+@media (max-width:860px){.vt-r.vt-task{grid-template-columns:20px 20px minmax(0,1fr) auto}.vt-task .kp-nv{display:none}.vt-cl{padding-left:14px}.vt-r.vt-ver{padding-left:14px}}
+.vt-task .vt-ti small{flex:none}
+@media (prefers-reduced-motion:reduce){.vt-chev svg,.vt-bar i,.vt-ren,.vt-acts,.vt-del{transition:none}}
+
 /* UX-D49: material técnico abre como a ficha do processo (painel lateral de altura inteira, com tela cheia) */
 @media (min-width:861px){
   #layer .mlayer.mat-sheet{justify-content:flex-end;align-items:stretch;padding:10px;overflow:hidden}
@@ -6537,6 +6596,9 @@ function mineExtras(){
     ctx:`de ${esc(first(x.c.autor))} | ${esc(x.onde.replace(/[\s|]+$/, ''))}`, ctxP:`de ${esc(first(x.c.autor))} | ${esc(x.onde.replace(/[\s|]+$/, ''))}`, chk:`data-dresolve="${x.c.id}"`, abre:`data-dgo="${/^proc\|[^|]+$/.test(x.go) ? x.go + '|comentarios' : x.go}"`}));
   minhasAprovacoes().filter(a => !/^task\|/.test(a.go) && !/^mat\|[^|]+$/.test(a.go)).forEach(a => out.push({tipo:'rev', rot:'Aprovação', titulo:`Aprovar: ${a.titulo}`, prazo:'', feito:false, st:'',
     ctx:`${esc(a.tipo)}${a.sub ? ' | ' + esc(a.sub) : ''}${a.por ? ' | pedido por ' + esc(first(a.por)) : ''}`, chk:'', abre:`data-dgo="${a.go}"`}));
+  (S.mats || []).filter(m => m.status !== 'arquivado' && m.trilhas).forEach(m => m.trilhas.forEach(t => { const v = t.versoes && t.versoes[t.versoes.length - 1]; if(!v) return;
+    (v.itens || []).forEach(it => { if(it.resp !== me || (it.st || 'pendente') !== 'pendente') return; const k = altKey(m, t, v, it);
+      out.push({tipo:'mat', rot:'Alteração', titulo:curto(it.pend || it.txt || 'Alteração'), prazo:m.prazo || '', feito:false, st:'', ctx:`${esc(m.codigo || '')} | ${esc(m.titulo || '')} | ${esc(t.nome)} ${verLbl(v)}`, chk:`data-altck="${k}"`, abre:`data-mat="${m.id}"`}); }); }));
   return out;
 }
 function myItems(){
@@ -11715,25 +11777,54 @@ function altItemHtml(m, t, v, it, k, ro){
     <textarea rows="1" class="alttxt" data-altf="${key}|txt" placeholder="O que foi alterado">${esc(it.txt || '')}</textarea>
     <input data-altf="${key}|com" value="${esc(it.com || '')}" placeholder="Comentário (ex.: analista aceitou manter sem a modificação)"></div>`;
 }
+/* UX-D49: versões como tarefas (peça) e subtarefas (versão), com checklist, responsável e link */
+const VT_ST = {edicao:['Em edição', '#0000FF'], validacao:['Em validação', '#C99500'], entregue:['Entregue', '#12B76A'], substituida:['Substituída', '#9A9DB0']};
+const VT_IT = {pendente:['Pendente', '#FDCA40'], alterado:['Alterado', '#12B76A'], mantido:['Mantido sem alteração', '#7A5AF8']};
+const VT_IC = {chev:'<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  doc:'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 1.5h5l3 3v10H4z"/><path d="M9 1.5v3h3M6 8h4M6 10.5h4"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>'};
+const vtUrl = u => /^https?:\/\//i.test(String(u || '').trim());
+function vtAberta(t, v){ ui.vtAb = ui.vtAb || {}; const k = v.id; return ui.vtAb[k] !== undefined ? ui.vtAb[k] : v === trkAt(t) || ui.verEdit === v.id; }
+function vtItemHtml(m, t, v, it, k){
+  const key = altKey(m, t, v, it), st = it.st || 'pendente', [sl, sc] = VT_IT[st] || VT_IT.pendente, temPend = !!(it.origem || it.pend);
+  const ops = USERS.map(u => `<option value="${esc(u.id)}" ${it.resp === u.id ? 'selected' : ''}>${esc(u.nome)}</option>`).join('');
+  const resp = it.resp && U[it.resp] ? `${av(it.resp, true, true)}<span>${esc(first(it.resp))}</span>` : `<span class="av none sm">+</span><span>Responsável</span>`;
+  return `<div class="vt-it ${st !== 'pendente' ? 'feito' : ''}"><button class="vt-ck ${st === 'alterado' ? 'on' : st === 'mantido' ? 'man' : ''}" data-altck="${key}" aria-label="${st === 'pendente' ? 'Marcar como alterado' : 'Voltar para pendente'}" title="${st === 'pendente' ? 'Marcar como alterado' : 'Voltar para pendente'}"></button>
+    <div class="vt-tx">${temPend ? `<textarea rows="1" class="vt-t" data-altf="${key}|pend" placeholder="Exigência (item da nota / notificação)">${esc(it.pend || '')}</textarea><textarea rows="1" class="vt-t2" data-altf="${key}|txt" placeholder="O que foi alterado">${esc(it.txt || '')}</textarea>`
+      : `<textarea rows="1" class="vt-t" data-altf="${key}|txt" placeholder="Alteração">${esc(it.txt || '')}</textarea>`}
+      <div class="vt-meta">${it.origem ? `<span class="kp-nv" title="Item da ${esc(it.origem.label)}">${VT_IC.tag}${esc(it.origem.label)}</span>` : ''}<span class="vt-sel vt-resp ${it.resp ? '' : 'vz'}" title="Responsável pela alteração">${resp}<select data-altf="${key}|resp" aria-label="Responsável pela alteração"><option value="">Sem responsável</option>${ops}</select></span><span class="vt-sel" title="${it.data ? 'Desde ' + fmtD(it.data) : 'Situação da alteração'}">${pill(sl, sc)}<select data-altf="${key}|st" aria-label="Situação da alteração">${Object.entries(VT_IT).map(([s2, [l]]) => `<option value="${s2}" ${st === s2 ? 'selected' : ''}>${l}</option>`).join('')}</select></span></div>
+      <input class="vt-cm" data-altf="${key}|com" value="${esc(it.com || '')}" placeholder="+ Comentário (ex.: analista aceitou manter sem a modificação)"></div>
+    <button class="x vt-del" data-altdel="${key}" title="Excluir" aria-label="Excluir alteração">✕</button></div>`;
+}
+function vtLinkHtml(m, t, v){ const k = altKey(m, t, v);
+  return vtUrl(v.link) ? `<a class="vt-link" href="${esc(v.link.trim())}" target="_blank" rel="noopener" title="Abrir o arquivo da ${verLbl(v)}">${VT_IC.link}Abrir ${verLbl(v)}</a>`
+    : `<button class="vt-link vz" data-verlink="${k}" title="Colar o link do arquivo da ${verLbl(v)}">${VT_IC.link}Link</button>`; }
 function matVerHtml(m){
-  const ts = matTrilhas(m);
-  return `<div class="verbox"><div class="verh"><b>Versões</b><span class="sub">cada peça com numeração própria</span><span class="spacer"></span><button class="btn sm ghost" data-trknova title="Adicionar outra peça com versões próprias (ex.: planta de situação)">${ic('mais', 'sm')} Peça</button></div>
-    <div class="trkgrid">${ts.map(t => { const v = trkAt(t), [l, c] = VER_ST[v.st] || VER_ST.edicao, feitos = v.itens.filter(i => i.st && i.st !== 'pendente').length, base = altKey(m, t, v);
-      return `<div class="trk"><div class="trkh"><b>${esc(t.nome)}</b><button class="x" data-trkren="${m.id}|${t.id}" title="Renomear a peça">✎</button><span class="vertag" style="--c:${c}">${verLbl(v)} <i>${l}</i></span><span class="spacer"></span><button class="btn sm" data-trkver="${m.id}|${t.id}">${ic('mais', 'sm')} Nova versão</button></div>
-        <label class="f" style="margin:0">O que muda nesta versão<input data-verobs="${base}" value="${esc(v.obs || '')}" placeholder="Ex.: atende a nota devolutiva 01"></label>
-        ${v.n > 1 || v.itens.length ? `<div class="prog">Alterações da ${verLbl(v)}<div class="bar" style="flex:1"><i style="width:${v.itens.length ? feitos * 100 / v.itens.length : 0}%;background:#12B76A"></i></div>${feitos} de ${v.itens.length}</div>
-          <div class="vits">${v.itens.map((it, k) => altItemHtml(m, t, v, it, k)).join('')}</div>
-          <textarea rows="1" class="altadd" data-altadd="${base}" placeholder="+ Digite a alteração e Enter (pode colar uma lista)"></textarea>
-          <a class="link" data-altpuxar="${base}">⇄ Puxar itens da notificação…</a>` : `<div class="sub">Versão inicial. A lista de alterações começa na V02: use <b>Nova versão</b> quando houver revisão.</div>`}
-        ${t.versoes.length > 1 ? `<details class="verhist" ${t.versoes.some(x => x.id === ui.verEdit) ? 'open' : ''}><summary>Histórico (${t.versoes.length})</summary>${t.versoes.slice().reverse().map(x => { const [l2, c2] = VER_ST[x.st] || VER_ST.edicao, xk = altKey(m, t, x);
-          if(ui.verEdit === x.id) return verEditHtml(m, t, x);
-          return `<details class="verrow2"><summary><b>${verLbl(x)}</b><span class="verbtns"><button class="x" data-veredit="${xk}" title="Editar ${verLbl(x)}">✎</button><button class="x" data-verdel="${xk}" title="Excluir ${verLbl(x)}">✕</button></span><span class="ntst" style="--c:${c2}">${l2}</span><span class="sub">${fmtD((x.ini || '').slice(0, 10))}${x.fim ? ' → ' + fmtD(x.fim.slice(0, 10)) : ''} | ${esc(first(x.por))} | ${x.n === 1 && !x.itens.length ? 'versão inicial' : x.itens.length + ' alteraç' + (x.itens.length === 1 ? 'ão' : 'ões')}</span>${x.obs && x.n > 1 ? `<span class="sub">| ${esc(x.obs)}</span>` : ''}</summary>${x.itens.length ? x.itens.map((it, k) => altItemHtml(m, t, x, it, k, true)).join('') : ''}</details>`; }).join('')}</details>` : ''}</div>`; }).join('')}</div></div>`;
+  const ts = matTrilhas(m); ui.vtFech = ui.vtFech || {};
+  return `<div class="verbox vt"><div class="verh"><b>Peças e versões</b><span class="sub">cada peça com numeração própria</span><span class="spacer"></span><button class="btn sm ghost" data-trknova title="Adicionar outra peça com versões próprias (ex.: planta de situação)">${ic('mais', 'sm')} Peça</button></div>
+    <div class="vt-tree">${ts.map(t => { const at = trkAt(t), ab = !ui.vtFech[t.id], pend = t.versoes.reduce((a, x) => a + x.itens.filter(i => (i.st || 'pendente') === 'pendente').length, 0);
+      let h = `<div class="vt-r vt-task"><button class="vt-chev ${ab ? '' : 'fech'}" data-trktg="${t.id}" aria-label="${ab ? 'Fechar' : 'Abrir'} ${esc(t.nome)}" aria-expanded="${ab}">${VT_IC.chev}</button><span class="vt-ico">${VT_IC.doc}</span>
+        <span class="vt-ti"><b>${esc(t.nome)}</b><small>${verLbl(at)} atual</small><button class="x vt-ren" data-trkren="${m.id}|${t.id}" title="Renomear a peça" aria-label="Renomear a peça">✎</button></span>
+        <span class="kp-nv ${pend ? '' : 'ok'}">${pend ? pend + ' pendente' + (pend > 1 ? 's' : '') : 'Sem pendências'}</span>
+        <button class="btn sm" data-trkver="${m.id}|${t.id}">${ic('mais', 'sm')} Nova versão</button></div>`;
+      if(ab) h += t.versoes.slice().reverse().map(v => { const vab = vtAberta(t, v), k = altKey(m, t, v), f = v.itens.filter(i => (i.st || 'pendente') !== 'pendente').length;
+        let r = `<div class="vt-r vt-ver ${v.st === 'substituida' ? 'subst' : ''}"><button class="vt-chev ${vab ? '' : 'fech'}" data-vertg="${v.id}|${vab ? 0 : 1}" aria-label="${vab ? 'Fechar' : 'Abrir'} ${verLbl(v)}" aria-expanded="${vab}">${VT_IC.chev}</button><span class="vt-ico"><span class="vt-dot" style="--c:${(VT_ST[v.st] || VT_ST.edicao)[1]}"></span></span>
+          <span class="vt-ti"><b>${verLbl(v)}</b><small>${esc(v.obs || (v.n === 1 ? 'Versão inicial' : ''))}</small></span>${pill(...(VT_ST[v.st] || VT_ST.edicao))}
+          <span class="vt-vm"><span class="vt-dt" title="${v.por ? 'Aberta por ' + esc(first(v.por)) : ''}">${fmtD((v.ini || '').slice(0, 10))}${v.fim ? ' → ' + fmtD(v.fim.slice(0, 10)) : ''}</span><span class="kp-nv ${v.itens.length && f === v.itens.length ? 'ok' : ''}" title="Alterações feitas">${f}/${v.itens.length}</span>${vtLinkHtml(m, t, v)}<span class="vt-acts"><button class="x" data-veredit="${k}" title="Editar ${verLbl(v)}" aria-label="Editar ${verLbl(v)}">✎</button><button class="x" data-verdel="${k}" title="Excluir ${verLbl(v)}" aria-label="Excluir ${verLbl(v)}">✕</button></span></span></div>`;
+        if(vab) r += ui.verEdit === v.id ? `<div class="vt-cl">${verEditHtml(m, t, v)}</div>` : `<div class="vt-cl"><label class="f vt-obs">O que muda nesta versão<input data-verobs="${k}" value="${esc(v.obs || '')}" placeholder="Ex.: atende a nota devolutiva 01"></label>
+          <div class="vt-head">Checklist da ${verLbl(v)}<span class="vt-bar"><i style="width:${v.itens.length ? f * 100 / v.itens.length : 0}%"></i></span>${f} de ${v.itens.length}</div>
+          ${v.itens.map((it, j) => vtItemHtml(m, t, v, it, j)).join('')}
+          <div class="vt-add"><textarea rows="1" class="altadd" data-altadd="${k}" placeholder="+ Adicionar exigência (pode colar uma lista)"></textarea><a class="link" data-altpuxar="${k}">⇄ Puxar da notificação</a></div></div>`;
+        return r; }).join('');
+      return h; }).join('')}</div></div>`;
 }
 function verEditHtml(m, t, x){ const k = altKey(m, t, x);
   return `<div class="veredit"><div class="verh"><b>Editando ${esc(t.nome)} ${verLbl(x)}</b><span class="spacer"></span><button class="btn sm" data-verdel="${k}">Excluir versão</button><button class="btn sm primary" data-verok>Concluir edição</button></div>
     <div class="vergr"><label class="f">Situação<select data-verf="${k}|st">${Object.entries(VER_ST).map(([s2, [l]]) => `<option value="${s2}" ${x.st === s2 ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="f">Início<input type="date" data-verf="${k}|ini" value="${(x.ini || '').slice(0, 10)}"></label>
     <label class="f">Fim<input type="date" data-verf="${k}|fim" value="${(x.fim || '').slice(0, 10)}"></label></div>
+    <label class="f">Link do arquivo da ${verLbl(x)}<input data-verlinkin="${k}" value="${esc(x.link || '')}" placeholder="https://drive.google.com/…"></label>
     <label class="f">O que muda nesta versão<input data-verobs="${k}" value="${esc(x.obs || '')}"></label>
     <div class="vits">${x.itens.map((it, j) => altItemHtml(m, t, x, it, j)).join('')}</div>
     <textarea rows="1" class="altadd" data-altadd="${k}" placeholder="+ Digite a alteração e Enter (pode colar uma lista)"></textarea></div>`; }
@@ -11772,7 +11863,7 @@ document.addEventListener('keydown', e => { const tg = e.target; if(!tg.dataset 
 document.addEventListener('paste', e => { const tg = e.target; if(!tg.dataset || tg.dataset.altadd === undefined) return; const t = (e.clipboardData || window.clipboardData).getData('text'); if(!/\n/.test(t)) return;
   e.preventDefault(); e.stopPropagation(); const {v} = altAchar(tg.dataset.altadd); altAddLinhas(v, t); altRender(); toast('Lista colada como alterações'); }, true);
 document.addEventListener('input', e => { const tg = e.target; if(tg.tagName === 'TEXTAREA' && (tg.dataset.altf !== undefined || tg.dataset.altadd !== undefined)){ tg.style.height = 'auto'; tg.style.height = tg.scrollHeight + 'px'; } }, true);
-function altAutoAltura(){ $$('#layer .vit textarea, #layer .altadd').forEach(t => { t.style.height = 'auto'; t.style.height = (t.scrollHeight || 30) + 'px'; }); }
+function altAutoAltura(){ $$('#layer .vit textarea, #layer .vt-it textarea, #layer .altadd').forEach(t => { t.style.height = 'auto'; t.style.height = (t.scrollHeight || 30) + 'px'; }); }
 /* puxar itens das notificações / notas devolutivas */
 const ntLabel = (n, it) => { const nn = `${n.tipo === 'devolutiva' ? 'NDV' : 'ND'}${String(n.num || 1).padStart(2, '0')}`; if(!it) return nn; if(it.pai){ const pai = n.itens.find(x => x.id === it.pai); return `${nn} · ${pai ? ntItemNum(n, pai) : ''}${ntItemNum(n, it).replace(')', '')}`; } return `${nn} · ${ntItemNum(n, it)}`; };
 function altFontes(m){ const out = [{ref:'m:' + m.id, nome:'Material', notas:m.notas || []}]; const pp = m.procId && procById(m.procId); if(pp && (pp.notas || []).length) out.push({ref:'p:' + pp.id, nome:'Processo ' + pcod(pp), notas:pp.notas}); return out.filter(f => f.notas.length); }
@@ -11792,6 +11883,27 @@ document.addEventListener('click', e => { const tg = e.target; if(!tg.closest ||
       const pai = it.pai && n.itens.find(x => x.id === it.pai);
       v.itens.push({id:uid(), pend:(pai ? pai.txt + ' | ' : '') + (it.txt || ''), txt:'', st:'pendente', data:'', com:it.com || '', origem:{ref, nota:nid, item:iid, label:ntLabel(n, it)}}); k++; });
     $('#altLayer').remove(); if(k){ logT(m, `puxou ${k} item(ns) da notificação para ${t.nome} ${verLbl(v)}`); altRender(); toast(`${k} item(ns) adicionado(s)`); } return; }
+}, true);
+
+document.addEventListener('click', e => { const tg = e.target; if(!tg.closest) return; let el;
+  if((el = tg.closest('[data-trktg]'))){ e.stopPropagation(); ui.vtFech = ui.vtFech || {}; const id = el.dataset.trktg; ui.vtFech[id] = !ui.vtFech[id]; renderMat(); return; }
+  if((el = tg.closest('[data-vertg]'))){ e.stopPropagation(); ui.vtAb = ui.vtAb || {}; const [id, a] = el.dataset.vertg.split('|'); ui.vtAb[id] = a === '1'; if(a !== '1' && ui.verEdit === id) ui.verEdit = null; renderMat(); setTimeout(altAutoAltura, 0); return; }
+  if((el = tg.closest('[data-altck]'))){ e.preventDefault(); e.stopPropagation(); const {m, it} = altAchar(el.dataset.altck); if(!it) return;
+    const novo = (it.st || 'pendente') === 'pendente' ? 'alterado' : 'pendente'; it.st = novo; it.stPor = me; if(novo !== 'pendente' && !it.data) it.data = TODAY;
+    logT(m, `marcou a alteração “${(it.txt || it.pend || '').slice(0, 50)}” como ${VT_IT[novo][0].toLowerCase()}`); altRender(); return; }
+  if((el = tg.closest('[data-verlink]'))){ e.stopPropagation(); const {m, t, v} = altAchar(el.dataset.verlink); if(!v) return;
+    const u = prompt(`Cole o link do arquivo da ${t.nome} ${verLbl(v)} (Drive):`, v.link || ''); if(u === null) return; const x = u.trim();
+    if(x && !vtUrl(x)){ toast('O link precisa começar com https://'); return; } v.link = x; logT(m, `${x ? 'vinculou o arquivo' : 'tirou o link'} da ${t.nome} ${verLbl(v)}`); altRender(); return; }
+  if((el = tg.closest('[data-veredit]'))){ ui.vtAb = ui.vtAb || {}; const r = altAchar(el.dataset.veredit); if(r.v) ui.vtAb[r.v.id] = true; }
+}, true);
+document.addEventListener('change', e => { const tg = e.target; if(!tg.dataset) return;
+  if(tg.dataset.verlinkin !== undefined){ e.stopPropagation(); const {m, t, v} = altAchar(tg.dataset.verlinkin); if(!v) return; const x = tg.value.trim();
+    if(x && !vtUrl(x)){ toast('O link precisa começar com https://'); tg.value = v.link || ''; return; } v.link = x; logT(m, `${x ? 'vinculou o arquivo' : 'tirou o link'} da ${t.nome} ${verLbl(v)}`); save(); return; }
+  if(tg.dataset.altf && /\|resp$/.test(tg.dataset.altf)){ const {m, t, v, it} = altAchar(tg.dataset.altf.replace(/\|resp$/, '')); if(!it) return;
+    if(!it.resp) delete it.resp; const txt = (it.pend || it.txt || '').slice(0, 60);
+    logT(m, it.resp ? `atribuiu a alteração “${txt}” (${t.nome} ${verLbl(v)}) a ${first(it.resp)}` : `tirou o responsável da alteração “${txt}”`);
+    if(it.resp) notifyMat(it.resp, `atribuiu a você a alteração “${esc(txt)}” da ${esc(t.nome)} ${verLbl(v)} em “${esc(m.titulo || m.codigo)}”`, m);
+    altRender(); }
 }, true);
 
 /* ============ Relatório de alterações do material (timbrado, minuta e validação) ============ */
