@@ -6431,6 +6431,16 @@ function people(p){
   p.tarefas.forEach(t => { if(t.status !== 'concluida'){ t.resp.forEach(r => set.add(r)); t.subs.forEach(s => { if(!s.feito && s.resp) set.add(s.resp); }); } });
   return [...set].filter(Boolean);
 }
+/* UX-D42: o que "Esperam você" conta e não é tarefa: comentários atribuídos no processo, no material e na proposta,
+   e aprovações de relatórios e propostas. Assim Minhas tarefas mostra o mesmo número do Dashboard. */
+function mineExtras(){
+  const out = [], curto = t => { t = String(t || '').replace(/\s+/g, ' '); return t.length > 90 ? t.slice(0, 90) + '…' : t; };
+  comsAtribuidos(me).filter(x => !/^task\|/.test(x.go)).forEach(x => out.push({tipo:'com', titulo:'“' + curto(x.c.texto) + '”', prazo:'', feito:false, st:'',
+    ctx:`de ${esc(first(x.c.autor))} | ${esc(x.onde.replace(/[\s|]+$/, ''))}`, ctxP:`de ${esc(first(x.c.autor))} | ${esc(x.onde.replace(/[\s|]+$/, ''))}`, chk:`data-dresolve="${x.c.id}"`, abre:`data-dgo="${/^proc\|[^|]+$/.test(x.go) ? x.go + '|comentarios' : x.go}"`}));
+  minhasAprovacoes().filter(a => !/^task\|/.test(a.go) && !/^mat\|[^|]+$/.test(a.go)).forEach(a => out.push({tipo:'rev', rot:'Aprovação', titulo:`Aprovar: ${a.titulo}`, prazo:'', feito:false, st:'',
+    ctx:`${esc(a.tipo)}${a.sub ? ' | ' + esc(a.sub) : ''}${a.por ? ' | pedido por ' + esc(first(a.por)) : ''}`, chk:'', abre:`data-dgo="${a.go}"`}));
+  return out;
+}
 function myItems(){
   const out = [];
   S.procs.forEach(p => p.tarefas.forEach(t => {
@@ -6450,7 +6460,7 @@ function render(){
   const openP = S.procs.filter(isOpen).length;
   const lateP = S.procs.filter(p => isOpen(p) && procAtraso(p) > 0).length; /* UX-T5: vermelho só quando há atraso */
   $('#nProc').innerHTML = lateP ? `<span class="n red" title="${lateP} atrasado(s) de ${openP} em andamento">${lateP}</span>` : openP ? `<span class="n">${openP}</span>` : '';
-  const mine = myItems().filter(i => !i.feito).length;
+  const mine = myItems().filter(i => !i.feito).length + mineExtras().length;
   const lateM = myItems().filter(i => !i.feito && i.prazo && diffDays(i.prazo) < 0).length;
   $('#nMine').innerHTML = lateM ? `<span class="n red" title="${lateM} atrasada(s) de ${mine} em aberto">${lateM}</span>` : mine ? `<span class="n">${mine}</span>` : '';
   { const la = (S.lics || []).filter(l => ['vencida', 'fora', 'renovar'].includes(licInfo(l).st)).length + semLicenca().length;
@@ -6744,6 +6754,7 @@ function renderMine(){
     else its.push({tipo:'com', p:i.p, titulo:'“' + (i.titulo.length > 90 ? i.titulo.slice(0, 90) + '…' : i.titulo) + '”', prazo:'', feito:i.feito, st:'',
       ctx:`de ${esc(first(i.c.autor))} em ${esc(i.t.titulo)} | <b>${esc(obra)}</b>`, ctxP:`de ${esc(first(i.c.autor))} em ${esc(i.t.titulo)}`, chk:`data-chk-com="${i.p.id}|${i.t.id}|${i.c.id}"`, abre:`data-open="${i.p.id}|${i.t.id}"`});
   });
+  if(!feito) mineExtras().forEach(x => its.push(x));
   if(!feito) revisoesDe(me).forEach(r => its.push({tipo:'rev', rot:r.k === 'aprovação' ? 'Aprovação' : r.k === 'validação' ? 'Validação' : 'Revisão', titulo:r.titulo, prazo:r.prazo || '', feito:false, st:'',
     ctx:`${esc(r.onde)}${r.por ? ' | pedido por ' + esc(first(r.por)) : ''}`, chk:'', abre:`data-plopen="${r.ref}"`}));
   (S.mats || []).filter(m => (m.status === 'entregue') === feito && (respTem(m.resp, me) || m.checks.some(c => c.itens.some(i => i.resp === me && !i.feito)))).forEach(m => {
