@@ -5493,6 +5493,8 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+@media (min-width:1101px) and (max-width:1279px){.kp-grid.kp-g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.kp-grid.kp-g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .verbox.vt{padding:14px 16px}
 .vt-tree{border:1px solid var(--mu-border);border-radius:10px;overflow:hidden;margin-top:10px}
 .vt-r{display:grid;grid-template-columns:20px 20px minmax(0,1fr) auto;row-gap:4px;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 8px;border-bottom:1px solid var(--mu-border-soft)}
@@ -15082,6 +15084,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   if(typeof S === 'undefined') return;
   var DIA = 864e5;
   var cfg = function(){ return (S.cfg && S.cfg.kpi) || {}; };
+  /* UX-D50: número de analistas por espaço (Todos | Mannare | ...) */
+  var espK = function(){ try{ return window.cgEspaco ? cgEspaco.ativo() : 'todos'; }catch(_){ return 'todos'; } };
+  var espNome = function(k){ if(k === 'todos') return 'todos os espaços'; try{ return cgEspaco.espPorId(k).nome; }catch(_){ return k; } };
+  var nAnalistas = function(){ var m = cfg().analistasEsp || {}; return +m[espK()] || +cfg().analistas || USERS.length || 1; };
   var C = function(k, def){ var v = cfg()[k]; return v === undefined || v === '' || v === null ? def : v; };
   var kp = function(p){ return p.kpi || {}; };
   var kpw = function(p){ return p.kpi = p.kpi || {}; };
@@ -15134,8 +15140,15 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     }
     // SLA de protocolo: documentação final recebida → protocolo
     var docFinal = k.docFinal ? t(k.docFinal) : entrouEm(h, 'protocolo');
-    var dataProt = k.dataProt ? t(k.dataProt) : d.iniReal ? t(d.iniReal) : entrouEm(h, 'analise');
+    var dataProt = k.dataProt ? t(k.dataProt) : entrouEm(h, 'analise');   /* UX-D50: sem usar o início do cronograma */
     var sla = docFinal && dataProt && dataProt >= docFinal ? dias(dataProt - docFinal) : null;
+    // UX-D50: SLA dividido pela validação do protocolo (pedido → validado → protocolado)
+    var vp = p.valProt, vpEm = vp && vp.em ? t(vp.em) : null, vpOk = vp && vp.st === 'ok' && vp.okEm ? t(vp.okEm) : null;
+    var slaVal = sla !== null && vpEm && vpOk && vpOk >= vpEm ? dias(vpOk - vpEm) : null;
+    var slaExec = sla !== null && vpOk && dataProt >= vpOk ? dias(dataProt - vpOk) : null;
+    // UX-D50: tempo de levantamento de documentação (entrou em Documentação → documentação apta / Protocolo)
+    var docIni = entrouEm(h, 'levdoc'), docApta = k.docFinal ? t(k.docFinal) : entrouEm(h, 'protocolo');
+    var docT = docIni && docApta && docApta >= docIni ? dias(docApta - docIni) : null;
     // tempo economizado: prazo padrão do órgão − tempo efetivo (protocolo → finalização)
     var padrao = +((C('prazoPadrao', {}) || {})[p.modelo] || 0) || null, efetivo = null, econ = null;
     if(!isOpen(p) && p.status === 'concluido' && dataProt){ var fim = d.fimReal ? t(d.fimReal) : h.fim; efetivo = Math.max(0, dias(fim - dataProt)); if(padrao) econ = padrao - efetivo; }
@@ -15151,7 +15164,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     // retrabalho
     var rev = k.rev || [], revEsc = rev.filter(function(r){ return r.motivo === 'escopo'; }).length;
     var pausa = (k.cli || []).find(function(x){ return !x.fim; }) || null;
-    return {p:p, pr:pr, h:h, total:dias(total), cli:dias(cliMs), org:dias(orgMs), liq:dias(liq), aging:aging, sla:sla, docFinal:docFinal, dataProt:dataProt,
+    return {p:p, pr:pr, h:h, total:dias(total), cli:dias(cliMs), org:dias(orgMs), liq:dias(liq), aging:aging, sla:sla, docFinal:docFinal, dataProt:dataProt, slaVal:slaVal, slaExec:slaExec, docIni:docIni, docT:docT,
       padrao:padrao, efetivo:efetivo, econ:econ, notas:notas.length, resp:resp, ok1:ok1, horas:horas, custo:custo, fee:fee, consumo:consumo, rev:rev.length, revEsc:revEsc, pausa:pausa};
   }
 
@@ -15185,11 +15198,14 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     var comFee = cs.filter(function(c){ return c.fee && c.horas; }), custoT = comFee.reduce(function(a, c){ return a + c.custo; }, 0), feeT = comFee.reduce(function(a, c){ return a + c.fee; }, 0);
     var consumo = feeT && custoT ? custoT * 100 / feeT : null, prejuizo = comFee.filter(function(c){ return c.consumo !== null && c.consumo > 100; }).length;
     var revT = cs.reduce(function(a, c){ return a + c.rev; }, 0), revE = cs.reduce(function(a, c){ return a + c.revEsc; }, 0), taxaRet = revT ? revE * 100 / revT : null;
-    var analistas = +C('analistas', 0) || USERS.length || 1, wip = abertos.length / analistas, wipMax = +C('wipMax', 6);
+    var analistas = nAnalistas(), wip = abertos.length / analistas, wipMax = +C('wipMax', 6);
     // 2. Valor
     var econs = cs.filter(function(c){ return c.econ !== null; }), econM = media(econs.map(function(c){ return c.econ; })), econT = econs.reduce(function(a, c){ return a + c.econ; }, 0);
     var respT = cs.reduce(function(a, c){ return a + c.resp; }, 0), ok1T = cs.reduce(function(a, c){ return a + c.ok1; }, 0), taxa1 = respT ? ok1T * 100 / respT : null;
     var slas = cs.filter(function(c){ return c.sla !== null; }), slaM = media(slas.map(function(c){ return c.sla; })), slaMeta = +C('slaMeta', 5);
+    var valM = media(slas.filter(function(c){ return c.slaVal !== null; }).map(function(c){ return c.slaVal; })), exeM = media(slas.filter(function(c){ return c.slaExec !== null; }).map(function(c){ return c.slaExec; }));
+    var docs = cs.filter(function(c){ return c.docT !== null; }), docM = media(docs.map(function(c){ return c.docT; }));
+    var emDoc = abertos.filter(function(p){ return p.status === 'levdoc'; }).length;
     // 3. Responsabilidades
     var cliM = media(cs.map(function(c){ return c.cli; })), orgM = media(cs.map(function(c){ return c.org; })), liqM = media(cs.map(function(c){ return c.liq; })), totM = media(cs.map(function(c){ return c.total; }));
     var parados = cs.filter(function(c){ return c.aging !== null; }), agAlerta = +C('agingAlerta', 15), agAlto = parados.filter(function(c){ return c.aging >= agAlerta; }).length;
@@ -15202,13 +15218,14 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
         return tabela(['Responsável', 'Processos ativos', 'Situação'], Object.keys(porR).sort(function(a, b){ return porR[b] - porR[a]; }).map(function(r){ return '<tr><td><span class="kp-pp">' + av(r, true, true) + esc(U[r] ? U[r].nome : r) + '</span></td><td>' + porR[r] + '</td><td><span class="kp-nv ' + (porR[r] > wipMax ? 'ruim' : porR[r] === wipMax ? 'aten' : 'bom') + '">' + (porR[r] > wipMax ? 'sobrecarregado' : porR[r] === wipMax ? 'no limite' : 'com capacidade') + '</span></td></tr>'; })); }
       if(id === 'econ') return tabela(['Processo', 'Prazo padrão do órgão', 'Tempo efetivo', 'Economizado'], cs.filter(function(c){ return c.efetivo !== null; }).map(function(c){ return '<tr>' + pcell(c) + '<td>' + (c.padrao ? fmtDias(c.padrao) : '<span class="kp-tag">definir em Configurar</span>') + '</td><td>' + fmtDias(c.efetivo) + '</td><td>' + (c.econ !== null ? '<b class="' + (c.econ >= 0 ? 'kp-pos' : 'kp-neg') + '">' + fmtDias(Math.abs(c.econ)) + (c.econ >= 0 ? ' a menos' : ' a mais') + '</b>' : '—') + '</td></tr>'; }));
       if(id === 'com') return tabela(['Processo', 'Notas/notificações', 'Respondidas', 'Resolvidas no 1º retorno', 'Taxa'], cs.filter(function(c){ return c.notas; }).map(function(c){ return '<tr>' + pcell(c) + '<td>' + c.notas + '</td><td>' + c.resp + '</td><td>' + c.ok1 + '</td><td>' + pct(c.resp ? c.ok1 * 100 / c.resp : null) + '</td></tr>'; }));
-      if(id === 'sla') return tabela(['Processo', 'Documentação final', 'Protocolo', 'SLA'], slas.map(function(c){ return '<tr>' + pcell(c) + '<td>' + fmtD(isoOf(new Date(c.docFinal))) + '</td><td>' + fmtD(isoOf(new Date(c.dataProt))) + '</td><td><span class="kp-nv ' + nivel(c.sla, slaMeta, slaMeta * 2, true) + '">' + fmtDias(c.sla) + '</span></td></tr>'; }));
+      if(id === 'doc') return tabela(['Processo', 'Entrou em Documentação', 'Documentação apta', 'Tempo'], docs.sort(function(a, b){ return b.docT - a.docT; }).map(function(c){ return '<tr>' + pcell(c) + '<td>' + fmtD(isoOf(new Date(c.docIni))) + '</td><td>' + fmtD(isoOf(new Date(c.docFinal || c.docIni))) + '</td><td><b>' + fmtDias(c.docT) + '</b></td></tr>'; }));
+      if(id === 'sla') return tabela(['Processo', 'Documentação apta', 'Aguardando validação', 'Validado até protocolar', 'Protocolo', 'SLA'], slas.map(function(c){ return '<tr>' + pcell(c) + '<td>' + fmtD(isoOf(new Date(c.docFinal))) + '</td><td>' + fmtDias(c.slaVal) + '</td><td>' + fmtDias(c.slaExec) + '</td><td>' + fmtD(isoOf(new Date(c.dataProt))) + '</td><td><span class="kp-nv ' + nivel(c.sla, slaMeta, slaMeta * 2, true) + '">' + fmtDias(c.sla) + '</span></td></tr>'; }));
       if(id === 'cli') return tabela(['Processo', 'Fila do cliente', 'Situação'], cs.filter(function(c){ return c.cli > 0 || c.pausa; }).sort(function(a, b){ return b.cli - a.cli; }).map(function(c){ return '<tr>' + pcell(c) + '<td>' + fmtDias(c.cli) + '</td><td>' + (c.pausa ? '<span class="kp-nv aten">aguardando ' + esc((MOT_CLI.find(function(m){ return m[0] === c.pausa.motivo; }) || ['', 'cliente'])[1].toLowerCase()) + ' desde ' + fmtD(c.pausa.ini.slice(0, 10)) + '</span>' : 'entregue') + '</td></tr>'; }));
       if(id === 'org') return tabela(['Processo', 'Fila do órgão', 'Parado há (aging)', 'Órgão'], cs.filter(function(c){ return c.org > 0 || c.aging !== null; }).sort(function(a, b){ return (b.aging || -1) - (a.aging || -1) || b.org - a.org; }).map(function(c){ return '<tr>' + pcell(c) + '<td>' + fmtDias(c.org) + '</td><td>' + (c.aging !== null ? '<span class="kp-nv ' + nivel(c.aging, agAlerta / 2, agAlerta, true) + '">' + fmtDias(c.aging) + '</span>' : '—') + '</td><td>' + esc(c.p.orgao || '—') + '</td></tr>'; }));
       if(id === 'liq') return tabela(['Processo', 'Tempo total', 'Fila do cliente', 'Fila do órgão', 'Tempo líquido'], cs.map(function(c){ return '<tr>' + pcell(c) + '<td>' + fmtDias(c.total) + '</td><td>' + fmtDias(c.cli) + '</td><td>' + fmtDias(c.org) + '</td><td><b>' + fmtDias(c.liq) + '</b></td></tr>'; }));
       return '';
     };
-    var sec = function(n, tit, sub, cards, ids){ return '<section class="kp-sec"><div class="kp-sh"><span class="kp-num">' + n + '</span><div><h2>' + tit + '</h2><p>' + sub + '</p></div></div><div class="kp-grid">' + cards + '</div>' + ids.map(det).join('') + '</section>'; };
+    var sec = function(n, tit, sub, cards, ids){ return '<section class="kp-sec"><div class="kp-sh"><span class="kp-num">' + n + '</span><div><h2>' + tit + '</h2><p>' + sub + '</p></div></div><div class="kp-grid' + (ids.length === 4 ? ' kp-g4' : '') + '">' + cards + '</div>' + ids.map(det).join('') + '</section>'; };
     var servs = {}; (S.procs || []).forEach(function(p){ if(p.modelo) servs[p.modelo] = p.servico || (MODELOS[p.modelo] || {}).nome || p.modelo; });
     $('#view').innerHTML = '<div class="pagehead"><div><h1>Indicadores</h1><p>KPIs da consultoria: rentabilidade, valor entregue ao cliente e defesa de prazos.</p></div><span class="spacer"></span><button class="btn" data-kpcfg>' + I.cfg + ' Configurar</button></div>'
       + '<div class="kp-fil"><label class="cg-sel">Período<select data-kpper>' + [['90', 'Últimos 90 dias'], ['180', 'Últimos 6 meses'], ['365', 'Últimos 12 meses'], ['tudo', 'Desde o início']].map(function(o){ return '<option value="' + o[0] + '" ' + (u.per === o[0] ? 'selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'
@@ -15223,11 +15240,12 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       + sec(2, 'Transparência e valor para o cliente', 'Números para os relatórios de status: agilidade e precisão técnica.',
           card('econ', {hl:econM !== null, t:'Tempo economizado vs. prazo padrão', v:econM !== null ? fmtDias(econM) : '—', vs:econM !== null ? ' em média' : '', sub:econs.length ? fmtDias(econT) + ' economizados em ' + econs.length + ' processo' + (econs.length === 1 ? '' : 's') + ' concluído' + (econs.length === 1 ? '' : 's') : 'Defina o prazo padrão de cada órgão em Configurar.', f:'Média histórica de tempo do órgão − tempo efetivo alcançado (protocolo → finalização)', nv:econM === null ? '' : econM > 0 ? 'bom' : econM < 0 ? 'ruim' : 'aten'})
         + card('com', {t:'Resolução no primeiro comunique-se', v:pct(taxa1), sub:respT ? ok1T + ' de ' + respT + ' notas respondidas sem nova exigência' : 'Nenhuma nota devolutiva respondida no período.', f:'(Exigências resolvidas no primeiro retorno ÷ total de notas devolutivas) × 100', nv:nivel(taxa1, 80, 50)})
-        + card('sla', {t:'SLA de protocolo inicial', v:slaM !== null ? fmtDias(slaM) : '—', vs:slaM !== null ? ' em média' : '', sub:slas.length ? slas.length + ' protocolo' + (slas.length === 1 ? '' : 's') + ' | meta ' + fmtDias(slaMeta) : 'Sem protocolos no período.', f:'Dias entre o recebimento da documentação final e a data do protocolo', nv:nivel(slaM, slaMeta, slaMeta * 2, true)}), ['econ', 'com', 'sla'])
+        + card('sla', {t:'SLA de protocolo inicial', v:slaM !== null ? fmtDias(slaM) : '—', vs:slaM !== null ? ' em média' : '', sub:slas.length ? slas.length + ' protocolo' + (slas.length === 1 ? '' : 's') + ' | meta ' + fmtDias(slaMeta) + (valM !== null || exeM !== null ? '<br>' + fmtDias(valM) + ' aguardando validação | ' + fmtDias(exeM) + ' validado até protocolar' : '') : 'Sem protocolos no período.', f:'Dias entre a documentação ficar apta (status Protocolo) e o protocolo no órgão (status Análise)', nv:nivel(slaM, slaMeta, slaMeta * 2, true)}), ['econ', 'com', 'sla'])
       + sec(3, 'Gestão de responsabilidades (defesa de prazos)', 'Separa o tempo de cada um para isolar gargalos e proteger a consultoria de atrasos de terceiros.',
-          card('cli', {t:'Tempo na fila do cliente', v:fmtDias(cliM), vs:cliM !== null ? ' por processo' : '', sub:aguardandoCli ? aguardandoCli + ' processo' + (aguardandoCli === 1 ? '' : 's') + ' aguardando o cliente agora' : 'Nenhum processo aguardando o cliente agora.', f:'Soma dos dias aguardando cliente (taxas, procurações, ajustes, assinaturas)', nv:''})
+          card('doc', {t:'Tempo de levantamento de documentação', v:fmtDias(docM), vs:docM !== null ? ' em média' : '', sub:(docs.length ? docs.length + ' processo' + (docs.length === 1 ? '' : 's') + ' medido' + (docs.length === 1 ? '' : 's') : 'Nenhum processo passou de Documentação para Protocolo no período.') + (emDoc ? ' | ' + emDoc + ' em Documentação agora' : ''), f:'Dias entre entrar em Documentação e a documentação ficar apta (status Protocolo)', nv:''})
+        + card('cli', {t:'Tempo na fila do cliente', v:fmtDias(cliM), vs:cliM !== null ? ' por processo' : '', sub:aguardandoCli ? aguardandoCli + ' processo' + (aguardandoCli === 1 ? '' : 's') + ' aguardando o cliente agora' : 'Nenhum processo aguardando o cliente agora.', f:'Soma dos dias aguardando cliente (taxas, procurações, ajustes, assinaturas)', nv:''})
         + card('org', {t:'Tempo na fila do órgão (aging)', v:fmtDias(orgM), vs:orgM !== null ? ' por processo' : '', sub:parados.length ? parados.length + ' no órgão agora' + (agAlto ? ' | <b class="kp-neg">' + agAlto + ' parado' + (agAlto === 1 ? '' : 's') + ' há ' + agAlerta + '+ dias</b>' : '') : 'Nenhum processo em análise no órgão agora.', f:'Dias em Análise / Notificação devolvida sem movimentação do órgão', nv:agAlto ? 'ruim' : ''})
-        + card('liq', {hl:liqM !== null, t:'Tempo líquido da consultoria', v:fmtDias(liqM), vs:liqM !== null ? ' por processo' : '', sub:totM !== null ? 'de ' + fmtDias(totM) + ' no total, em média' : '—', f:'Tempo total − (fila do cliente + fila do órgão)', nv:''}), ['cli', 'org', 'liq']);
+        + card('liq', {hl:liqM !== null, t:'Tempo líquido da consultoria', v:fmtDias(liqM), vs:liqM !== null ? ' por processo' : '', sub:totM !== null ? 'de ' + fmtDias(totM) + ' no total, em média' : '—', f:'Tempo total − (fila do cliente + fila do órgão)', nv:''}), ['doc', 'cli', 'org', 'liq']);
     var c = document.getElementById('crumbNow'); if(c) c.textContent = 'Indicadores';
   }
 
@@ -15251,7 +15269,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       + tile('Fila do cliente', fmtDias(c.cli), c.pausa ? 'aguardando agora' : '', c.pausa ? 'aten' : '')
       + tile('Fila do órgão', fmtDias(c.org), c.aging !== null ? 'parado há ' + fmtDias(c.aging) : '', c.aging !== null && c.aging >= agAlerta ? 'neg' : '')
       + tile('Tempo líquido', fmtDias(c.liq), 'sob controle da consultoria')
-      + tile('SLA de protocolo', fmtDias(c.sla), c.sla !== null ? 'meta ' + fmtDias(slaMeta) : 'sem protocolo ainda', c.sla !== null && c.sla > slaMeta ? 'neg' : '')
+      + tile('Levantamento de documentação', fmtDias(c.docT), c.docT !== null ? 'até a documentação ficar apta' : 'ainda não foi para Protocolo')
+      + tile('SLA de protocolo', fmtDias(c.sla), c.sla !== null ? 'meta ' + fmtDias(slaMeta) + (c.slaVal !== null ? ' | ' + fmtDias(c.slaVal) + ' na validação' : '') : 'sem protocolo ainda', c.sla !== null && c.sla > slaMeta ? 'neg' : '')
       + tile('Tempo economizado', c.econ !== null ? fmtDias(Math.abs(c.econ)) + (c.econ >= 0 ? ' a menos' : ' a mais') : '—', c.padrao ? 'padrão do órgão ' + fmtDias(c.padrao) : 'defina o prazo padrão em Indicadores › Configurar', c.econ !== null ? (c.econ >= 0 ? 'pos' : 'neg') : '')
       + tile('Primeiro comunique-se', c.resp ? pct(c.ok1 * 100 / c.resp) : '—', c.notas ? c.ok1 + ' de ' + c.resp + ' respondidas sem nova exigência' : 'nenhuma nota')
       + tile('Horas vs. fee', c.consumo !== null ? pct(c.consumo) : c.horas ? c.horas.toFixed(1).replace('.', ',') + ' h' : '—', c.fee ? brl(c.custo) + ' de ' + brl(c.fee) : 'sem valor na proposta', c.consumo !== null && c.consumo > 100 ? 'neg' : '')
@@ -15267,7 +15286,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       + ((k.rev || []).length ? '<div class="kp-lista">' + k.rev.slice().reverse().map(function(r){ return '<div class="kp-li"><span class="kp-nv ' + (r.motivo === 'escopo' ? 'ruim' : '') + '">' + esc((MOT_REV.find(function(m){ return m[0] === r.motivo; }) || ['', r.motivo])[1]) + '</span><span>' + esc(r.obs || '') + '</span><span class="kp-sub2">' + fmtD(r.em.slice(0, 10)) + ' | ' + esc(first(r.por)) + '</span><button class="cg-mini" data-kprevdel="' + r.id + '" aria-label="Excluir revisão" title="Excluir">✕</button></div>'; }).join('') + '</div>' : '') + '</div>'
       ) + (modo === 'clirev' ? '' : ''
       + '<div class="sect"><h3>Datas do SLA</h3><p class="kp-hint">Preenchidas sozinhas pelo status (entrada em Protocolo e em Análise). Ajuste se a data real for outra.</p><div class="fields" style="margin:0">'
-      + '<label class="f">Documentação final recebida em<input type="date" data-kpdata="docFinal" value="' + (k.docFinal || (c.docFinal ? isoOf(new Date(c.docFinal)) : '')) + '"></label>'
+      + '<label class="f">Documentação apta em<input type="date" data-kpdata="docFinal" value="' + (k.docFinal || (c.docFinal ? isoOf(new Date(c.docFinal)) : '')) + '"></label>'
       + '<label class="f">Data do protocolo<input type="date" data-kpdata="dataProt" value="' + (k.dataProt || (c.dataProt ? isoOf(new Date(c.dataProt)) : '')) + '"></label></div></div>'
       ) + '</div>';
   }
@@ -15288,7 +15307,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     ov = document.createElement('div'); ov.className = 'cg-ov';
     ov.innerHTML = '<div class="cg-dlg kp-cfg" role="dialog" aria-modal="true" aria-label="Configurar indicadores" tabindex="-1"><div class="cg-dh"><div><div class="cg-eyebrow">Indicadores</div><h2>Configurar</h2></div><button class="x" data-kpx aria-label="Fechar">✕</button></div>'
       + '<div class="cg-row3"><label class="f">Custo da hora interna (R$)<input data-kpc="custoHora" inputmode="decimal" value="' + (c.custoHora || '') + '" placeholder="Ex.: 120"></label>'
-      + '<label class="f">Número de analistas<input data-kpc="analistas" inputmode="numeric" value="' + (c.analistas || '') + '" placeholder="' + USERS.length + ' (equipe)"></label>'
+      + '<label class="f">Número de analistas (' + esc(espNome(espK())) + ')<input data-kpan inputmode="numeric" value="' + (((c.analistasEsp || {})[espK()]) || '') + '" placeholder="' + (+c.analistas || USERS.length) + ' (equipe)"></label>'
       + '<label class="f">WIP máximo por analista<input data-kpc="wipMax" inputmode="numeric" value="' + (c.wipMax || '') + '" placeholder="6"></label></div>'
       + '<div class="cg-row3"><label class="f">Meta do SLA de protocolo (dias)<input data-kpc="slaMeta" inputmode="numeric" value="' + (c.slaMeta || '') + '" placeholder="5"></label>'
       + '<label class="f">Alerta de parado no órgão (dias)<input data-kpc="agingAlerta" inputmode="numeric" value="' + (c.agingAlerta || '') + '" placeholder="15"></label><span></span></div>'
@@ -15313,6 +15332,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       e.stopPropagation();
       if(tg === ov || tg.closest('[data-kpx]')){ fecharCfg(); return; }
       if(tg.closest('[data-kpcsave]')){ var c = Object.assign({}, cfg()); ov.querySelectorAll('[data-kpc]').forEach(function(i){ c[i.dataset.kpc] = num(i.value); });
+        var an = ov.querySelector('[data-kpan]'); if(an){ c.analistasEsp = Object.assign({}, c.analistasEsp || {}); var nv = num(an.value); if(nv) c.analistasEsp[espK()] = nv; else delete c.analistasEsp[espK()]; }
         c.prazoPadrao = {}; ov.querySelectorAll('[data-kppp]').forEach(function(i){ var v = num(i.value); if(v !== '') c.prazoPadrao[i.dataset.kppp] = v; });
         S.cfg.kpi = c; fecharCfg(); save(); render(); toast('Indicadores configurados'); return; }
       return;
