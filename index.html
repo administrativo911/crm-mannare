@@ -6622,7 +6622,7 @@ function render(){
   const openP = S.procs.filter(isOpen).length;
   const lateP = S.procs.filter(p => isOpen(p) && procAtraso(p) > 0).length; /* UX-T5: vermelho só quando há atraso */
   $('#nProc').innerHTML = lateP ? `<span class="n red" title="${lateP} atrasado(s) de ${openP} em andamento">${lateP}</span>` : openP ? `<span class="n">${openP}</span>` : '';
-  const mine = myItems().filter(i => !i.feito).length + mineExtras().length;
+  const mine = myItems().filter(i => !i.feito).length + mineExtras().length + revisoesDe(me).filter(r => !/^rl\|/.test(r.ref)).length;   /* UX-D51 */
   const lateM = myItems().filter(i => !i.feito && i.prazo && diffDays(i.prazo) < 0).length;
   $('#nMine').innerHTML = lateM ? `<span class="n red" title="${lateM} atrasada(s) de ${mine} em aberto">${lateM}</span>` : mine ? `<span class="n">${mine}</span>` : '';
   { const la = (S.lics || []).filter(l => ['vencida', 'fora', 'renovar'].includes(licInfo(l).st)).length + semLicenca().length;
@@ -10813,8 +10813,8 @@ function entregasHtml(items){
    e o que espera você (aprovações e comentários atribuídos, os mesmos do quadro de comentários). */
 function pnHoje(){
   const pa = S.procs.filter(p => procAtraso(p) > 0).sort((a, b) => procAtraso(b) - procAtraso(a));
-  const its = minhaSemanaItens(), at = its.filter(i => i.prazo && diffDays(i.prazo) < 0).sort((a, b) => a.prazo.localeCompare(b.prazo)), hj = its.filter(i => i.prazo === TODAY);
-  return {pa, at, hj, ap:minhasAprovacoes(), cs:comsAtribuidos(me)};
+  const rv = revisoesDe(me), its = minhaSemanaItens().concat(rv.filter(r => r.prazo).map(r => ({k:'revisao', titulo:r.titulo, prazo:r.prazo}))), at = its.filter(i => i.prazo && diffDays(i.prazo) < 0).sort((a, b) => a.prazo.localeCompare(b.prazo)), hj = its.filter(i => i.prazo === TODAY);
+  return {pa, at, hj, ap:minhasAprovacoes().concat(rv.filter(r => /^pv\|/.test(r.ref))), cs:comsAtribuidos(me)};   /* UX-D51: validar protocolo espera você */
 }
 const pnPl = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
 function dashSub(){ /* UX-T5: só a data; os números ficam no quadro Hoje logo abaixo */
@@ -11293,6 +11293,15 @@ function procMudarStatus(p, v, doQuadro){
   }
   aplicar();
 }
+function protTarefa(p, v){   /* UX-D52: tarefa de protocolar para quem pediu a validação; conclui sozinha quando o processo vai para Análise */
+  const quem = v.pedidoPor || p.resp; if(!quem) return null; p.tarefas = p.tarefas || [];
+  const aberta = p.tarefas.find(t => t.protVal && t.status !== 'concluida'); if(aberta) return aberta;
+  const tk = mkTask('Realizar protocolo', [], {resp:[quem], prazo:addDays(TODAY, 1), protVal:true,
+    desc:`Documentação validada por ${U[me] ? U[me].nome : me} em ${fmtD(TODAY)}. Depois de protocolar, mude o processo para Análise: esta tarefa conclui sozinha.`});
+  p.tarefas.push(tk); logP(p, `criou a tarefa “Realizar protocolo” para ${first(quem)}`); return tk; }
+function protConcluir(p){ let n = 0; (p.tarefas || []).forEach(t => { if(t.protVal && t.status !== 'concluida'){ if(t.status === 'andamento' && typeof stopTimers === 'function') stopTimers(t, 'parou o cronômetro: processo protocolado');
+  t.status = 'concluida'; (t.log = t.log || []).unshift({em:nowISO(), por:me, txt:'concluiu a tarefa: o processo foi protocolado (status Análise)'}); n++; } }); return n; }
+afterStatus = (function(base){ return function(p, old){ const r = base.apply(this, arguments); try{ if(p && p.status === 'analise' && protConcluir(p)){ save(); render(); } }catch(_){} return r; }; })(afterStatus);
 function valProtHtml(p){
   const v = p.valProt; if(!v) return '';
   if(v.st === 'pendente') return `<div class="aprovbox pend" style="margin-bottom:14px"><div style="flex:1"><b>Protocolo aguardando validação de ${esc(U[v.por] ? U[v.por].nome : v.por)}${v.ate ? ' até ' + fmtD(v.ate) : ''}</b><div class="sub">pedido por ${esc(first(v.pedidoPor))} ${fmtWhen(v.em)}</div></div>
@@ -11304,7 +11313,8 @@ function valProtHtml(p){
 document.addEventListener('click', e => {
   const tg = e.target; if(!tg.closest || !tg.closest('#drawer') || !ui.drawer || ui.drawer.kind !== 'proc') return;
   const p = procById(ui.drawer.id); if(!p || !p.valProt) return; const v = p.valProt;
-  if(tg.closest('[data-vpok]')){ e.stopPropagation(); if(me !== v.por) return; Object.assign(v, {st:'ok', validou:me, okEm:nowISO()}); logP(p, 'validou a documentação para protocolo'); notify(v.pedidoPor, `validou ${esc(pcod(p))}. Já pode protocolar.`, p.id, null); if(p.resp !== v.pedidoPor) notify(p.resp, `validou ${esc(pcod(p))}. Já pode protocolar.`, p.id, null); save(); render(); toast('Protocolo validado'); return; }
+  if(tg.closest('[data-vpok]')){ e.stopPropagation(); if(me !== v.por) return; Object.assign(v, {st:'ok', validou:me, okEm:nowISO()}); logP(p, 'validou a documentação para protocolo'); const tk = protTarefa(p, v);
+    notify(v.pedidoPor, `validou ${esc(pcod(p))}. Já pode protocolar${tk ? ': a tarefa “Realizar protocolo” está nas suas tarefas' : ''}.`, p.id, tk ? tk.id : null); if(p.resp !== v.pedidoPor) notify(p.resp, `validou ${esc(pcod(p))}. Já pode protocolar.`, p.id, null); save(); render(); toast('Protocolo validado'); return; }
   if(tg.closest('[data-vpajuste]')){ e.stopPropagation(); const obs = prompt('O que precisa ajustar antes de protocolar?'); if(obs === null) return;
     Object.assign(v, {st:'ajustes', validou:me, okEm:nowISO(), obs:obs.trim()}); logP(p, `pediu ajustes antes do protocolo: ${obs}`); p.status = 'levdoc'; logP(p, 'voltou o processo para “Documentação”');
     notify(v.pedidoPor, `pediu ajustes antes de protocolar ${esc(pcod(p))}: ${esc(obs)}`, p.id, null); save(); render(); return; }
