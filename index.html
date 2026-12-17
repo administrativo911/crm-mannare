@@ -6736,9 +6736,13 @@ function procTipo(p){
   const t = String(p.servico || (MODELOS[p.modelo] || {}).nome || '').replace(/\s+/g, ' ').trim();
   return t.replace(/\s*[,-]?\s+(?:para|do|no|ao|referente ao)\s+(?:o\s+)?empreendimento\b.*$/i, '').trim() || t;
 }
+function procMatRot(p){   /* UX-D53: matrícula do processo no título (um processo por matrícula) */
+  const m = String(((p && p.imovel) || {}).matricula || '').trim(); if(!m || m.length > 48) return '';
+  const tipo = procTipo(p), dig = m.replace(/\D/g, ''); if(dig && tipo.replace(/\D/g, '').includes(dig)) return '';
+  return /^\d/.test(m) ? 'MT.\u00a0' + m : m; }
 function procTitulo(p, pr){
-  pr = pr || propById(p.propId) || p.prop || {};
-  return [String(p.protocolo || '').trim(), procTipo(p), pr.emp || (p.ovr || {}).emp || ''].filter(Boolean).join(' | ') || pcod(p);
+  pr = pr || propById(p.propId) || p.prop || {}; const mt = procMatRot(p);
+  return [String(p.protocolo || '').trim(), procTipo(p) + (mt ? ' (' + mt + ')' : ''), pr.emp || (p.ovr || {}).emp || ''].filter(Boolean).join(' | ') || pcod(p);
 }
 /* conteúdo do resumo (aberto ao passar o mouse / tocar no ícone ≡ do cartão); montado só quando abre */
 function procResumoPop(p){
