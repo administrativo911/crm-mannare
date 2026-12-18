@@ -5493,6 +5493,36 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.ea{border:1px solid var(--mu-border);border-radius:10px;background:var(--mu-surface);margin:0 0 16px;overflow:hidden}
+.ea-h{display:flex;align-items:center;padding:6px 8px;background:var(--mu-sunken,#F1F3F9)}
+.ea-tg{display:flex;align-items:center;gap:8px;flex:1;min-height:0;border:0;background:none;padding:4px;font:600 13px var(--font-sans);color:var(--mu-text);cursor:pointer;text-align:left}
+.ea-tg span{font-weight:500;color:var(--mu-text-3,#6B6E8F);font-size:12px}
+.ea-tg svg,.ea-chev svg{transition:transform .15s}
+.ea.fechada .ea-tg svg,.ea-chev.fech svg{transform:rotate(-90deg)}
+.ea-pai{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;font-size:12px;color:var(--mu-text-3,#6B6E8F);border-top:1px solid var(--mu-border-soft)}
+.ea-proc{display:inline-flex;align-items:center;gap:6px;min-height:0;border:0;background:none;padding:2px 4px;border-radius:6px;font:600 12px var(--font-sans);color:var(--mu-text);cursor:pointer;text-align:left}
+.ea-proc:hover{background:var(--mu-sunken,#F1F3F9);color:var(--mu-azul-text,#0000FF)}
+.ea-dot{width:10px;height:10px;border-radius:50%;flex:none;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 30%,var(--mu-surface))}
+.ea-arv,.ea-arv ul{list-style:none;margin:0;padding:0}
+.ea-arv{max-height:300px;overflow:auto;padding:2px 6px 6px;border-top:1px solid var(--mu-border-soft)}
+.ea-row{display:flex;align-items:center;gap:2px}
+.ea-chev{width:22px;height:22px;min-height:0;flex:none;display:grid;place-items:center;border:0;background:none;border-radius:5px;color:var(--mu-text-3,#6B6E8F);cursor:pointer;padding:0}
+.ea-chev:hover{background:var(--mu-sunken,#F1F3F9)}.ea-chev.vz{visibility:hidden}
+.ea-i{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:32px;border:0;background:none;border-radius:6px;padding:4px 8px;font:500 13px var(--font-sans);color:var(--mu-text);cursor:pointer;text-align:left}
+.ea-i span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ea-i em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;color:var(--mu-text-3,#6B6E8F)}
+.ea-i:hover{background:var(--mu-sunken,#F1F3F9)}
+.ea-arv li.cur>.ea-row .ea-t{background:color-mix(in srgb,var(--mu-azul,#0000FF) 9%,var(--mu-surface));font-weight:600}
+.ea-i.feito span{color:var(--mu-text-3,#6B6E8F);text-decoration:line-through}
+.ea-sub{padding-left:calc(8px + var(--n,1) * 18px);min-height:28px;font-size:12.5px}
+.ea-ck{width:12px;height:12px;flex:none;border:1.5px solid #A3A7BD;border-radius:3px}
+.ea-ck.on{background:#12B76A;border-color:#12B76A}
+.ea-add{display:block;width:100%;min-height:0;border:0;border-top:1px dashed var(--mu-border);background:none;padding:8px 12px;text-align:left;font:600 12.5px var(--font-sans);color:var(--mu-azul-text,#0000FF);cursor:pointer}
+.ea-add:hover{background:var(--mu-sunken,#F1F3F9)}
+.ea button:focus-visible{outline:2px solid var(--mu-azul,#0000FF);outline-offset:1px}
+@keyframes eaPisca{0%,100%{background:transparent}30%{background:color-mix(in srgb,#FDCA40 45%,transparent)}}
+.sb-r.ea-pisca{animation:eaPisca 1.6s ease}
+@media (prefers-reduced-motion:reduce){.ea-tg svg,.ea-chev svg{transition:none}.sb-r.ea-pisca{animation:none;outline:2px solid #FDCA40}}
 .cg-dlg.tcx-dlg{width:min(760px,100%)}
 .tcx-hint{margin:0;color:var(--mu-text-2);font-size:13px;line-height:1.5}
 .tcx-bar{display:flex;gap:10px;align-items:center}
@@ -6178,7 +6208,9 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const pad = n => String(n).padStart(2, '0');
 const isoOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-const TODAY = isoOf(new Date());
+let TODAY = isoOf(new Date());   /* UX-D60: atualiza na virada do dia (antes ficava preso ao dia em que a página abriu) */
+setInterval(() => { const t = isoOf(new Date()); if(t !== TODAY){ TODAY = t; try{ if(typeof DB !== 'undefined' && DB.ready) render(); }catch(_){} } }, 60000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState !== 'visible') return; const t = isoOf(new Date()); if(t !== TODAY){ TODAY = t; try{ if(typeof DB !== 'undefined' && DB.ready) render(); }catch(_){} } });
 const dIn = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoOf(d); };
 const tsIn = (days, h = 10) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, 15, 0, 0); return d.toISOString(); };
 const diffDays = iso => Math.round((new Date(iso + 'T12:00') - new Date(TODAY + 'T12:00')) / 864e5);
@@ -22371,6 +22403,51 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }, true);
 })();
 </script>
+<script id="mannare-estrutura-tarefa">
+/* UX-D60: estrutura em cascata na tarefa (como o painel de subtarefas do ClickUp): processo › tarefas › subtarefas.
+   Só leitura e navegação: clicar no processo volta para ele; clicar numa tarefa abre a tarefa; clicar numa subtarefa leva até ela. */
+(function(){
+  if(typeof S === 'undefined') return;
+  var LS = 'mannare.tkEstrutura';
+  var aberto = function(){ try{ return localStorage.getItem(LS) !== '0'; }catch(_){ return true; } };
+  var abre = {};   // tarefas expandidas no painel (além da atual)
+  var CHEV = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var PASTA = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>';
+  function subsHtml(p, t, pai, nivel){
+    var filhos = (t.subs || []).filter(function(s){ return (s.pai || '') === (pai || ''); });
+    return filhos.map(function(s){ return '<li><button type="button" class="ea-i ea-sub' + (s.feito ? ' feito' : '') + '" style="--n:' + nivel + '" data-eago="s|' + p.id + '|' + t.id + '|' + s.id + '" title="' + esc(s.titulo || '') + '"><i class="ea-ck' + (s.feito ? ' on' : '') + '" aria-hidden="true"></i><span>' + esc(s.titulo || 'Sem título') + '</span></button>'
+      + (nivel < 6 ? '<ul>' + subsHtml(p, t, s.id, nivel + 1) + '</ul>' : '') + '</li>'; }).join('');
+  }
+  function html(p, tAtual){
+    var pr = propById(p.propId) || p.prop || {}, st = (PS[p.status] || {}), nome = typeof procTitulo === 'function' ? procTitulo(p, pr) : pcod(p), ab = aberto();
+    var tarefas = (p.tarefas || []).map(function(t){ var cur = t.id === tAtual.id, nsub = (t.subs || []).length, ex = cur || abre[t.id], tsc = (TS[t.status] || {}).c || '#9A9DB0';
+      return '<li class="' + (cur ? 'cur' : '') + '"><div class="ea-row">' + (nsub ? '<button type="button" class="ea-chev' + (ex ? '' : ' fech') + '" data-eaexp="' + t.id + '" aria-label="' + (ex ? 'Recolher' : 'Mostrar') + ' subtarefas de ' + esc(t.titulo) + '" aria-expanded="' + !!ex + '">' + CHEV + '</button>' : '<span class="ea-chev vz"></span>')
+        + '<button type="button" class="ea-i ea-t' + (t.status === 'concluida' ? ' feito' : '') + '" data-eago="t|' + p.id + '|' + t.id + '"' + (cur ? ' aria-current="true"' : '') + ' title="' + esc(t.titulo || '') + '"><i class="ea-dot" style="--c:' + tsc + '" aria-hidden="true"></i><span>' + esc(t.titulo || 'Sem título') + '</span>' + (nsub ? '<em>' + (t.subs.filter(function(s){ return s.feito; }).length) + '/' + nsub + '</em>' : '') + '</button></div>'
+        + (nsub && ex ? '<ul class="ea-subs">' + subsHtml(p, t, '', 1) + '</ul>' : '') + '</li>'; }).join('');
+    return '<nav class="ea' + (ab ? '' : ' fechada') + '" aria-label="Estrutura do processo"><div class="ea-h"><button type="button" class="ea-tg" data-eatg aria-expanded="' + ab + '">' + CHEV + '<b>Estrutura</b><span>' + (p.tarefas || []).length + ' tarefa' + ((p.tarefas || []).length === 1 ? '' : 's') + '</span></button></div>'
+      + '<div class="ea-pai">Tarefa de <button type="button" class="ea-proc" data-eago="p|' + p.id + '" title="Voltar ao processo"><i class="ea-dot" style="--c:' + (st.c || '#9A9DB0') + '" aria-hidden="true"></i>' + esc(nome) + '</button></div>'
+      + (ab ? '<ul class="ea-arv">' + tarefas + '</ul><button type="button" class="ea-add" data-eanova="' + p.id + '">+ Adicionar tarefa</button>' : '') + '</nav>';
+  }
+  function monta(){
+    if(!ui.task) return; var p = procById(ui.task.procId), t = p && taskOf(p, ui.task.taskId), L = document.querySelector('#layer .mleft'); if(!t || !L) return;
+    var velho = L.querySelector(':scope > .ea'); if(velho) velho.remove();
+    L.insertAdjacentHTML('afterbegin', html(p, t));
+  }
+  if(typeof renderTask === 'function'){ var base = renderTask; window.renderTask = renderTask = function(){ var r = base.apply(this, arguments); try{ monta(); }catch(_){} return r; }; }
+  function irSub(sid){ var el = document.querySelector('#layer .sb-r[data-sub="' + sid + '"]'); if(!el) return; el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.remove('ea-pisca'); void el.offsetWidth; el.classList.add('ea-pisca'); }
+  document.addEventListener('click', function(e){ var tg = e.target; if(!tg.closest || !tg.closest('#layer .ea')) return; var el; e.stopPropagation();
+    if(tg.closest('[data-eatg]')){ try{ localStorage.setItem(LS, aberto() ? '0' : '1'); }catch(_){} monta(); return; }
+    if((el = tg.closest('[data-eaexp]'))){ var id = el.dataset.eaexp; if(ui.task && id === ui.task.taskId) return; abre[id] = !abre[id]; monta(); return; }
+    if((el = tg.closest('[data-eanova]'))){ var p0 = procById(el.dataset.eanova); if(!p0) return; var nome = prompt('Nome da nova tarefa:'); if(!nome || !nome.trim()) return;
+      var nt = mkTask(nome.trim(), [], {resp:[me]}); p0.tarefas.push(nt); logP(p0, 'criou a tarefa “' + nt.titulo + '”'); save(); render(); if(ui.drawer) renderDrawer(); openTask(p0.id, nt.id); return; }
+    if((el = tg.closest('[data-eago]'))){ var a = el.dataset.eago.split('|');
+      if(a[0] === 'p'){ var dr = ui.drawer && ui.drawer.kind === 'proc' && ui.drawer.id === a[1]; closeTask(); if(!dr) openDrawer('proc', a[1], 'tarefas'); else renderDrawer(); return; }
+      if(a[0] === 't'){ if(ui.task && ui.task.taskId === a[2]) { var m = document.querySelector('#layer .mleft'); if(m) m.scrollTo({top:0, behavior:'smooth'}); return; } openTask(a[1], a[2]); return; }
+      if(a[0] === 's'){ if(!(ui.task && ui.task.taskId === a[2])) openTask(a[1], a[2]); setTimeout(function(){ irSub(a[3]); }, 80); return; } }
+  }, true);
+})();
+</script>
+
 <script id="mannare-tabela-complexidade">
 /* UX-D57: tabela de complexidade (Indicadores › Desempenho). Referência para a equipe e preenchimento automático.
    Guardada em S.cfg.desempenho.tabela = [{id, grupo, nome, cx:'baixa'|'media'|'alta'}]. Sem tabela salva, vale a sugestão abaixo. */
