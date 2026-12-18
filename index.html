@@ -5494,7 +5494,11 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
 .mhead .mh-crumb{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:24px;color:var(--mu-text-2)}
-.sb-acts .sb-abrir{display:grid;place-items:center}
+.sb-r .sb-tb{grid-area:t;display:block;min-width:0;width:100%;min-height:0;border:1px solid transparent;border-radius:8px;background:none;padding:6px 7px;font:500 14px/1.4 var(--font-sans);color:var(--mu-text);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.sb-r .sb-tb:hover{color:var(--mu-azul-text,#0000FF);background:var(--mu-surface)}
+.sb-r .sb-tb:focus-visible{outline:2px solid var(--mu-azul,#0000FF);outline-offset:1px}
+.sb-r.done .sb-tb{color:var(--mu-text-3);text-decoration:line-through}
+.sb-r .sb-ob{grid-area:o;display:block;min-width:0;padding:0 8px 4px;font-size:12.5px;line-height:1.4;color:var(--mu-text-2);overflow-wrap:anywhere}
 .ckl{margin:16px 0 0;border:1px solid var(--mu-border);border-radius:10px;padding:10px 12px;background:var(--mu-surface)}
 .ckl-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}
 .ckl-h b{font-size:14px;color:var(--navy,var(--mu-text))}
@@ -22505,7 +22509,10 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }
   function autoAlt(L){ [].forEach.call(L.querySelectorAll('.sp-tit'), function(a){ a.style.height = 'auto'; a.style.height = a.scrollHeight + 'px'; }); }
   /* botão "abrir" e "+" sempre à mão na lista de subtarefas da tarefa */
-  if(typeof window.sbHtml === 'function'){ var sb = window.sbHtml; window.sbHtml = function(){ return sb.apply(this, arguments).replace(/<span class="sb-acts"><button type="button" class="sb-a sb-mais" data-sbadd="([^"]+)"/g, '<span class="sb-acts"><button type="button" class="sb-a sb-abrir" data-spopen="$1" title="Abrir subtarefa" aria-label="Abrir subtarefa">' + IC_ABRIR + '</button><button type="button" class="sb-a sb-mais" data-sbadd="$1"'); }; }
+  /* UX-D63: na lista, clicar no nome abre a subtarefa (como no ClickUp); o texto só é editado com ela aberta */
+  if(typeof window.sbHtml === 'function'){ var sb = window.sbHtml; window.sbHtml = function(){ return sb.apply(this, arguments)
+    .replace(/(data-sub="([^"]+)"[\s\S]*?)<textarea class="sb-t" rows="1" data-sf="titulo"[^>]*>([\s\S]*?)<\/textarea>/g, '$1<button type="button" class="sb-t sb-tb" data-spopen="$2" title="Abrir subtarefa">$3</button>')
+    .replace(/<textarea class="sb-o" rows="1" data-sf="obs"[^>]*>([\s\S]*?)<\/textarea>/g, function(m, o){ return o.trim() ? '<span class="sb-o sb-ob">' + o + '</span>' : ''; }); }; }
   if(typeof closeTask === 'function'){ var ct = closeTask; window.closeTask = closeTask = function(){ ui.spSub = null; return ct.apply(this, arguments); }; }
   if(typeof openTask === 'function'){ var ot = openTask; window.openTask = openTask = function(){ ui.spSub = null; return ot.apply(this, arguments); }; }
   var salva = function(){ var x = tarefa(); if(x && typeof sbCascata === 'function') sbCascata(x.t); save(); };
