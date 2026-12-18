@@ -5493,6 +5493,13 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.obs-l{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:100%;margin:8px 0 0;font-size:12.5px;color:var(--mu-text-2)}
+.obs-t{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--mu-sunken,#F1F3F9);font:600 12px/1 var(--font-sans);color:var(--mu-text-2)}
+.obs-n{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obs-btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;height:24px;min-height:0;padding:0 8px;border:0;border-radius:6px;background:none;font:600 12px/1 var(--font-sans);color:var(--mu-azul-text,#0000FF);cursor:pointer;margin-left:auto}
+.obs-btn:hover{background:var(--mu-sunken,#F1F3F9)}
+.obs-btn.sil{background:#FFF4D9;color:#6B4700}
+.obs-btn:focus-visible{outline:2px solid var(--mu-azul,#0000FF);outline-offset:1px}
 .mhead .mh-crumb{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:24px;color:var(--mu-text-2)}
 .sb-r .sb-tb{grid-area:t;display:block;min-width:0;width:100%;min-height:0;border:1px solid transparent;border-radius:8px;background:none;padding:6px 7px;font:500 14px/1.4 var(--font-sans);color:var(--mu-text);text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .sb-r .sb-tb:hover{color:var(--mu-azul-text,#0000FF);background:var(--mu-surface)}
@@ -22170,6 +22177,8 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   function participantes(p){
     var ids = [].concat(typeof people === 'function' ? people(p) : [p.resp], p.respExtra || []), out = [];
     ids.forEach(function(id){ (typeof membrosDe === 'function' ? membrosDe(id) : [id]).forEach(function(x){ x = String(x || '').toLowerCase(); if(x && x !== String(me).toLowerCase() && U[x] && !U[x].inativo && out.indexOf(x) < 0) out.push(x); }); });
+    /* UX-D64: observadores = todas as pessoas do espaço do processo (menos quem silenciou o processo) */
+    try{ if(typeof window.procObservadores === 'function') window.procObservadores(p).forEach(function(x){ if(x !== String(me).toLowerCase() && out.indexOf(x) < 0) out.push(x); }); }catch(_){}
     return out;
   }
   function procDaTarefa(t){ return (S.procs || []).find(function(p){ return (p.tarefas || []).indexOf(t) >= 0; }); }
@@ -22456,6 +22465,36 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }, true);
 })();
 </script>
+<script id="mannare-observadores">
+/* UX-D64: observadores do processo (como no ClickUp): todas as pessoas do espaço do processo recebem os avisos de atualização,
+   mesmo sem ser responsáveis. Cada pessoa pode silenciar um processo só para ela. Campo novo e opcional: p.silenciar = [e-mails]. */
+(function(){
+  if(typeof S === 'undefined') return;
+  var low = function(x){ return String(x || '').toLowerCase(); };
+  var ativo = function(x){ return (S.users || []).some(function(u){ return u.id === x && !u.inativo; }); };
+  function espaco(p){ try{ return window.cgEspaco && cgEspaco.espDe ? cgEspaco.espDe('processo', p) : (p.espaco || 'mannare'); }catch(_){ return p.espaco || 'mannare'; } }
+  function membros(p){ var esp = espaco(p), L = [];
+    try{ if(window.cgEspaco && cgEspaco.membros) L = cgEspaco.membros(esp); }catch(_){}
+    if(!L.length) L = (S.users || []).filter(function(u){ return !u.inativo; }).map(function(u){ return u.id; });
+    return L.map(low).filter(function(x, i, a){ return x && ativo(x) && a.indexOf(x) === i; }); }
+  /* quem observa e não silenciou */
+  window.procObservadores = function(p){ var sil = (p.silenciar || []).map(low); return membros(p).filter(function(x){ return sil.indexOf(x) < 0; }); };
+  function linha(p){
+    var todos = membros(p), sil = (p.silenciar || []).map(low), seg = todos.filter(function(x){ return sil.indexOf(x) < 0; }), euSil = sil.indexOf(low(me)) >= 0, esp = espaco(p), nomeEsp = '';
+    try{ nomeEsp = cgEspaco.espPorId(esp).nome || esp; }catch(_){ nomeEsp = esp; }
+    return '<div class="obs-l"><span class="obs-t">Observadores</span>' + (seg.length ? avs(seg) : '') + '<span class="obs-n">' + seg.length + ' pessoa' + (seg.length === 1 ? '' : 's') + ' do espaço ' + esc(nomeEsp) + ' recebe' + (seg.length === 1 ? '' : 'm') + ' as atualizações</span>'
+      + '<button type="button" class="obs-btn' + (euSil ? ' sil' : '') + '" data-obssil="' + p.id + '" aria-pressed="' + euSil + '">' + (euSil ? 'Voltar a seguir' : 'Silenciar para mim') + '</button></div>';
+  }
+  if(typeof renderDrawer === 'function'){ var base = renderDrawer; window.renderDrawer = renderDrawer = function(){ var r = base.apply(this, arguments);
+    try{ if(ui.drawer && ui.drawer.kind === 'proc'){ var p = procById(ui.drawer.id), d = document.querySelector('#drawer .pk-dica') || document.querySelector('#drawer .pk-facts'); if(p && d && !document.querySelector('#drawer .obs-l')) d.insertAdjacentHTML('afterend', linha(p)); } }catch(_){}
+    return r; }; }
+  document.addEventListener('click', function(e){ var el = e.target.closest && e.target.closest('#drawer [data-obssil]'); if(!el) return; e.stopPropagation();
+    var p = procById(el.dataset.obssil); if(!p) return; var sil = (p.silenciar || []).map(low), eu = low(me), i = sil.indexOf(eu);
+    if(i >= 0) sil.splice(i, 1); else sil.push(eu); p.silenciar = sil; save(); renderDrawer();
+    toast(i >= 0 ? 'Você volta a receber as atualizações deste processo' : 'Processo silenciado para você. Avisos diretos (menções e atribuições) continuam chegando'); }, true);
+})();
+</script>
+
 <script id="mannare-subtarefa-pagina">
 /* UX-D61: subtarefa com o mesmo padrão da tarefa (como no ClickUp): abre numa página própria dentro da janela da tarefa,
    com status, responsável, prazo, observação, checklist e subtarefas dentro dela (sem limite de níveis).
