@@ -5493,6 +5493,30 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.cg-dlg.tcx-dlg{width:min(760px,100%)}
+.tcx-hint{margin:0;color:var(--mu-text-2);font-size:13px;line-height:1.5}
+.tcx-bar{display:flex;gap:10px;align-items:center}
+.tcx-busca{position:relative;flex:1;display:flex;align-items:center}
+.tcx-busca svg{position:absolute;left:11px;color:var(--mu-text-3,#6B6E8F);pointer-events:none}
+.tcx-busca input{width:100%;padding-left:34px}
+.tcx-body{display:flex;flex-direction:column;gap:14px}
+.tcx-g{border:1px solid var(--mu-border);border-radius:10px;overflow:hidden}
+.tcx-gh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--mu-sunken,#F1F3F9)}
+.tcx-gh h3{margin:0;font-size:14px;font-weight:700}
+.tcx-gn{flex:1;min-height:0;border:1px solid transparent;border-radius:6px;background:none;padding:4px 6px;margin-left:-6px;font:700 14px var(--font-sans);color:var(--mu-text)}
+.tcx-gn:hover{border-color:var(--mu-border)}.tcx-gn:focus{border-color:var(--mu-azul,#0000FF);outline:0;background:var(--mu-surface)}
+.tcx-n{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--mu-surface);color:var(--mu-text-2);font:600 12px/1 var(--font-sans)}
+.tcx-rows{display:flex;flex-direction:column}
+.tcx-r{display:grid;grid-template-columns:minmax(0,1fr) 150px 32px;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--mu-border-soft)}
+.tcx-r.ro{grid-template-columns:minmax(0,1fr) auto;padding:9px 12px}
+.tcx-nm{font-size:13.5px}
+.tcx-in,.tcx-sel{min-height:0;height:34px;font-size:13.5px}
+.tcx-chip{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;font:600 12px/1 var(--font-sans);white-space:nowrap}
+.tcx-baixa{background:#EBEBFF;color:#3D3F99}.tcx-media{background:#DCDCFF;color:#0000B3}.tcx-alta{background:#0000FF;color:#fff}
+.tcx-add{display:block;width:100%;min-height:0;padding:9px 12px;border:0;border-top:1px dashed var(--mu-border);background:none;text-align:left;font:600 13px var(--font-sans);color:var(--mu-azul-text,#0000FF);cursor:pointer}
+.tcx-add:hover{background:var(--mu-sunken,#F1F3F9)}
+.tcx-add:focus-visible,.tcx-in:focus-visible,.tcx-sel:focus-visible{outline:2px solid var(--mu-azul,#0000FF);outline-offset:1px}
+@media (max-width:560px){.tcx-r{grid-template-columns:minmax(0,1fr) 32px}.tcx-sel{grid-column:1}.tcx-r .x{grid-row:1;grid-column:2}}
 .bv{position:relative;display:flex;align-items:center;width:100%;max-width:560px;min-width:0}
 .bv-ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);display:grid;place-items:center;color:var(--mu-text-3,#6B6E8F);pointer-events:none}
 .bv{--bv-pl:34px}
@@ -15390,7 +15414,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     }
     if(ui.view !== 'kpi' || !tg.closest('#view')) return;
     if((el = tg.closest('[data-kpdet]'))){ e.stopPropagation(); var u = kUI(); u.det = u.det === el.dataset.kpdet ? '' : el.dataset.kpdet; render(); var b = document.querySelector('[data-kpdet="' + el.dataset.kpdet + '"]'); if(b) b.focus(); return; }
-    if((el = tg.closest('[data-kpopen]'))){ e.stopPropagation(); ui.view = 'proc'; render(); openDrawer('proc', el.dataset.kpopen, 'kpis'); return; }
+    if((el = tg.closest('[data-kpopen]'))){ e.stopPropagation(); openDrawer('proc', el.dataset.kpopen, 'kpis'); return; }
   }, true);
   document.addEventListener('change', function(e){
     var tg = e.target; if(!tg.matches) return;
@@ -15743,8 +15767,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     if((el = tg.closest('[data-bilist]'))){ e.stopPropagation(); try{ bUI().lista = JSON.parse(el.dataset.bilist); }catch(_){} render(); var s = document.querySelector('#view .bi-lista'); if(s){ s.scrollIntoView({behavior:'smooth', block:'start'}); var b = s.querySelector('button'); if(b) b.focus({preventScroll:true}); } return; }
     if(tg.closest('[data-bilistx]')){ e.stopPropagation(); bUI().lista = null; render(); return; }
     if((el = tg.closest('[data-bidrill]'))){ e.stopPropagation(); bUI().drill = el.dataset.bidrill; render(); return; }
-    if((el = tg.closest('[data-biopen]'))){ e.stopPropagation(); ui.view = 'proc'; render(); openDrawer('proc', el.dataset.biopen); return; }
-    if((el = tg.closest('[data-bimat]'))){ e.stopPropagation(); ui.view = 'mat'; ui.mat = el.dataset.bimat; render(); if(typeof renderMat === 'function') renderMat(); return; }
+    if((el = tg.closest('[data-biopen]'))){ e.stopPropagation(); openDrawer('proc', el.dataset.biopen); return; }
+    if((el = tg.closest('[data-bimat]'))){ e.stopPropagation(); if(typeof openMat === 'function') openMat(el.dataset.bimat); else { ui.mat = el.dataset.bimat; renderMat(); } return; }
     if(tg.closest('[data-bicfg]')){ e.stopPropagation(); cfgModal(); return; }
     if(tg.closest('[data-bisugok]')){ e.stopPropagation(); sugModal(); return; }
   }, true);
@@ -22347,6 +22371,93 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }, true);
 })();
 </script>
+<script id="mannare-tabela-complexidade">
+/* UX-D57: tabela de complexidade (Indicadores › Desempenho). Referência para a equipe e preenchimento automático.
+   Guardada em S.cfg.desempenho.tabela = [{id, grupo, nome, cx:'baixa'|'media'|'alta'}]. Sem tabela salva, vale a sugestão abaixo. */
+(function(){
+  if(typeof S === 'undefined') return;
+  var REC = 'Atividades recorrentes', MAT = 'Material técnico';
+  var PADRAO = [
+    [REC, 'Parametrização do alvará', 'alta'], [REC, 'Parametrização | Projeto arquitetônico', 'alta'], [REC, 'Estudo de confinantes', 'alta'], [REC, 'Análise de viabilidade urbanística', 'alta'],
+    [REC, 'Ofício de resposta à notificação', 'media'], [REC, 'Levantamento da documentação', 'media'], [REC, 'Comparativo de áreas', 'media'], [REC, 'Comparativo de vagas', 'media'],
+    [REC, 'Montar processo para protocolo', 'media'], [REC, 'Montar protocolo', 'media'], [REC, 'Acompanhar análise e exigências', 'media'],
+    [REC, 'Reunião com cliente ou órgão', 'baixa'], [REC, 'Coletar documentação do cliente', 'baixa'], [REC, 'Parametrização | Cadastro SEUMA', 'baixa'], [REC, 'Parametrização | Protocolo', 'baixa'],
+    [REC, 'Protocolar no órgão', 'baixa'], [REC, 'Realizar protocolo', 'baixa'], [REC, 'Conferir protocolo', 'baixa'], [REC, 'Ofício', 'baixa'], [REC, 'Conferência da emissão final', 'baixa'],
+    [MAT, 'Retificação imobiliária', 'alta'], [MAT, 'Parecer fundiário', 'alta'], [MAT, 'Estudo de massa', 'alta'], [MAT, 'Remembramento', 'media'], [MAT, 'Desmembramento', 'media'],
+    [MAT, 'Retificação de ângulos e coordenadas', 'media'], [MAT, 'Memorial descritivo', 'media'], [MAT, 'Levantamento topográfico', 'media']
+  ].map(function(r, i){ return {id:'p' + i, grupo:r[0], nome:r[1], cx:r[2]}; });
+  var CXL = {baixa:'Baixa', media:'Média', alta:'Alta'}, CXK = ['baixa', 'media', 'alta'];
+  var dc = function(){ return (S.cfg && S.cfg.desempenho) || {}; };
+  var pts = function(k){ var p = dc().pesos || {}; return +p[k] || {baixa:1, media:2, alta:3}[k]; };
+  var tabela = function(){ var t = dc().tabela; return Array.isArray(t) ? t : PADRAO; };
+  var STOP = {DA:1, DE:1, DO:1, DAS:1, DOS:1, E:1, A:1, O:1, NO:1, NA:1, PARA:1, EM:1};
+  var nrm = function(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ').filter(function(w){ return w && !STOP[w]; }).join(' '); };
+  /* acha a atividade pelo nome: igual primeiro; depois a maior atividade contida no título */
+  function achar(txt, grupo){
+    var n = nrm(txt); if(!n) return null; var L = tabela().filter(function(r){ return r.nome && CXL[r.cx] && (!grupo || r.grupo === grupo); });
+    var eq = L.find(function(r){ return nrm(r.nome) === n; }); if(eq) return eq;
+    var c = L.filter(function(r){ var a = nrm(r.nome); return a.length >= 5 && (' ' + n + ' ').indexOf(' ' + a + ' ') >= 0; }).sort(function(a, b){ return nrm(b.nome).length - nrm(a.nome).length; });
+    return c[0] || null; }
+  window.cxDaTabela = achar;
+  /* preenche sozinho ao criar tarefa ou material (a diretoria pode trocar depois) */
+  if(typeof mkTask === 'function') mkTask = (function(base){ return function(titulo, subs, o){ var t = base.apply(this, arguments); try{ if(!t.complexidade){ var r = achar(t.titulo); if(r){ t.complexidade = r.cx; t.cxTabela = true; } } }catch(_){} return t; }; })(mkTask);
+  if(typeof mkMat === 'function') mkMat = (function(base){ return function(o){ var m = base.apply(this, arguments); try{ if(!m.complexidade){ var r = achar(m.tipo, MAT) || achar(m.titulo); if(r){ m.complexidade = r.cx; m.cxTabela = true; } } }catch(_){} return m; }; })(mkMat);
+
+  var ov = null, rasc = null, busca = '';
+  function fechar(){ if(ov){ ov.remove(); ov = null; } rasc = null; }
+  var chip = function(k){ return '<span class="tcx-chip tcx-' + k + '">' + CXL[k] + ' | ' + pts(k) + ' pt' + (pts(k) === 1 ? '' : 's') + '</span>'; };
+  function grupos(L){ var g = []; L.forEach(function(r){ if(g.indexOf(r.grupo) < 0) g.push(r.grupo); }); return g; }
+  function desenha(){
+    var pode = isSocio(), L = rasc || tabela(), q = nrm(busca), vis = function(r){ return !q || nrm(r.nome + ' ' + r.grupo).indexOf(q) >= 0; };
+    var corpo = grupos(L).map(function(g){ var rs = L.filter(function(r){ return r.grupo === g && vis(r); }); if(!rs.length && (q || !pode)) return '';
+      rs = rs.slice().sort(function(a, b){ return CXK.indexOf(b.cx) - CXK.indexOf(a.cx) || a.nome.localeCompare(b.nome, 'pt'); });
+      return '<section class="tcx-g"><div class="tcx-gh">' + (pode ? '<input class="tcx-gn" data-tcxg="' + esc(g) + '" value="' + esc(g) + '" aria-label="Nome do grupo">' : '<h3>' + esc(g) + '</h3>') + '<span class="tcx-n">' + rs.length + '</span></div>'
+        + '<div class="tcx-rows">' + rs.map(function(r){ return pode
+          ? '<div class="tcx-r"><input class="tcx-in" data-tcxn="' + r.id + '" value="' + esc(r.nome) + '" aria-label="Atividade"><select class="tcx-sel" data-tcxc="' + r.id + '" aria-label="Complexidade de ' + esc(r.nome) + '">' + CXK.map(function(k){ return '<option value="' + k + '"' + (r.cx === k ? ' selected' : '') + '>' + CXL[k] + ' (' + pts(k) + ')</option>'; }).join('') + '</select><button type="button" class="x" data-tcxdel="' + r.id + '" aria-label="Tirar ' + esc(r.nome) + '" title="Tirar">✕</button></div>'
+          : '<div class="tcx-r ro"><span class="tcx-nm">' + esc(r.nome) + '</span>' + chip(r.cx) + '</div>'; }).join('') + '</div>'
+        + (pode ? '<button type="button" class="tcx-add" data-tcxadd="' + esc(g) + '">+ Adicionar atividade</button>' : '') + '</section>'; }).join('');
+    var h = '<div class="cg-dlg tcx-dlg" role="dialog" aria-modal="true" aria-labelledby="tcxT" tabindex="-1"><div class="cg-dh"><div><div class="cg-eyebrow">Desempenho</div><h2 id="tcxT">Tabela de complexidade</h2></div><button class="x" data-tcxx aria-label="Fechar">✕</button></div>'
+      + '<p class="tcx-hint">Referência para saber quanto vale cada atividade. Ao criar uma tarefa ou um material com um destes nomes, o CRM já preenche a complexidade' + (pode ? '; dá para trocar no item.' : '. Só a diretoria altera.') + ' Pontos: Baixa ' + pts('baixa') + ' | Média ' + pts('media') + ' | Alta ' + pts('alta') + '.</p>'
+      + '<div class="tcx-bar"><span class="tcx-busca"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" data-tcxq value="' + esc(busca) + '" placeholder="Buscar atividade" aria-label="Buscar atividade"></span>'
+      + (pode ? '<button type="button" class="btn sm" data-tcxgrupo>+ Novo grupo</button>' : '') + '</div>'
+      + '<div class="tcx-body">' + (corpo || '<p class="tcx-hint">Nenhuma atividade encontrada.</p>') + '</div>'
+      + (pode ? '<div class="cg-df"><button type="button" class="btn sm ghost" data-tcxaplica title="Preenche a complexidade das tarefas e materiais em aberto que ainda estão sem">Preencher itens sem complexidade</button><span class="spacer"></span><button class="btn" data-tcxx>Cancelar</button><button class="btn primary" data-tcxsave>Salvar tabela</button></div>' : '<div class="cg-df"><button class="btn" data-tcxx>Fechar</button></div>')
+      + '</div>';
+    var foco = document.activeElement && ov && ov.contains(document.activeElement) ? {a:[].slice.call(document.activeElement.attributes).filter(function(x){ return /^data-tcx/.test(x.name); }).map(function(x){ return '[' + x.name + '="' + x.value + '"]'; })[0], s:document.activeElement.selectionStart} : null;
+    ov.innerHTML = h; if(foco && foco.a){ var f = ov.querySelector(foco.a); if(f){ f.focus(); try{ if(foco.s != null) f.setSelectionRange(foco.s, foco.s); }catch(_){} } }
+  }
+  function abrir(){ fechar(); rasc = isSocio() ? tabela().map(function(r){ return Object.assign({}, r); }) : null; busca = '';
+    ov = document.createElement('div'); ov.className = 'cg-ov'; document.body.appendChild(ov); desenha(); setTimeout(function(){ var q = ov && ov.querySelector('[data-tcxq]'); if(q) q.focus(); }, 30); }
+  window.tcxAbrir = abrir;
+  function aplicar(){ var n = 0, vai = function(o, txt, g){ if(o.complexidade) return; var r = achar(txt, g) || (g ? achar(o.titulo) : null); if(r){ o.complexidade = r.cx; o.cxTabela = true; n++; } };
+    (S.procs || []).forEach(function(p){ if(typeof isOpen === 'function' && !isOpen(p)) return; (p.tarefas || []).forEach(function(t){ if(t.status !== 'concluida') vai(t, t.titulo); }); });
+    (S.mats || []).forEach(function(m){ if(m.status !== 'entregue') vai(m, m.tipo, MAT); });
+    return n; }
+  if(typeof window.dsCabecalho === 'function') window.dsCabecalho = (function(base){ return function(){ return base.apply(this, arguments).replace('<div class="rb-hacts">', '<div class="rb-hacts"><button type="button" class="btn" data-tcxopen>Tabela de complexidade</button>'); }; })(window.dsCabecalho);
+  document.addEventListener('click', function(e){ var tg = e.target; if(!tg.closest) return; var el;
+    if(tg.closest('[data-tcxopen]')){ e.stopPropagation(); abrir(); return; }
+    if(!ov || !(tg === ov || tg.closest('.tcx-dlg'))) return; e.stopPropagation();
+    if(tg === ov || tg.closest('[data-tcxx]')){ fechar(); return; }
+    if(!isSocio()) return;
+    if((el = tg.closest('[data-tcxadd]'))){ var nv = {id:uid(), grupo:el.dataset.tcxadd, nome:'', cx:'media'}; rasc.push(nv); busca = ''; desenha(); var i = ov.querySelector('[data-tcxn="' + nv.id + '"]'); if(i) i.focus(); return; }
+    if((el = tg.closest('[data-tcxdel]'))){ rasc = rasc.filter(function(r){ return r.id !== el.dataset.tcxdel; }); desenha(); return; }
+    if(tg.closest('[data-tcxgrupo]')){ var g = prompt('Nome do grupo (ex.: Alvará de construção, Licenciamento ambiental):'); if(!g || !g.trim()) return; var nr = {id:uid(), grupo:g.trim(), nome:'', cx:'media'}; rasc.push(nr); desenha(); var j = ov.querySelector('[data-tcxn="' + nr.id + '"]'); if(j) j.focus(); return; }
+    if(tg.closest('[data-tcxsave]') || tg.closest('[data-tcxaplica]')){
+      var lim = rasc.filter(function(r){ return r.nome.trim(); }).map(function(r){ return {id:r.id, grupo:r.grupo, nome:r.nome.trim(), cx:CXL[r.cx] ? r.cx : 'media'}; });
+      S.cfg.desempenho = Object.assign({}, dc(), {tabela:lim}); rasc = lim.map(function(r){ return Object.assign({}, r); });
+      if(tg.closest('[data-tcxaplica]')){ var n = aplicar(); save(); render(); desenha(); toast(n ? n + ' ite' + (n === 1 ? 'm recebeu' : 'ns receberam') + ' a complexidade da tabela' : 'Nenhum item em aberto sem complexidade bate com a tabela'); return; }
+      save(); fechar(); render(); toast('Tabela de complexidade salva'); return; }
+  }, true);
+  document.addEventListener('input', function(e){ var t = e.target; if(!ov || !t.closest || !t.closest('.tcx-dlg')) return;
+    if(t.matches('[data-tcxq]')){ busca = t.value; desenha(); return; }
+    if(!rasc) return;
+    if(t.matches('[data-tcxn]')){ var r = rasc.find(function(x){ return x.id === t.dataset.tcxn; }); if(r) r.nome = t.value; return; }
+    if(t.matches('[data-tcxg]')){ var de = t.dataset.tcxg, para = t.value; rasc.forEach(function(x){ if(x.grupo === de) x.grupo = para; }); t.dataset.tcxg = para; ov.querySelectorAll('[data-tcxadd]').forEach(function(b){ if(b.dataset.tcxadd === de) b.dataset.tcxadd = para; }); return; } }, true);
+  document.addEventListener('change', function(e){ var t = e.target; if(!ov || !rasc || !t.matches || !t.matches('[data-tcxc]')) return; var r = rasc.find(function(x){ return x.id === t.dataset.tcxc; }); if(r) r.cx = t.value; }, true);
+  document.addEventListener('keydown', function(e){ if(ov && e.key === 'Escape'){ e.preventDefault(); fechar(); } }, true);
+})();
+</script>
+
 <script id="mannare-busca-vinculo">
 /* UX-D55: lupa para vincular processo e proposta no material técnico (campo de busca sobre o <select>, que continua sendo o que grava) */
 (function(){
