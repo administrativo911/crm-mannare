@@ -22465,6 +22465,37 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }, true);
 })();
 </script>
+<script id="mannare-aviso-pagamento">
+/* UX-D65: quando alguém lança uma conta a pagar ou registra o pagamento dela, os sócios do espaço são avisados (sino e celular).
+   BMM + Mannare: Bruno e Rafael. Mannare: Rafael e Luiz Gabriel. Dá para trocar em S.cfg.avisoPagamento = {espaço:[e-mails]}. */
+(function(){
+  if(typeof S === 'undefined' || typeof salvarFin !== 'function') return;
+  var PADRAO = {'bmm-mannare':['bruno', 'rafael.russo'], 'mannare':['rafael.russo', 'luiz.gabriel']};
+  function quem(esp){   /* UX-D65b: todos os sócios do espaço (papel "sócio" na equipe) + os nomes combinados para o espaço */
+    var cfg = (S.cfg && S.cfg.avisoPagamento) || {}, L = cfg[esp] || PADRAO[esp] || PADRAO.mannare;
+    var out = L.map(function(x){ x = String(x).toLowerCase(); if(x.indexOf('@') > 0) return x; var u = (S.users || []).find(function(u){ return u.id.split('@')[0] === x; }); return u ? u.id : ''; });
+    (S.equipe || []).forEach(function(r){ var es = Array.isArray(r.espacos) ? r.espacos : ['mannare']; if(r.papel === 'socio' && (es.indexOf(esp) >= 0 || es.indexOf('mannare') >= 0)) out.push(String(r.email || '').toLowerCase()); });
+    return out.filter(function(x, i, a){ return x && a.indexOf(x) === i && x.indexOf('administrativo@') !== 0 && (S.users || []).some(function(u){ return u.id === x && !u.inativo; }); });
+  }
+  function espaco(o){ var E = window.cgEspaco, e = '';
+    try{ if(E && o.propostaId) e = E.espDe('pagamento', o); }catch(_){}
+    e = e || o.espaco || o._espaco; if(!e){ try{ var a = E && E.ativo(); if(a && a !== 'todos') e = a; }catch(_){} }
+    return e || 'mannare'; }
+  function avisar(o, acao){
+    var v = typeof brl === 'function' && typeof numBR === 'function' ? brl(numBR(o.status === 'pago' && o.valorPago !== '' && o.valorPago != null ? o.valorPago : o.valor)) : String(o.valor || '');
+    var txt = acao + ' <b>' + esc(o.descricao || 'conta') + '</b> | ' + esc(v) + (o.status === 'pago' ? (o.dataPagamento ? ' em ' + fmtD(o.dataPagamento) : '') + (o.formaPagamento ? ' via ' + esc(o.formaPagamento) : '') : (o.vencimento ? ' | vence ' + fmtD(o.vencimento) : ''));
+    var n = 0; quem(espaco(o)).forEach(function(para){ var n0 = S.notifs.length; if(para === me) S.notifs.unshift({id:uid(), para:me, txt:'<b>' + esc(first(me)) + '</b> ' + txt, procId:null, taskId:null, em:nowISO(), lida:false}); else notify(para, txt, null, null); if(S.notifs.length > n0){ S.notifs[0].finId = o.id; S.notifs[0].finTipo = 'pag'; n++; } });
+    if(n) save();
+  }
+  salvarFin = (function(base){ return function(){
+    var k = typeof finEdit !== 'undefined' && finEdit ? finEdit.k : '', id = k && finEdit.o ? finEdit.o.id : '';
+    var ant = k === 'pag' ? (S.pags || []).find(function(x){ return x.id === id; }) : null, existia = !!ant, stAnt = ant ? ant.status : '';
+    var r = base.apply(this, arguments);
+    try{ if(k === 'pag'){ var o = (S.pags || []).find(function(x){ return x.id === id; });
+      if(o){ if(!existia) avisar(o, o.status === 'pago' ? 'lançou e registrou o pagamento de' : 'lançou a conta a pagar'); else if(stAnt !== 'pago' && o.status === 'pago') avisar(o, 'registrou o pagamento de'); } } }catch(_){}
+    return r; }; })(salvarFin);
+})();
+</script>
 <script id="mannare-observadores">
 /* UX-D64: observadores do processo (como no ClickUp): todas as pessoas do espaço do processo recebem os avisos de atualização,
    mesmo sem ser responsáveis. Cada pessoa pode silenciar um processo só para ela. Campo novo e opcional: p.silenciar = [e-mails]. */
