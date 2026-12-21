@@ -5493,6 +5493,21 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.pz-box{align-items:flex-start}.pz-box .ico{border-radius:var(--radius-md,10px)}
+.pz-c{flex:1;display:flex;flex-direction:column;gap:4px}
+.pz-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pz-h b{color:var(--navy);font-size:16px}
+.pz-bar{position:relative;height:8px;border-radius:4px;background:var(--mu-surface);margin:10px 0 6px;box-shadow:inset 0 0 0 1px var(--mu-border-soft,#E3E5EC)}
+.pz-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.pz-lim{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--mu-text,#0B0B1A);border-radius:1px}
+.pz-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pz-cfgl{font-size:12.5px}
+.cg-dlg.pz-dlg{width:min(620px,100%)}
+.pz-cfs{display:flex;flex-direction:column;border:1px solid var(--mu-border);border-radius:10px;overflow:hidden}
+.pz-cf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--mu-border-soft)}
+.pz-cf:first-child{border-top:0}.pz-cf>span{display:flex;flex-direction:column;gap:2px}.pz-cf b{font-size:13.5px}
+.pz-cf input{width:150px;text-align:center}
+.tcx-r.pz-or{grid-template-columns:minmax(0,1fr) 150px}
+.pz-dlg .tcx-in::placeholder{color:var(--mu-text-3,#6B6E8F)}
 .est-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.est-f{position:relative;display:inline-flex;align-items:center}.est-f .ic{position:absolute;left:10px;color:var(--mu-muted,#6B6F85);pointer-events:none}.est-f input{--bv-pl:30px;width:150px}
 .est-info{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink)}.est-bar{display:inline-block;width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.est-bar i{display:block;height:100%;background:#0000FF;border-radius:3px}.est-info.over{color:#B42318}.est-info.over .est-bar i{background:#D92D20}
 .est-b{display:inline-flex;align-items:center;gap:3px;margin-right:6px;color:var(--mu-muted,#6B6F85);white-space:nowrap}.est-b.over{color:#B42318}
@@ -6800,7 +6815,7 @@ function render(){
 /* ---------- Processos ---------- */
 function alertOf(p){
   const nd = nextDue(p), a = tramAtual(p);
-  return {prazo7:!!nd && diffDays(nd) <= 7 && isOpen(p), exig:p.status === 'notificado', parado:!!a && a.dias >= 7 && isOpen(p), atras:procAtraso(p) > 0, meu:procMeu(p)}; /* FIX UX-4P: atrasado e meu */
+  return {prazo7:!!nd && diffDays(nd) <= 7 && isOpen(p), exig:p.status === 'notificado', parado:typeof paradoInfo === 'function' ? (paradoInfo(p) || {}).nivel === 'parado' : !!a && a.dias >= 7 && isOpen(p), atras:procAtraso(p) > 0, meu:procMeu(p)}; /* FIX UX-4P: atrasado e meu */
 }
 function filteredProcs(){
   const q = norm(ui.q);
@@ -6905,14 +6920,14 @@ function procCard(p){ /* UX-D29: cartão no jeito do ClickUp: título primeiro, 
   const nome = procTitulo(p, pr), temRes = !!(p.desc || IMOVEL.some(([k]) => String((p.imovel || {})[k] || '').trim()));
   const opts = PROC_ST.map(s => `<option value="${s.k}"${s.k === p.status ? ' selected' : ''}>${s.l}</option>`).join('');
   const cli = String(pr.cliente || pr.grupo || '').trim(), nv = typeof nomeVis === 'function' ? nomeVis : (x => x);
-  const etq = (atr ? `<span class="pk-late">${ic('alerta', 'sm')} Atrasado ${atr} d</span>` : '') + orgaoTag(p)
+  const etq = (atr ? `<span class="pk-late">${ic('alerta', 'sm')} Atrasado ${atr} d</span>` : '') + orgaoTag(p) + (typeof paradoPill === 'function' ? paradoPill(p) : '')
     + (p.valProt && p.valProt.st === 'pendente' ? `<span class="ctag late" title="Aguardando validação de ${esc(first(p.valProt.por))}">validação: ${esc(first(p.valProt.por))}</span>` : '');
   const TAG = '<svg class="ic sm pk-tgi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12V4h8l10 10-7 7z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>';
   return `<article class="mcard pk ck ${atr ? 'is-late' : ''}" draggable="true" data-proc="${p.id}" tabindex="-1" aria-labelledby="pkt-${p.id}">
     <div class="pk-acts" data-stop><label class="sr-only" for="pks-${p.id}">Status de ${esc(nome)}</label><select class="pk-st" id="pks-${p.id}" data-pkst="${p.id}" title="Mudar o status">${opts}</select></div>
     <h3 class="pk-t" id="pkt-${p.id}"><button type="button" class="pk-open">${esc(nome)}</button></h3>
     <div class="pk-s">${cli ? 'Em ' + esc(nv(cli)) + ' / ' : ''}${esc(p.codigo || pcod(p))}</div>
-    <div class="pk-meta"><button type="button" class="pk-res${temRes ? '' : ' vazio'}" data-stop data-pkres="${p.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="${temRes ? 'Ver resumo' : 'Sem resumo'} de ${esc(nome)}">${ic('resumo', 'sm')}</button><span title="Tarefas concluídas">${ic('check', 'sm')} ${g.ok}/${g.tot}</span>${ncom ? `<span title="Comentários">${ic('comentario', 'sm')} ${ncom}</span>` : ''}${p.drive ? `<a href="${esc(p.drive)}" target="_blank" rel="noopener" data-stop title="Pasta no Drive" aria-label="Abrir pasta no Drive">${ic('pasta', 'sm')}</a>` : ''}${a ? `<span title="Tempo no setor atual">${a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' d'}</span>` : ''}${procCronoHtml(p)}</div>
+    <div class="pk-meta"><button type="button" class="pk-res${temRes ? '' : ' vazio'}" data-stop data-pkres="${p.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="${temRes ? 'Ver resumo' : 'Sem resumo'} de ${esc(nome)}">${ic('resumo', 'sm')}</button><span title="Tarefas concluídas">${ic('check', 'sm')} ${g.ok}/${g.tot}</span>${ncom ? `<span title="Comentários">${ic('comentario', 'sm')} ${ncom}</span>` : ''}${p.drive ? `<a href="${esc(p.drive)}" target="_blank" rel="noopener" data-stop title="Pasta no Drive" aria-label="Abrir pasta no Drive">${ic('pasta', 'sm')}</a>` : ''}${typeof paradoInfo === 'function' && paradoInfo(p) ? `<span title="Dias úteis no setor atual">há ${paradoInfo(p).du} d.u.</span>` : a ? `<span title="Tempo no setor atual">${a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' d'}</span>` : ''}${procCronoHtml(p)}</div>
     <div class="pk-ln">${procPrazoHtml(p)}<span class="pk-pess">${avsCard(procPessoas(p), 3)}</span></div>
     ${lc ? `<div class="pk-warn">${lc} tarefa${lc > 1 ? 's' : ''} atrasada${lc > 1 ? 's' : ''}${tv ? ': ' + esc(tv.titulo) : ''}</div>` : ''}${certCardHtml(p)}
     ${etq ? `<div class="pk-tg">${TAG}${etq}</div>` : ''}
@@ -6958,12 +6973,12 @@ function procRow(p){ /* UX-D31 (proposta 01): uma linha por processo; detalhes n
     : np ? `<span class="pk-x" title="Responder a notificação até ${fmtD(np)}">resp. ${fmtD(np)}</span>`
     : p.prazo && isOpen(p) ? `<span class="pk-x">${dd === 0 ? 'hoje' : dd === 1 ? 'amanhã' : 'em ' + dd + ' d'}</span>` : '';
   const cli = String(pr.cliente || pr.grupo || '').trim(), nv = typeof nomeVis === 'function' ? nomeVis : (x => x), nome = procTitulo(p, pr);
-  const ondT = a ? esc(a.setor.split(' (')[0]) : esc(p.orgao || '—'), ondS = a ? (a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' d') : p.protocolo ? 'prot. ' + esc(p.protocolo) : (['analise', 'notificado', 'notifdev', 'concluido'].includes(p.status) ? 'sem número de protocolo' : 'não protocolado');
+  const ondT = a ? esc(a.setor.split(' (')[0]) : esc(p.orgao || '—'), pzi = typeof paradoInfo === 'function' ? paradoInfo(p) : null, ondS = pzi ? 'há ' + pzi.du + ' d.u.' : a ? (a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' d') : p.protocolo ? 'prot. ' + esc(p.protocolo) : (['analise', 'notificado', 'notifdev', 'concluido'].includes(p.status) ? 'sem número de protocolo' : 'não protocolado');
   return `<div class="pk-row pk-r1l ${atr ? 'is-late' : ''}" data-proc="${p.id}">
     <div class="dd">${d1}${d2}</div>
     <div class="nm2"><span class="t pk-tl" title="${esc(nome)}">${esc(nome)}</span><span class="s">${cli ? 'Em ' + esc(nv(cli)) + ' / ' : ''}${esc(p.codigo || pcod(p))}</span><button type="button" class="pk-res${p.desc || IMOVEL.some(([k]) => String((p.imovel || {})[k] || '').trim()) ? '' : ' vazio'}" data-stop data-pkres="${p.id}" aria-haspopup="dialog" aria-expanded="false" aria-label="Ver resumo">${ic('resumo', 'sm')}</button></div>
     <div class="stc pk-stw" data-stop>${pill(PS[p.status].l, PS[p.status].c)}<svg class="ic sm pk-stv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><label class="sr-only" for="pks-${p.id}">Status de ${esc(nome)}</label><select class="pk-stsel" id="pks-${p.id}" data-pkst="${p.id}" title="Mudar o status">${PROC_ST.map(s => `<option value="${s.k}"${s.k === p.status ? ' selected' : ''}>${s.l}</option>`).join('')}</select></div>
-    <div class="ond" title="${ondT} | ${ondS}"><span class="t">${ondT}</span><span class="s ${a && a.dias >= 15 ? 'l' : ''}">${ondS}</span></div>
+    <div class="ond" title="${ondT} | ${ondS}"><span class="t">${ondT}</span><span class="s ${(pzi ? pzi.nivel === 'parado' : a && a.dias >= 15) ? 'l' : ''}">${ondS}</span></div>
     <div class="pk-tsk"><span>${g.ok}/${g.tot}<i class="pk-bar"><i style="width:${g.pct || 0}%"></i></i></span>${lc ? `<span class="pk-x l" title="${lc} tarefa${lc > 1 ? 's' : ''} atrasada${lc > 1 ? 's' : ''}">${lc}!</span>` : ''}</div>
     <div class="eq">${avsCard(procPessoas(p), 3)}</div>
     <div class="acts">${ncom ? `<span title="Comentários">${ic('comentario', 'sm')} ${ncom}</span>` : ''}${p.drive ? `<a href="${esc(p.drive)}" target="_blank" rel="noopener" title="Abrir pasta no Drive" aria-label="Abrir pasta no Drive" data-stop>${ic('pasta', 'sm')}</a>` : ''}</div>
@@ -6984,8 +6999,8 @@ function renderProcs(){
   const list = filteredProcs();
   const shown = ui.fStatus ? list.filter(p => p.status === ui.fStatus) : list;
   /* FIX UX-4P: faixa fina de contadores que também filtram */
-  const KP = [['atras', 'Atrasados'], ['meu', 'Meus'], ['prazo7', 'Prazos em 7 dias'], ['exig', 'Notificados'], ['parado', 'Parados há 7 dias']];
-  const alerts = `<div class="pk-kst" role="group" aria-label="Filtros rápidos">${KP.map(([k, l]) => { const n = cnt(k); return `<button class="pkk ${ui.fAlert === k ? 'on' : ''} ${k === 'atras' && n ? 'alert' : ''} ${n ? '' : 'zero'}" data-alert="${k}" aria-pressed="${ui.fAlert === k}"><b>${n}</b><span>${l}</span></button>`; }).join('')}</div>`;
+  const KP = [['atras', 'Atrasados'], ['meu', 'Meus'], ['prazo7', 'Prazos em 7 dias'], ['exig', 'Notificados'], ['parado', 'Parados no setor']];
+  const alerts = `<div class="pk-kst" role="group" aria-label="Filtros rápidos">${KP.map(([k, l]) => { const n = cnt(k); return `<button class="pkk ${ui.fAlert === k ? 'on' : ''} ${(k === 'atras' || k === 'parado') && n ? 'alert' : ''} ${n ? '' : 'zero'}" data-alert="${k}" aria-pressed="${ui.fAlert === k}"><b>${n}</b><span>${l}</span></button>`; }).join('')}</div>`;
   const nFil = [ui.q, ui.fResp, ui.fServ, ui.pSt, ui.fMine].filter(Boolean).length, nSel = [ui.fResp, ui.fServ, ui.pSt, ui.fMine].filter(Boolean).length;
   const ftog = `<button class="btn pk-ftog" data-ftog aria-expanded="${!!ui.fOpen}">${ic('busca', 'sm')} ${ui.fOpen ? 'Esconder filtros' : 'Buscar e filtrar'}${nFil ? ' (' + nFil + ')' : ''}</button>`;
   const at = [];
@@ -7029,7 +7044,7 @@ function renderProcs(){
   }
   const crumb = ui.sel.g ? `<div class="crumb"><a class="link" data-tall>Todos</a> / ${ui.sel.e ? `<a class="link" data-tg="${esc(ui.sel.g)}">${esc(ui.sel.g)}</a> / <b>${esc(ui.sel.e)}</b>` : `<b>${esc(ui.sel.g)}</b>`}</div>` : '';
   const scroll = $('.tree')?.scrollTop || 0, hideT = ui.procMode === 'quadro' && ui.hideTree;
-  $('#view').innerHTML = `<div class="pagehead"><div><h1>Processos</h1><p>${scope.filter(isOpen).length} em aberto | organizados por cliente e obra</p></div><span class="spacer"></span><button class="btn" data-avnew>${ic('mais', 'sm')} Processo sem proposta</button>
+  $('#view').innerHTML = `<div class="pagehead"><div><h1>Processos</h1><p>${scope.filter(isOpen).length} em aberto | organizados por cliente e obra</p></div><span class="spacer"></span><button class="btn" data-pzcfg title="Limites de dias úteis parado no setor, por órgão">${ic('relogio', 'sm')} Controle de prazo</button><button class="btn" data-avnew>${ic('mais', 'sm')} Processo sem proposta</button>
       ${ui.procMode === 'quadro' ? `<button class="btn sm ghost" data-hidetree aria-pressed="${!ui.hideTree}">${ui.hideTree ? ic('lista', 'sm') + ' Mostrar clientes' : 'Ocultar clientes'}</button>` : ''}
       <div class="seg"><button data-mode="quadro" class="${ui.procMode === 'quadro' ? 'on' : ''}">${ic('quadro', 'sm')} Quadro</button><button data-mode="lista" class="${ui.procMode === 'lista' ? 'on' : ''}">${ic('lista', 'sm')} Lista</button><button data-mode="gantt" class="${ui.procMode === 'gantt' ? 'on' : ''}">${ic('relogio', 'sm')} Gantt</button></div></div>
     <div class="pwrap pk-pw ${hideT ? 'notree' : ''}">${hideT ? '' : treeHtml()}<div class="pmain">${crumb}${cadSecHtml(false)}${alerts}${ftog}${filtros}${ativos}${body}</div></div>`;
@@ -7431,16 +7446,16 @@ function parseTram(txt){
   return out;
 }
 function tramHtml(p){
-  const a = tramAtual(p), list = tramSort(p);
+  const a = tramAtual(p), list = tramSort(p), pzb = typeof paradoBloco === 'function' ? paradoBloco(p) : '';
   const atual = a ? `<div class="drivebox" style="margin-bottom:14px"><span class="ico" style="background:var(--indigo-soft);color:var(--azul)">${ic('pin')}</span><div style="flex:1"><div class="sub">Onde está agora</div><b style="color:var(--navy);font-size:16px">${esc(a.setor)}</b>
-      <div class="sub">desde ${fmtDT(a.desde)} | <span class="${a.dias >= 15 ? 'late' : a.dias >= 7 ? 'soon' : ''}">${a.dias === 0 ? 'chegou hoje' : `parado há ${a.dias} dia${a.dias > 1 ? 's' : ''}`}</span></div></div></div>` : '';
+      <div class="sub">desde ${fmtDT(a.desde)} | ${pzb ? (a.dias === 0 ? 'chegou hoje' : `há ${a.dias} dia${a.dias > 1 ? 's' : ''} corridos`) : `<span class="${a.dias >= 15 ? 'late' : a.dias >= 7 ? 'soon' : ''}">${a.dias === 0 ? 'chegou hoje' : `parado há ${a.dias} dia${a.dias > 1 ? 's' : ''}`}</span>`}</div></div></div>` : '';
   const timeline = list.map(t => { const ac = TRAM_AC[t.acao] || TRAM_AC.outro;
     const quem = t.por ? `<div class="sub" style="margin-top:2px">${t.acao === 'encaminhou' ? 'Encaminhado' : t.acao === 'recebeu' ? 'Recebido' : 'Por'} por <i>${esc(t.por)}</i>${t.email ? ` (${esc(t.email)})` : ''}</div>` : '';
     return `<div class="tm"><div class="tmdot" style="background:${ac.c}">${ic(ac.i, 'sm')}</div><div class="tmbox">
       <div><b>${esc(t.de)}</b> <i>${ac.l}</i>${t.acao === 'encaminhou' && t.para ? ` <b>${esc(t.para)}</b>` : ''}</div>${quem}
       ${t.obs ? `<div style="margin-top:4px;font-size:14px">${esc(t.obs)}</div>` : ''}
       <div class="tmft"><span>${fmtDT(t.em)}${t.dur ? ` | duração: ${esc(t.dur)}` : ''}</span><span class="spacer"></span>${av(t.autor, true)}<span>registrado por ${esc(first(t.autor))}</span><button class="x" data-trdel="${t.id}" title="Remover">✕</button></div></div></div>`; }).join('');
-  return `${atual}
+  return `${pzb}${atual}
     <div class="sect"><h3>Colar do sistema do órgão</h3>
       <textarea id="trPaste" class="inp" rows="4" placeholder="Copie as movimentações no sistema do órgão e cole aqui. Ex.: “02SEINF/PROTOCOLO encaminhou o processo para SEINF/COGEPRO  Encaminhado por Fulana (fulana@…) em Sexta, 06 de Novembro de 2026 às 11:16:55 (duração: 6 minutos)”"></textarea>
       <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn primary sm" data-trparse>Ler e adicionar</button><span class="hint" style="margin:0">Pode colar várias movimentações de uma vez. As repetidas são ignoradas.</span></div></div>
@@ -11053,8 +11068,7 @@ function renderDash(){
         ${nextLics.map(l => { const i = licInfo(l), s = LIC_ST[i.st], pr = licObra(l); return `<div class="drow sm" data-golic="${l.id}"><div class="dtt"><b>${esc(pr.emp)}</b><span>${esc(l.tipo)} | vence ${fmtD(l.validade)}</span></div>${pill(s.l, s.c)}</div>`; }).join('') || '<div class="dempty">Nenhuma licença cadastrada.</div>'}</div>`,
       equipe:`<div class="dcard"><div class="dch"><div><div class="dct">Equipe</div><div class="dcs">${USERS.filter(u => ['online', 'ocupado'].includes(stOf(u))).length} online agora</div></div>${verTodos('team')}</div>
         ${USERS.slice(0, 5).map(u => { const t = openIts.filter(i => respTem(i.resp, u.id)); return `<div class="drow sm" data-view-go="team">${av(u.id, true, true)}<div class="dtt"><b>${esc(u.nome)}</b><span>${stOf(u) === 'ocupado' && typeof pnOcupadoTxt === 'function' ? 'Ocupado: ' + esc(pnOcupadoTxt(u.id)) : t.length ? esc(t[0].titulo) : 'Sem tarefas abertas'}</span></div><span class="dcount tnum">${t.length}</span></div>`; }).join('')}</div>`,
-      orgao:!stuck ? pnVazio('relogio', 'Mais tempo no órgão', 'Sem tramitação registrada') : `<div class="dcard"><div class="dch"><div><div class="dct">Mais tempo no órgão</div><div class="dcs">Parado no mesmo setor</div></div>${stuck ? `<button class="dlink" data-gotram="${stuck.p.id}">Tramitação →</button>` : ''}</div>
-        ${stuck ? `<div class="dkv" style="margin-top:4px"><span class="tnum">${stuck.a.dias} dias</span></div><div class="dcs">${esc((propById(stuck.p.propId) || {}).emp || '')} | ${esc(stuck.a.setor.split(' (')[0])}</div>` : '<div class="dempty">Sem tramitação registrada.</div>'}</div>`})}
+      orgao:typeof paradosCard === 'function' ? paradosCard() : ''})}
     </div>`;
 }
 function dashClick(tg){
@@ -12660,7 +12674,7 @@ function procResumoHtml(p, pr){
   const txt = String(p.desc || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(), im = p.imovel || {}, end = [im.endereco, im.bairro, im.cidade].filter(Boolean).join(', ');
   const vl = (x, t) => `<div class="rsv"><i class="vdot" style="--c:${PS[x.status].c}"></i><a class="link" data-goproc="${x.id}">${esc(pcod(x))}</a><span class="sub">${t} | ${esc(x.servico || '')}</span></div>`;
   return `<div class="rskp">
-      <div class="rsk" data-dtab="tramitacao"><span class="sub">Onde está</span><b>${a ? esc(a.setor.split(' (')[0]) : esc(p.orgao || '—')}</b>${a ? `<span class="ctag">${a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' dia' + (a.dias > 1 ? 's' : '')}</span>` : '<span class="sub">sem tramitação registrada</span>'}</div>
+      <div class="rsk" data-dtab="tramitacao"><span class="sub">Onde está</span><b>${a ? esc(a.setor.split(' (')[0]) : esc(p.orgao || '—')}</b>${typeof paradoPill === 'function' && paradoPill(p) ? paradoPill(p) : a ? `<span class="ctag">${a.dias === 0 ? 'chegou hoje' : 'há ' + a.dias + ' dia' + (a.dias > 1 ? 's' : '')}</span>` : '<span class="sub">sem tramitação registrada</span>'}</div>
       <div class="rsk" data-dtab="tarefas"><span class="sub">Próxima tarefa</span><b>${prox ? esc(prox.titulo) : 'Nenhuma em aberto'}</b>${prox ? `<span class="sub">${prox.resp.map(first).join(', ') || 'sem responsável'}${prox.prazo ? ' | ' + fmtD(prox.prazo) : ''}</span>` : ''}</div>
       <div class="rsk" data-dtab="notas"><span class="sub">Notificações</span><b>${np ? `${np} pendência${np > 1 ? 's' : ''}` : (p.notas || []).length ? 'Tudo atendido' : 'Nenhuma'}</b>${dn !== null ? `<span class="ctag ${dn <= 3 ? 'late' : ''}">${dn < 0 ? `resposta atrasada ${-dn}d` : dn === 0 ? 'responder hoje' : `responder em ${dn}d`}</span>` : ''}</div>
       <div class="rsk" data-dtab="vinculos"><span class="sub">Bloqueado por</span><b>${pend.length ? pend.map(x => esc(pcod(x))).join(', ') : 'nenhum processo'}</b>${pend.length ? `<span class="ctag late">${pend.length} em aberto</span>` : ''}</div></div>
@@ -22566,6 +22580,140 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   document.addEventListener('keydown', function(e){ var ta = e.target; if(!(e.metaKey || e.ctrlKey) || e.altKey || !ta.matches || !ta.matches(SEL)) return;
     var k = {b:'b', i:'i', u:'u', k:'link'}[String(e.key).toLowerCase()]; if(!k || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); aplica(ta, k); }, true);
   window.ftbAplica = aplica;
+})();
+</script>
+
+<script id="mannare-controle-prazo">
+/* UX-D71: controle de prazo parado no setor.
+   Conta dias úteis (seg a sex, sem feriados nacionais, de Fortaleza/CE e recessos do cronograma) desde a entrada no setor:
+   a data mais recente entre a última tramitação e a última mudança de status. Só conta em Análise e Notificação devolvida.
+   Configuração nova e opcional: S.cfg.paradoSetor = {limite, aviso, lembrete, orgaos:{SIGLA:n}}.
+   Controle dos avisos no processo (campo novo e opcional): p.paradoAviso = {k, at, n}. */
+(function(){
+  if(typeof S === 'undefined') return;
+  var CONTA = ['analise', 'notifdev'];
+  var cfg = function(){ var c = (S.cfg && S.cfg.paradoSetor) || {}; return {limite:+c.limite || 10, aviso:+c.aviso || 8, lembrete:+c.lembrete || 5, orgaos:c.orgaos || {}}; };
+  var isoDe = function(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var feriado = function(iso){ try{ return typeof crFeriados === 'function' && crFeriados(+iso.slice(0, 4)).has(iso); }catch(_){ return false; } };
+  var util = function(iso){ var w = new Date(iso + 'T12:00').getDay(); return w > 0 && w < 6 && !feriado(iso); };
+  function diasUteis(de, ate){ var n = 0, d = new Date(de + 'T12:00'), fim = new Date(ate + 'T12:00'), g = 0;
+    while(d < fim && g++ < 4000){ d.setDate(d.getDate() + 1); if(util(isoDe(d))) n++; } return n; }
+  function proxUtil(iso){ var d = new Date(iso + 'T12:00'), g = 0; do{ d.setDate(d.getDate() + 1); }while(!util(isoDe(d)) && g++ < 30); return isoDe(d); }
+  window.diasUteisEntre = diasUteis;
+  function desdeStatus(p){
+    var lab = (PS[p.status] || {}).l, best = '';
+    (p.log || []).forEach(function(l){ if(!l || !l.em) return; var m = /mudou o status(?: do processo)? para “([^”]+)”/.exec(l.txt || '');
+      if((l.tipo === 'status' && l.para === p.status) || (m && m[1] === lab)) if(l.em > best) best = l.em; });
+    if(best) return best;
+    var ems = (p.log || []).map(function(l){ return l && l.em; }).filter(Boolean).sort();
+    return p.criadoEm || ems[0] || '';
+  }
+  function info(p){
+    if(!p || CONTA.indexOf(p.status) < 0 || (typeof isOpen === 'function' && !isOpen(p))) return null;
+    var a = typeof tramAtual === 'function' ? tramAtual(p) : null, ds = desdeStatus(p), dt = a && a.desde ? a.desde : '';
+    var desde = (dt > ds ? dt : ds) || ''; if(!desde) return null;
+    var c = cfg(), org = (typeof orgaoSigla === 'function' && orgaoSigla(p)) || '', lim = +(c.orgaos[org]) || c.limite, av = Math.min(c.aviso, lim);
+    var du = diasUteis(desde.slice(0, 10), TODAY), setor = a && dt >= ds ? a.setor.split(' (')[0] : (a ? a.setor.split(' (')[0] : (p.orgao || org || 'órgão'));
+    return {du:du, corridos:Math.max(0, -diffDays(desde.slice(0, 10))), desde:desde, setor:setor, org:org, limite:lim, aviso:av, lembrete:c.lembrete,
+      nivel:du > lim ? 'parado' : du >= av ? 'atencao' : 'ok', k:p.status + '|' + desde.slice(0, 16) + '|' + setor, porTram:!!(a && dt >= ds)};
+  }
+  window.paradoInfo = info;
+  window.paradoPill = function(p){ var i = info(p); if(!i || i.nivel === 'ok') return '';
+    return i.nivel === 'parado' ? pill('Parado ' + i.du + ' d.u.', '#D92D20').replace('<span class="pill"', '<span class="pill pz-pill" title="Parado há ' + i.du + ' dias úteis em ' + esc(i.setor) + ' (limite ' + i.limite + ')"')
+      : pill('No setor ' + i.du + ' d.u.', '#FDCA40').replace('<span class="pill"', '<span class="pill pz-pill" title="Há ' + i.du + ' dias úteis em ' + esc(i.setor) + ' (limite ' + i.limite + ')"'); };
+  function ultimoContato(p){ var l = (p.log || []).filter(function(x){ return /^registrou contato com /.test(x.txt || ''); }).sort(function(a, b){ return b.em.localeCompare(a.em); })[0]; return l || null; }
+  window.paradoBloco = function(p){ var i = info(p); if(!i) return '';
+    var esc0 = Math.max(i.limite * 1.25, i.du + 1), pct = Math.min(100, i.du / esc0 * 100), lp = i.limite / esc0 * 100, uc = ultimoContato(p);
+    var cor = i.nivel === 'parado' ? '#D92D20' : i.nivel === 'atencao' ? '#E0A800' : '#0000FF';
+    var falta = i.nivel === 'parado' ? 'passou ' + (i.du - i.limite) + ' d.u. do limite' : 'faltam ' + (i.limite - i.du) + ' d.u. para o limite';
+    return '<div class="drivebox pz-box" style="margin-bottom:14px"><span class="ico" style="background:' + (TONES[cor] || ['#EBEBFF'])[0] + ';color:' + (TONES[cor] || [0, '#0000B3'])[1] + '">' + ic('relogio') + '</span>'
+      + '<div class="pz-c"><div class="sub">Controle de prazo | ' + esc((PS[p.status] || {}).l || '') + '</div>'
+      + '<div class="pz-h"><b>' + i.du + ' dia' + (i.du === 1 ? '' : 's') + ' úte' + (i.du === 1 ? 'il' : 'is') + ' em ' + esc(i.setor) + '</b>' + (i.nivel === 'ok' ? '' : pill(falta, cor)) + '</div>'
+      + '<div class="sub">desde ' + fmtD(i.desde.slice(0, 10)) + ' (' + i.corridos + ' corridos) | limite ' + (i.org ? 'de ' + esc(i.org) : '') + ': ' + i.limite + ' dias úteis' + (i.porTram ? '' : ' | contando da última mudança de status') + '</div>'
+      + '<div class="pz-bar" role="meter" aria-valuemin="0" aria-valuemax="' + i.limite + '" aria-valuenow="' + i.du + '" aria-label="Dias úteis no setor em relação ao limite"><i style="width:' + pct.toFixed(1) + '%;background:' + cor + '"></i><span class="pz-lim" style="left:' + lp.toFixed(1) + '%" title="Limite: ' + i.limite + ' dias úteis"></span></div>'
+      + '<div class="pz-acts"><button type="button" class="btn sm" data-pzcobrar="' + p.id + '">' + ic('mais', 'sm') + ' Criar tarefa de cobrança</button><button type="button" class="btn sm ghost" data-pzcontato="' + p.id + '">Registrar contato com o setor</button>'
+      + (uc ? '<span class="sub">último contato ' + fmtD(uc.em.slice(0, 10)) + ' por ' + esc(first(uc.por)) + '</span>' : '') + '<span class="spacer"></span><button type="button" class="btn sm ghost pz-cfgl" data-pzcfg>Limites por órgão</button></div>'
+      + '</div></div>'; };
+
+  /* ---------- lista do Início ---------- */
+  window.paradosLista = function(){ return S.procs.map(function(p){ return {p:p, i:info(p)}; }).filter(function(x){ return x.i && x.i.nivel !== 'ok'; })
+    .sort(function(a, b){ return (b.i.du - b.i.limite) - (a.i.du - a.i.limite); }); };
+  window.paradosCard = function(){
+    var ls = window.paradosLista(), np = ls.filter(function(x){ return x.i.nivel === 'parado'; }).length, c = cfg();
+    if(!ls.length) return pnVazio('relogio', 'Parados no setor', 'Nenhum processo perto do limite de ' + c.limite + ' dias úteis');
+    return '<div class="dcard"><div class="dch"><div><div class="dct">Parados no setor</div><div class="dcs">' + (np ? np + ' passaram' : 'Nenhum passou') + ' do limite | ' + (ls.length - np) + ' em atenção</div></div><button class="dlink" data-pzver>Ver todos →</button></div>'
+      + ls.slice(0, 5).map(function(x){ var p = x.p, i = x.i, pr = (typeof propDoProcesso === 'function' ? propDoProcesso(p) : {}) || {};
+        return '<div class="drow sm" data-gotram="' + p.id + '">' + (p.resp ? av(p.resp, true, true) : '<span></span>') + '<div class="dtt"><b>' + esc(pcod(p)) + ' | ' + esc(pr.emp || p.servico || '') + '</b><span>' + esc(i.setor) + ' desde ' + fmtD(i.desde.slice(0, 10)) + '</span></div>' + window.paradoPill(p) + '</div>'; }).join('') + '</div>';
+  };
+
+  /* ---------- ações ---------- */
+  function cobrar(p){ var i = info(p); if(!i) return; var tit = 'Cobrar andamento em ' + i.setor;
+    var ja = (p.tarefas || []).find(function(t){ return t.titulo === tit && t.status !== 'concluida'; });
+    if(ja){ toast('Já existe a tarefa “' + tit + '” em aberto'); if(typeof openTask === 'function') openTask(p.id, ja.id); return; }
+    var t = mkTask(tit, [], {resp:p.resp ? [p.resp] : [], prazo:proxUtil(TODAY), prio:'alta', desc:'Processo parado há ' + i.du + ' dias úteis em ' + i.setor + ' (desde ' + fmtD(i.desde.slice(0, 10)) + '). Limite: ' + i.limite + ' dias úteis.'});
+    t.log = [{em:nowISO(), por:me, txt:'criou a tarefa pelo controle de prazo'}];
+    p.tarefas.push(t); logP(p, 'criou a tarefa “' + tit + '” pelo controle de prazo');
+    if(p.resp) notify(p.resp, 'criou para você a tarefa “' + esc(tit) + '” (' + i.du + ' dias úteis parado)', p.id, t.id);
+    save(); render(); if(typeof openTask === 'function') openTask(p.id, t.id); toast('Tarefa de cobrança criada'); }
+  function contato(p){ var i = info(p); if(!i) return; logP(p, 'registrou contato com ' + i.setor + ' cobrando andamento (' + i.du + ' dias úteis parado)'); save(); render(); toast('Contato registrado. A contagem continua até o processo andar.'); }
+
+  /* ---------- configuração (sócios) ---------- */
+  var ov = null, rasc = null;
+  function fechar(){ if(ov){ ov.remove(); ov = null; } rasc = null; }
+  function orgaosLista(){ var s = {}; Object.keys(typeof ORG_COR === 'object' ? ORG_COR : {}).forEach(function(k){ s[k] = 1; });
+    S.procs.forEach(function(p){ var o = typeof orgaoSigla === 'function' && orgaoSigla(p); if(o) s[o] = 1; }); Object.keys(cfg().orgaos).forEach(function(k){ s[k] = 1; });
+    return Object.keys(s).sort(function(a, b){ return a.localeCompare(b, 'pt'); }); }
+  function desenha(){ var pode = isSocio(), c = rasc || cfg(), n = function(k, v, l, h){ return '<label class="pz-cf"><span><b>' + l + '</b><span class="sub">' + h + '</span></span>' + (pode ? '<input type="number" min="1" max="120" inputmode="numeric" class="tcx-in" data-pzf="' + k + '" value="' + v + '" aria-label="' + l + '">' : '<span class="kp-nv">' + v + ' d.u.</span>') + '</label>'; };
+    var orgs = orgaosLista();
+    ov.innerHTML = '<div class="cg-dlg pz-dlg" role="dialog" aria-modal="true" aria-labelledby="pzT" tabindex="-1"><div class="cg-dh"><div><div class="cg-eyebrow">Processos</div><h2 id="pzT">Controle de prazo no setor</h2></div><button class="x" data-pzx aria-label="Fechar">✕</button></div>'
+      + '<p class="tcx-hint">Conta dias úteis (sem fins de semana, feriados e recessos do cronograma) enquanto o processo está em <b>Análise</b> ou <b>Notificação devolvida</b>, desde a última tramitação ou a última mudança de status. Ao mudar de setor ou de status, a contagem recomeça. ' + (pode ? '' : 'Só a diretoria altera.') + '</p>'
+      + '<div class="pz-cfs">' + n('limite', c.limite, 'Limite padrão', 'Passou disso: vermelho e aviso para responsáveis e observadores') + n('aviso', c.aviso, 'Atenção a partir de', 'Amarelo e aviso só para o responsável') + n('lembrete', c.lembrete, 'Lembrete a cada', 'Novo aviso enquanto continuar parado') + '</div>'
+      + '<section class="tcx-g"><div class="tcx-gh"><h3>Limite por órgão</h3><span class="tcx-n">' + orgs.length + '</span></div><div class="tcx-rows">'
+      + orgs.map(function(o){ var v = c.orgaos[o] || ''; return '<div class="tcx-r pz-or"><span class="tcx-nm">' + esc(o) + '</span>' + (pode ? '<input type="number" min="1" max="120" inputmode="numeric" class="tcx-in" data-pzo="' + esc(o) + '" value="' + esc(v) + '" placeholder="padrão (' + c.limite + ')" aria-label="Limite de ' + esc(o) + ' em dias úteis">' : '<span class="kp-nv">' + (v || c.limite) + ' d.u.' + (v ? '' : ' (padrão)') + '</span>') + '</div>'; }).join('')
+      + '</div>' + (pode ? '<button type="button" class="tcx-add" data-pzoadd>+ Adicionar órgão</button>' : '') + '</section>'
+      + (pode ? '<div class="cg-df"><span class="spacer"></span><button class="btn" data-pzx>Cancelar</button><button class="btn primary" data-pzsave>Salvar</button></div>' : '<div class="cg-df"><span class="spacer"></span><button class="btn" data-pzx>Fechar</button></div>') + '</div>'; }
+  function abrir(){ fechar(); var c = cfg(); rasc = {limite:c.limite, aviso:c.aviso, lembrete:c.lembrete, orgaos:Object.assign({}, c.orgaos)};
+    ov = document.createElement('div'); ov.className = 'cg-ov'; document.body.appendChild(ov); desenha(); setTimeout(function(){ var d = ov && ov.querySelector('.pz-dlg'); if(d) d.focus(); }, 30); }
+  window.pzConfig = abrir;
+
+  document.addEventListener('click', function(e){ var tg = e.target; if(!tg.closest) return; var el;
+    if((el = tg.closest('[data-pzcobrar]'))){ e.stopPropagation(); cobrar(procById(el.dataset.pzcobrar)); return; }
+    if((el = tg.closest('[data-pzcontato]'))){ e.stopPropagation(); contato(procById(el.dataset.pzcontato)); return; }
+    if(tg.closest('[data-pzcfg]')){ e.stopPropagation(); abrir(); return; }
+    if(tg.closest('[data-pzver]')){ e.stopPropagation(); ui.view = 'proc'; ui.fAlert = 'parado'; render(); return; }
+    if(!ov || !(tg === ov || tg.closest('.pz-dlg'))) return; e.stopPropagation();
+    if(tg === ov || tg.closest('[data-pzx]')){ fechar(); return; }
+    if(!isSocio()) return;
+    if(tg.closest('[data-pzoadd]')){ var o = prompt('Sigla do órgão (ex.: SEMACE, CRI, IPHAN):'); if(!o || !o.trim()) return; o = o.trim().toUpperCase(); if(!(o in rasc.orgaos)) rasc.orgaos[o] = ''; desenha(); var i = ov.querySelector('[data-pzo="' + o + '"]'); if(i) i.focus(); return; }
+    if(tg.closest('[data-pzsave]')){ var lim = Math.max(1, Math.round(+rasc.limite || 10)), avs = Math.max(1, Math.round(+rasc.aviso || 8)), lem = Math.max(1, Math.round(+rasc.lembrete || 5));
+      if(avs > lim){ toast('“Atenção a partir de” precisa ser menor ou igual ao limite padrão.'); return; }
+      var os = {}; Object.keys(rasc.orgaos).forEach(function(k){ var v = Math.round(+rasc.orgaos[k]); if(v > 0) os[k] = v; });
+      S.cfg.paradoSetor = {limite:lim, aviso:avs, lembrete:lem, orgaos:os}; save(); fechar(); render(); toast('Controle de prazo salvo'); return; }
+  }, true);
+  document.addEventListener('input', function(e){ var t = e.target; if(!ov || !rasc || !t.closest || !t.closest('.pz-dlg')) return;
+    if(t.dataset.pzf) rasc[t.dataset.pzf] = t.value; if(t.dataset.pzo) rasc.orgaos[t.dataset.pzo] = t.value; });
+  document.addEventListener('keydown', function(e){ if(ov && e.key === 'Escape'){ e.stopPropagation(); fechar(); } }, true);
+
+  /* ---------- avisos (a partir das 8h; uma vez por nível, guardado no processo) ---------- */
+  var ultimo = 0;
+  function avisar(){
+    if(typeof DB === 'undefined' || !DB.ready || !me || Date.now() - ultimo < 5 * 60000 || new Date().getHours() < 8) return; ultimo = Date.now();
+    var mudou = false;
+    S.procs.forEach(function(p){ var i = info(p); if(!i || i.nivel === 'ok') return;
+      var m = p.paradoAviso && p.paradoAviso.k === i.k ? p.paradoAviso : {k:i.k, at:false, n:0};
+      var resp = [p.resp].concat(p.respExtra || []).filter(Boolean), ref = pcod(p) + ' | ' + ((typeof propDoProcesso === 'function' ? (propDoProcesso(p) || {}).emp : '') || p.servico || '');
+      var manda = function(para, txt){ var vis = {}; para.forEach(function(u){ if(!u || vis[u]) return; vis[u] = 1; S.notifs.unshift({id:uid(), para:u, txt:'<b>Controle de prazo</b> ' + txt, procId:p.id, taskId:null, em:nowISO(), lida:false}); }); };
+      if(i.nivel === 'parado'){ var nv = 1 + Math.floor((i.du - i.limite - 1) / i.lembrete);
+        if(m.n < nv){ var obs = typeof window.procObservadores === 'function' ? window.procObservadores(p) : [];
+          manda(resp.concat(obs), esc(ref) + ' está há <b>' + i.du + ' dias úteis</b> parado em <b>' + esc(i.setor) + '</b> (desde ' + fmtD(i.desde.slice(0, 10)) + '). Limite: ' + i.limite + '.');
+          m.n = nv; m.at = true; p.paradoAviso = m; mudou = true; } }
+      else if(!m.at){ manda(resp, esc(ref) + ' está há ' + i.du + ' dias úteis em <b>' + esc(i.setor) + '</b>. Faltam ' + (i.limite - i.du) + ' para o limite de ' + i.limite + '.'); m.at = true; p.paradoAviso = m; mudou = true; }
+    });
+    if(mudou) save();
+  }
+  window.paradoAvisar = function(){ ultimo = 0; avisar(); };
+  if(typeof cgRender !== 'undefined' && cgRender.depois) cgRender.depois(function(){ try{ avisar(); }catch(_){} });
+  setInterval(function(){ try{ avisar(); }catch(_){} }, 10 * 60000);
 })();
 </script>
 
