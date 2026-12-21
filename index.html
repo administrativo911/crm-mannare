@@ -5493,6 +5493,13 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.ftb{position:fixed;z-index:600;display:flex;align-items:center;gap:2px;padding:4px;background:var(--mu-surface);border:1px solid var(--mu-border);border-radius:10px;box-shadow:0 8px 24px rgba(14,16,48,.14)}
+.ftb[hidden]{display:none}
+.ftb button{display:grid;place-items:center;min-width:30px;height:30px;min-height:0;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--mu-text);font:600 14px/1 var(--font-sans);cursor:pointer}
+.ftb button:hover{background:var(--mu-sunken,#F1F3F9)}
+.ftb button:focus-visible{outline:2px solid var(--mu-azul,#0000FF);outline-offset:1px}
+.ftb-sep{width:1px;height:18px;background:var(--mu-border);margin:0 3px}
+.r7-tx code,.cn-tx code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--mu-sunken,#F1F3F9);border-radius:4px;padding:1px 4px}
 .obs-l{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:100%;margin:8px 0 0;font-size:12.5px;color:var(--mu-text-2)}
 .obs-t{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--mu-sunken,#F1F3F9);font:600 12px/1 var(--font-sans);color:var(--mu-text-2)}
 .obs-n{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -7460,6 +7467,9 @@ function addTram(p, items){
 function fmtText(s){
   let h = esc(s);
   USERS.forEach(u => { const f = first(u.id); h = h.replace(new RegExp('@' + f + '\\b', 'g'), `<span class="men">@${f}</span>`); });
+  /* UX-D66: **negrito**, *itálico*, __sublinhado__, ~~tachado~~, `código` e listas com "- " */
+  h = h.replace(/`([^`\n]+?)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+?)\*\*/g, '<b>$1</b>').replace(/__([^_\n]+?)__/g, '<u>$1</u>').replace(/~~([^~\n]+?)~~/g, '<s>$1</s>')
+    .replace(/(^|[\s(>])\*([^*\s][^*\n]*?)\*(?=[\s).,;:!?<]|$)/gm, '$1<i>$2</i>').replace(/^(\s*)- /gm, '$1• ');
   return h;
 }
 /* FIX #14: primeira versão de feedHtml() removida — era código morto (a definição mais abaixo é a que o navegador usa) */
@@ -20723,7 +20733,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
    O <textarea> original continua na página, escondido, e recebe o valor: os códigos que salvam cada campo não mudam. */
 (function(){
   var SEL = '[data-ppd="objeto"],[data-ppd="pagamento"],[data-psec$="|texto"],[data-pz="obs"],[data-pp="obs"],[data-tf="desc"],[data-mf="objetivo"],[data-mf="historico"],'
-    + '#layer [data-cf="obs"],#layer [data-fe="obs"],#layer [data-fe="obsBaixa"],[data-fcf="obs"],[data-cfobs],[data-evf="desc"],[data-cnrt]';
+    + '#layer [data-spf="obs"],#layer [data-cf="obs"],#layer [data-fe="obs"],#layer [data-fe="obsBaixa"],[data-fcf="obs"],[data-cfobs],[data-evf="desc"],[data-cnrt]';
   var mac = /Mac|iPhone|iPad/.test(navigator.platform), K = function(s){ return mac ? s : s.replace(/⌘/g, 'Ctrl+').replace(/⇧/g, 'Shift+'); };
   var sv = function(d, extra){ return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"' + (extra || '') + '>' + d + '</svg>'; };
   var I = {
@@ -22465,6 +22475,59 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }, true);
 })();
 </script>
+<script id="mannare-barra-flutuante">
+/* UX-D66: barra de formatação nos campos de comentário (tarefas, processos, materiais, propostas e canais), no jeito do ClickUp.
+   Aparece ao selecionar um trecho do texto. Grava marcações simples no próprio texto
+   (**negrito**, *itálico*, __sublinhado__, ~~tachado~~, `código`, "- " lista, "1. " lista numerada, "> " citação, [texto](link)),
+   que os comentários já mostram formatadas. Assim as menções (@), o envio e os avisos continuam iguais. */
+(function(){
+  var SEL = '.composer textarea, #respTxt, #r20ed, [data-cntx]:not([data-cnrt]), [data-cnrtx], [data-cneditx]:not([data-cnrt])';
+  var sv = function(d){ return '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' + d + '</svg>'; };
+  var BOT = [
+    ['ul', 'Lista com marcadores', sv('<circle cx="4" cy="5" r="1" fill="currentColor"/><circle cx="4" cy="10" r="1" fill="currentColor"/><circle cx="4" cy="15" r="1" fill="currentColor"/><path d="M8 5h9M8 10h9M8 15h9"/>')],
+    ['ol', 'Lista numerada', sv('<path d="M8 5h9M8 10h9M8 15h9M3 3.5h1.5v3.5M3 9h2l-2 2.5h2"/>')],
+    ['q', 'Citação', '<span style="font:700 15px/1 Georgia,serif">❝</span>'], ['|'],
+    ['b', 'Negrito (⌘B)', '<b>B</b>'], ['i', 'Itálico (⌘I)', '<i style="font-family:Georgia,serif">I</i>'], ['u', 'Sublinhado (⌘U)', '<u>U</u>'], ['s', 'Tachado', '<s>S</s>'],
+    ['code', 'Código', sv('<path d="M7 5l-5 5 5 5M13 5l5 5-5 5"/>')], ['|'],
+    ['link', 'Link (⌘K)', sv('<path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1"/>')]];
+  var MARCA = {b:['**', '**'], i:['*', '*'], u:['__', '__'], s:['~~', '~~'], code:['`', '`']};
+  var bar = null, alvo = null;
+  function cria(){ bar = document.createElement('div'); bar.className = 'ftb'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Formatação do texto'); bar.hidden = true;
+    bar.innerHTML = BOT.map(function(b){ return b[0] === '|' ? '<span class="ftb-sep"></span>' : '<button type="button" data-ftb="' + b[0] + '" title="' + b[1] + '" aria-label="' + b[1] + '">' + b[2] + '</button>'; }).join('');
+    document.body.appendChild(bar);
+    bar.addEventListener('mousedown', function(e){ e.preventDefault(); });   // não tira a seleção do campo
+    bar.addEventListener('click', function(e){ var b = e.target.closest('[data-ftb]'); if(!b || !alvo) return; e.stopPropagation(); aplica(alvo, b.dataset.ftb); }); }
+  function poe(ta, v, a, b){ ta.value = v; ta.focus(); ta.setSelectionRange(a, b); ta.dispatchEvent(new Event('input', {bubbles:true})); }
+  function aplica(ta, k){
+    var v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, sel = v.slice(a, b);
+    if(MARCA[k]){ var m = MARCA[k], ini = m[0], fim = m[1];
+      if(v.slice(a - ini.length, a) === ini && v.slice(b, b + fim.length) === fim){ poe(ta, v.slice(0, a - ini.length) + sel + v.slice(b + fim.length), a - ini.length, b - ini.length); return; }   // já marcado: tira
+      var t = sel || 'texto'; poe(ta, v.slice(0, a) + ini + t + fim + v.slice(b), a + ini.length, a + ini.length + t.length); return; }
+    if(k === 'link'){ var url = prompt('Endereço do link (https://…):', 'https://'); if(!url || !/^https?:\/\/\S+$/i.test(url.trim())){ ta.focus(); return; }
+      var tx = sel || 'link'; poe(ta, v.slice(0, a) + '[' + tx + '](' + url.trim() + ')' + v.slice(b), a + 1, a + 1 + tx.length); return; }
+    var li = v.lastIndexOf('\n', a - 1) + 1, lf = v.indexOf('\n', b); if(lf < 0) lf = v.length;
+    var linhas = v.slice(li, lf).split('\n'), pref = {ul:'- ', q:'> '}[k], n = 0;
+    var tem = linhas.every(function(l){ return k === 'ol' ? /^\d+\. /.test(l) : l.indexOf(pref) === 0; });
+    var novas = linhas.map(function(l){ if(tem) return k === 'ol' ? l.replace(/^\d+\. /, '') : l.slice(pref.length); n++; return (k === 'ol' ? n + '. ' : pref) + l.replace(/^(- |> |\d+\. )/, ''); }).join('\n');
+    poe(ta, v.slice(0, li) + novas + v.slice(lf), li, li + novas.length); }
+  function mostra(ta){ if(!bar) cria(); alvo = ta; var r = ta.getBoundingClientRect(); bar.hidden = false;
+    var w = bar.offsetWidth, h = bar.offsetHeight, top = r.top - h - 6; if(top < 8) top = r.bottom + 6;
+    bar.style.top = top + 'px'; bar.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; }
+  function esconde(){ if(bar) bar.hidden = true; alvo = null; }
+  function confere(){ var ta = document.activeElement; if(ta && ta.matches && ta.matches(SEL) && ta.selectionStart !== ta.selectionEnd) mostra(ta); else if(!ta || ta !== alvo || ta.selectionStart === ta.selectionEnd) esconde(); }
+  document.addEventListener('selectionchange', function(){ setTimeout(confere, 0); });
+  document.addEventListener('mouseup', function(){ setTimeout(confere, 0); }, true);
+  document.addEventListener('keyup', function(e){ if(e.shiftKey || /Arrow|Home|End/.test(e.key)) setTimeout(confere, 0); }, true);
+  document.addEventListener('scroll', function(){ if(alvo && bar && !bar.hidden) mostra(alvo); }, true);
+  addEventListener('resize', esconde);
+  document.addEventListener('focusout', function(e){ if(e.target === alvo) setTimeout(function(){ if(document.activeElement !== alvo) esconde(); }, 120); }, true);
+  /* atalhos ⌘B, ⌘I, ⌘U, ⌘K nos campos de comentário */
+  document.addEventListener('keydown', function(e){ var ta = e.target; if(!(e.metaKey || e.ctrlKey) || e.altKey || !ta.matches || !ta.matches(SEL)) return;
+    var k = {b:'b', i:'i', u:'u', k:'link'}[String(e.key).toLowerCase()]; if(!k || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); aplica(ta, k); }, true);
+  window.ftbAplica = aplica;
+})();
+</script>
+
 <script id="mannare-aviso-pagamento">
 /* UX-D65: quando alguém lança uma conta a pagar ou registra o pagamento dela, os sócios do espaço são avisados (sino e celular).
    BMM + Mannare: Bruno e Rafael. Mannare: Rafael e Luiz Gabriel. Dá para trocar em S.cfg.avisoPagamento = {espaço:[e-mails]}. */
@@ -22582,7 +22645,7 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   /* UX-D63: na lista, clicar no nome abre a subtarefa (como no ClickUp); o texto só é editado com ela aberta */
   if(typeof window.sbHtml === 'function'){ var sb = window.sbHtml; window.sbHtml = function(){ return sb.apply(this, arguments)
     .replace(/(data-sub="([^"]+)"[\s\S]*?)<textarea class="sb-t" rows="1" data-sf="titulo"[^>]*>([\s\S]*?)<\/textarea>/g, '$1<button type="button" class="sb-t sb-tb" data-spopen="$2" title="Abrir subtarefa">$3</button>')
-    .replace(/<textarea class="sb-o" rows="1" data-sf="obs"[^>]*>([\s\S]*?)<\/textarea>/g, function(m, o){ return o.trim() ? '<span class="sb-o sb-ob">' + o + '</span>' : ''; }); }; }
+    .replace(/<textarea class="sb-o" rows="1" data-sf="obs"[^>]*>([\s\S]*?)<\/textarea>/g, function(m, o){ var d = document.createElement('textarea'); d.innerHTML = o; var t = typeof rtTexto === 'function' ? rtTexto(d.value) : d.value; return t.trim() ? '<span class="sb-o sb-ob">' + esc(t) + '</span>' : ''; }); }; }
   if(typeof closeTask === 'function'){ var ct = closeTask; window.closeTask = closeTask = function(){ ui.spSub = null; return ct.apply(this, arguments); }; }
   if(typeof openTask === 'function'){ var ot = openTask; window.openTask = openTask = function(){ ui.spSub = null; return ot.apply(this, arguments); }; }
   var salva = function(){ var x = tarefa(); if(x && typeof sbCascata === 'function') sbCascata(x.t); save(); };
