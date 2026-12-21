@@ -626,7 +626,7 @@ label.f input,label.f select,label.f textarea,.inp{width:100%}
 /* tarefas dentro do processo */
 .tlist{overflow:hidden;margin-bottom:14px}
 .tgh{padding:10px 16px 6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;display:flex;gap:8px;align-items:center}
-.trow{display:grid;grid-template-columns:20px 1fr auto 74px auto;gap:12px;align-items:center;cursor:pointer;background:var(--mu-surface)}
+.trow{display:grid;grid-template-columns:20px 1fr auto minmax(74px,auto) auto;gap:12px;align-items:center;cursor:pointer;background:var(--mu-surface)}
 
 .trow .tt{font-weight:700;font-size:14px}
 .trow .tt.done{text-decoration:line-through;color:var(--muted)}
@@ -5493,6 +5493,9 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.est-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.est-f{position:relative;display:inline-flex;align-items:center}.est-f .ic{position:absolute;left:10px;color:var(--mu-muted,#6B6F85);pointer-events:none}.est-f input{--bv-pl:30px;width:150px}
+.est-info{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink)}.est-bar{display:inline-block;width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.est-bar i{display:block;height:100%;background:#0000FF;border-radius:3px}.est-info.over{color:#B42318}.est-info.over .est-bar i{background:#D92D20}
+.est-b{display:inline-flex;align-items:center;gap:3px;margin-right:6px;color:var(--mu-muted,#6B6F85);white-space:nowrap}.est-b.over{color:#B42318}
 .props input.pz-hora{width:auto;min-width:0}.props input.pz-hora:disabled{opacity:.45;cursor:not-allowed}
 .ftb{position:fixed;z-index:600;display:flex;align-items:center;gap:2px;padding:4px;background:var(--mu-surface);border:1px solid var(--mu-border);border-radius:10px;box-shadow:0 8px 24px rgba(14,16,48,.14)}
 .ftb[hidden]{display:none}
@@ -5771,7 +5774,7 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 .t-selbar{border-radius:12px;margin:0 0 8px;border:0}
 .t-selon{display:flex;justify-content:flex-end;margin:0 0 6px}
 .tlist.t-sel .trow{cursor:pointer}.tlist.t-sel .trow.on{background:var(--mu-azul-soft,#EBEBFF)}
-.tlist.t-sel .trow{grid-template-columns:18px 20px 1fr auto 74px auto}
+.tlist.t-sel .trow{grid-template-columns:18px 20px 1fr auto minmax(74px,auto) auto}
 @media (max-width:860px){.tlist.t-sel .trow{grid-template-columns:18px 20px 1fr auto}}
 @media (hover:none){
   .sb-a{opacity:1}.sb-chip:not(.tem) .ic{opacity:1}
@@ -6287,6 +6290,8 @@ const fmtWhen = ts => { const d = new Date(ts), n = diffDays(isoOf(d)); const h 
   return n === 0 ? 'hoje, ' + h : n === -1 ? 'ontem, ' + h : fmtD(isoOf(d)) + ', ' + h; };
 const brl = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const horaTxt = h => /^\d{2}:\d{2}$/.test(h || '') ? ', ' + h : '';
+const inicioTxt = (o, curto) => o && o.inicio ? '<span class="sub" style="white-space:nowrap">' + (curto ? '' : 'de ') + (o.inicio === TODAY ? 'hoje' : fmtD(o.inicio)) + (curto ? '' : horaTxt(o.inicioHora)) + ' → </span>' : '';
+const datasOk = (ini, fim) => !ini || !fim || ini <= fim;
 const passouHora = (iso, h) => !!iso && (diffDays(iso) < 0 || (diffDays(iso) === 0 && /^\d{2}:\d{2}$/.test(h || '') && h <= pad(new Date().getHours()) + ':' + pad(new Date().getMinutes())));
 function dueHtml(iso, done, hora){
   if(!iso) return '<span class="sub">—</span>';
@@ -6742,8 +6747,8 @@ function mineExtras(){
 function myItems(){
   const out = [];
   S.procs.forEach(p => p.tarefas.forEach(t => {
-    if(respTem(t.resp, me)) out.push({k:'tarefa', p, t, titulo:t.titulo, prazo:t.prazo, hora:t.hora || '', feito:t.status === 'concluida'});
-    t.subs.forEach(s => { if(s.resp === me) out.push({k:'subtarefa', p, t, s, titulo:s.titulo, prazo:s.prazo, hora:s.hora || '', feito:s.feito}); });
+    if(respTem(t.resp, me)) out.push({k:'tarefa', p, t, titulo:t.titulo, prazo:t.prazo, hora:t.hora || '', inicio:t.inicio || '', feito:t.status === 'concluida'});
+    t.subs.forEach(s => { if(s.resp === me) out.push({k:'subtarefa', p, t, s, titulo:s.titulo, prazo:s.prazo, hora:s.hora || '', inicio:s.inicio || '', feito:s.feito}); });
     comsPublicos(t.coms).forEach(c => { if(c.atrib && respTem([c.atrib], me)) out.push({k:'comentário', p, t, c, titulo:c.texto, prazo:'', feito:!!c.resolvido}); });
     ckNotasDe(t).forEach(n => { if(n.atrib && respTem([n.atrib], me)) out.push({k:'comentário', p, t, c:n, titulo:n.texto, prazo:'', feito:!!n.resolvido}); });
   }));
@@ -7049,9 +7054,9 @@ function renderMine(){
   const its = [];
   myItems().filter(i => !!i.feito === feito).forEach(i => {
     const pr = propById(i.p.propId) || i.p.prop || {}, obra = pr.emp || pcod(i.p);
-    if(i.k === 'tarefa') its.push({tipo:'tar', p:i.p, titulo:i.titulo, prazo:i.prazo, hora:i.hora || '', feito:i.feito, st:pill(TS[i.t.status].l, TS[i.t.status].c),
+    if(i.k === 'tarefa') its.push({tipo:'tar', p:i.p, titulo:i.titulo, prazo:i.prazo, hora:i.hora || '', inicio:i.inicio || '', feito:i.feito, st:pill(TS[i.t.status].l, TS[i.t.status].c),
       ctx:`<b>${esc(obra)}</b>${i.p.servico ? ' | ' + esc(i.p.servico) : ''} | ${esc(pcod(i.p))}`, ctxP:'', chk:`data-chk-task="${i.p.id}|${i.t.id}"`, abre:`data-open="${i.p.id}|${i.t.id}"`});
-    else if(i.k === 'subtarefa') its.push({tipo:'sub', p:i.p, titulo:i.titulo, prazo:i.prazo, hora:i.hora || '', feito:i.feito, st:'',
+    else if(i.k === 'subtarefa') its.push({tipo:'sub', p:i.p, titulo:i.titulo, prazo:i.prazo, hora:i.hora || '', inicio:i.inicio || '', feito:i.feito, st:'',
       ctx:`em ${esc(i.t.titulo)} | <b>${esc(obra)}</b> | ${esc(pcod(i.p))}`, ctxP:`em ${esc(i.t.titulo)}`, chk:`data-chk-sub="${i.p.id}|${i.t.id}|${i.s.id}"`, abre:`data-open="${i.p.id}|${i.t.id}"`});
     else its.push({tipo:'com', p:i.p, titulo:'“' + (i.titulo.length > 90 ? i.titulo.slice(0, 90) + '…' : i.titulo) + '”', prazo:'', feito:i.feito, st:'',
       ctx:`de ${esc(first(i.c.autor))} em ${esc(i.t.titulo)} | <b>${esc(obra)}</b>`, ctxP:`de ${esc(first(i.c.autor))} em ${esc(i.t.titulo)}`, chk:`data-chk-com="${i.p.id}|${i.t.id}|${i.c.id}"`, abre:`data-open="${i.p.id}|${i.t.id}"`});
@@ -7076,7 +7081,7 @@ function renderMine(){
   const row = (i, semCtxProc) => {
     const d = i.prazo ? diffDays(i.prazo) : null;
     const d1 = !i.prazo ? '<span class="mt-d mt-nd">sem prazo</span>' : i.feito ? `<span class="mt-d mt-nd">${fmtD(i.prazo)}</span>` : `<span class="mt-d ${passouHora(i.prazo, i.hora) ? 'l' : d === 0 ? 's' : ''}">${d === 0 ? 'Hoje' : fmtD(i.prazo)}${horaTxt(i.hora)}</span>`;
-    const d2 = !i.prazo || i.feito ? '' : d < 0 ? `<span class="mt-x l">há ${-d} dia${d < -1 ? 's' : ''}</span>` : d === 0 ? `<span class="mt-x">${fmtD(i.prazo)}</span>` : `<span class="mt-x">${d === 1 ? 'amanhã' : 'em ' + d + ' dias'}</span>`;
+    const d2 = !i.prazo || i.feito ? '' : d < 0 ? `<span class="mt-x l">há ${-d} dia${d < -1 ? 's' : ''}</span>` : d === 0 ? `<span class="mt-x">${fmtD(i.prazo)}</span>` : `<span class="mt-x">${i.inicio && i.inicio > TODAY ? 'começa ' + fmtD(i.inicio) : d === 1 ? 'amanhã' : 'em ' + d + ' dias'}</span>`;
     const ck = i.chk ? `<button class="mt-ck ${i.feito ? 'on' : ''}" ${i.chk} aria-label="${i.feito ? 'Reabrir' : 'Concluir'}: ${esc(i.titulo)}" title="${i.feito ? 'Reabrir' : 'Marcar como feito'}"><i>${ic('check', 'sm')}</i></button>`
       : `<span class="mt-ck mt-nochk" title="Conclua abrindo o item"><i></i></span>`;
     const chip = i.tipo === 'tar' ? '' : `<span class="mt-k ${i.tipo}">${i.rot || ROT[i.tipo]}</span>`;
@@ -7187,9 +7192,9 @@ function drawerProc(p){
         const nc = comsPublicos(t.coms).length, pend = comsPublicos(t.coms).filter(c => c.atrib && !c.resolvido).length;
         return `<div class="trow" data-task="${t.id}">
           <span class="sq ${done ? 'done' : ''}" style="border-color:${st.c}" data-tdone="${t.id}" title="${done ? 'Reabrir' : 'Concluir'}"></span>
-          <div><span class="tt ${done ? 'done' : ''}">${esc(t.titulo)}</span>${timerBadge(t)}${taskAprovBadge(t)}<span class="icn">${t.subs.length ? `${ic('check', 'sm')} ${sd}/${t.subs.length}` : ''}${nc ? ` ${ic('comentario', 'sm')} ${nc}` : ''}${pend ? ` <span class="late">${pend} p/ resolver</span>` : ''}${t.prio !== 'normal' ? ` <span class="flag" style="color:${PRIO[t.prio].c}">${ic('bandeira', 'sm')} ${PRIO[t.prio].l}</span>` : ''}</span></div>
+          <div><span class="tt ${done ? 'done' : ''}">${esc(t.titulo)}</span>${timerBadge(t)}${taskAprovBadge(t)}<span class="icn">${estBadge(t)}${t.subs.length ? `${ic('check', 'sm')} ${sd}/${t.subs.length}` : ''}${nc ? ` ${ic('comentario', 'sm')} ${nc}` : ''}${pend ? ` <span class="late">${pend} p/ resolver</span>` : ''}${t.prio !== 'normal' ? ` <span class="flag" style="color:${PRIO[t.prio].c}">${ic('bandeira', 'sm')} ${PRIO[t.prio].l}</span>` : ''}</span></div>
           ${avs(t.resp)}
-          <span class="hidem" style="text-align:right">${dueHtml(t.prazo, done, t.hora)}</span>
+          <span class="hidem" style="text-align:right;white-space:nowrap">${t.prazo ? inicioTxt(t, true) : ''}${dueHtml(t.prazo, done, t.hora)}</span>
           <span class="hidem">${pill(st.l, st.c)}</span></div>`;
       }).join('');
     }).join('');
@@ -7642,7 +7647,9 @@ function renderTask(){
         <div class="props">
           <span class="k">Status</span><span><select class="stsel" data-tf="status" style="background:${TS[t.status].c}">${TASK_ST.map(s => `<option value="${s.k}" ${s.k === t.status ? 'selected' : ''}>${s.l}</option>`).join('')}</select></span>
           <span class="k">Responsáveis</span><span class="whopick">${USERS.map(u => `<button data-who="${u.id}" class="${t.resp.includes(u.id) ? 'on' : ''}">${av(u.id, true, true)}${esc(first(u.id))}</button>`).join('')}${equipes().map(e => `<button data-who="${e.id}" class="eqbtn ${t.resp.includes(e.id) ? 'on' : ''}">${av(e.id, true, true)}${esc(e.nome)}</button>`).join('')}</span>
-          <span class="k">Prazo</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" data-tf="prazo" value="${t.prazo}"><input type="time" class="pz-hora" data-tf="hora" value="${esc(t.hora || '')}" aria-label="Horário do prazo" title="Horário (opcional)"${t.prazo ? '' : ' disabled'}> ${t.prazo ? dueHtml(t.prazo, t.status === 'concluida', t.hora) : ''} ${gcalBtn(t.titulo + ' | ' + propDoProcesso(p).emp, t.prazo, pcod(p) + ' | ' + p.servico)}</span>
+          <span class="k">Data inicial</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" data-tf="inicio" value="${esc(t.inicio || '')}" max="${esc(t.prazo || '')}" aria-label="Data inicial"><input type="time" class="pz-hora" data-tf="inicioHora" value="${esc(t.inicioHora || '')}" aria-label="Horário de início" title="Horário (opcional)"${t.inicio ? '' : ' disabled'}>${t.inicio && t.inicio > TODAY && t.status !== 'concluida' ? `<span class="sub">começa em ${diffDays(t.inicio)} ${diffDays(t.inicio) === 1 ? 'dia' : 'dias'}</span>` : ''}</span>
+          <span class="k">Data final</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" data-tf="prazo" value="${t.prazo}" min="${esc(t.inicio || '')}" aria-label="Data final (prazo)"><input type="time" class="pz-hora" data-tf="hora" value="${esc(t.hora || '')}" aria-label="Horário do prazo" title="Horário (opcional)"${t.prazo ? '' : ' disabled'}> ${t.prazo ? dueHtml(t.prazo, t.status === 'concluida', t.hora) : ''} ${gcalBtn(t.titulo + ' | ' + propDoProcesso(p).emp, t.prazo, pcod(p) + ' | ' + p.servico)}</span>
+          <span class="k">Tempo estimado</span><span class="est-row"><label class="est-f">${ICO_AMP}<input data-tf="estimativa" value="${esc(fmtEst(+t.estimativa || 0))}" placeholder="ex.: 2h 30min" aria-label="Tempo estimado da tarefa" title="Escreva 2h 30min, 1,5h, 90min ou só 3 (horas)"></label>${estInfoHtml(t)}</span>
           <span class="k">Prioridade</span><span><select data-tf="prio">${Object.entries(PRIO).map(([k, v]) => `<option value="${k}" ${k === t.prio ? 'selected' : ''}>${v.l}</option>`).join('')}</select></span>
         </div>
         ${timeSectHtml(p, t)}${taskAprovHtml(p, t)}
@@ -7701,8 +7708,8 @@ function hello(){ const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h
 function allItems(){
   const out = [];
   S.procs.forEach(p => p.tarefas.forEach(t => {
-    out.push({p, t, titulo:t.titulo, prazo:t.prazo, hora:t.hora || '', feito:t.status === 'concluida', resp:t.resp});
-    t.subs.forEach(s => out.push({p, t, s, titulo:s.titulo, prazo:s.prazo, hora:s.hora || '', feito:s.feito, resp:s.resp ? [s.resp] : []}));
+    out.push({p, t, titulo:t.titulo, prazo:t.prazo, hora:t.hora || '', inicio:t.inicio || '', feito:t.status === 'concluida', resp:t.resp});
+    t.subs.forEach(s => out.push({p, t, s, titulo:s.titulo, prazo:s.prazo, hora:s.hora || '', inicio:s.inicio || '', feito:s.feito, resp:s.resp ? [s.resp] : []}));
   }));
   return out;
 }
@@ -7735,7 +7742,7 @@ function kanbanHtml(){
     return `<div class="kcol"><h5>${l} <span class="cnt">${its.length}</span></h5>${its.slice(0, 3).map(({p, t}) => { const pr = propDoProcesso(p), done = t.status === 'concluida';
       return `<div class="kt" data-open="${p.id}|${t.id}"><div class="t"><span>${esc(t.titulo)}</span>${done ? `<span class="okc">${ic('check', 'sm')}</span>` : ''}</div>
         <div class="tags">${tag(pr.emp, SERV_C[p.modelo])}${t.prio !== 'normal' ? tag(PRIO[t.prio].l, PRIO[t.prio].c) : ''}</div>
-        <div class="ft"><span>${ic('relogio', 'sm')} ${t.prazo ? dueHtml(t.prazo, done, t.hora) : 'sem prazo'}</span>${avs(t.resp)}</div></div>`; }).join('')}
+        <div class="ft"><span>${ic('relogio', 'sm')} ${t.prazo ? inicioTxt(t, true) + dueHtml(t.prazo, done, t.hora) : t.inicio ? 'começa ' + fmtD(t.inicio) : 'sem prazo'}</span>${avs(t.resp)}</div></div>`; }).join('')}
       ${its.length > 3 ? `<button class="btn sm ghost" data-view-go="mine" style="width:100%;justify-content:center">+ ${its.length - 3} tarefas</button>` : ''}${!its.length ? '<div class="sub" style="padding:8px">Nada aqui.</div>' : ''}</div>`; }).join('')}</div>`;
 }
 function barsHtml(items){
@@ -7987,6 +7994,29 @@ const msOf = x => (x.fim ? new Date(x.fim) : new Date()) - new Date(x.ini);
 const timeTotal = t => sessOf(t).reduce((a, x) => a + msOf(x), 0);
 const procTime = p => p.tarefas.reduce((a, t) => a + timeTotal(t), 0);
 function fmtDur(ms){ const m = Math.round(ms / 60000); if(m < 60) return m + 'min'; const h = Math.floor(m / 60); return h + 'h' + (m % 60 ? ' ' + pad(m % 60) + 'min' : ''); }
+/* "2h 30min", "2h30", "1,5h", "90min", "2:30" ou só "3" (= 3 horas). Devolve minutos; vazio = 0; inválido = null */
+function lerEstimativa(txt){
+  let v = String(txt || '').toLowerCase().replace(/\s+/g, ' ').trim(); if(!v) return 0;
+  let m = v.match(/^(\d+):(\d{1,2})$/); if(m) return +m[1] * 60 + +m[2];
+  v = v.replace(/,/g, '.'); if(/^\d+(\.\d+)?$/.test(v)) return Math.round(parseFloat(v) * 60);
+  let tot = 0, achou = false; const re = /(\d+(?:\.\d+)?)\s*(horas|hora|hs|h|minutos|minuto|mins|min|m)?/g, sobra = v.replace(re, '').replace(/\be\b/g, '').trim();
+  if(sobra) return null;
+  v.replace(re, (x, n, u, off) => { achou = true; const num = parseFloat(n); tot += !u ? (/h/.test(v.slice(0, off)) ? num : num * 60) : /^h/.test(u) ? num * 60 : num; return x; });
+  return achou ? Math.round(tot) : null;
+}
+const fmtEst = min => min ? fmtDur(min * 60000) : '';
+const estSubs = t => (t.subs || []).reduce((a, x) => a + (+x.estimativa || 0), 0);
+const estTotal = t => (+t.estimativa || 0) + estSubs(t);
+const ICO_AMP = '<svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v2h-1v3.2L13.4 12l3.6 4.8V20h1v2H6v-2h1v-3.2l3.6-4.8L7 7.2V4H6zm3 2v2.5l3 4 3-4V4zm3 9.5-3 4V20h6v-2.5z"/></svg>';
+function estBadge(t){ const e = estTotal(t), over = e && timeTotal(t) / 60000 > e; return e ? ` <span class="est-b${over ? ' over' : ''}" title="Tempo estimado${estSubs(t) ? ' (com subtarefas)' : ''}${over ? ': o tempo registrado já passou do estimado' : ''}">${ICO_AMP} ${fmtEst(e)}</span>` : ''; }
+function estInfoHtml(t){
+  const e = estTotal(t), sub = estSubs(t), reg = Math.round(timeTotal(t) / 60000), n = (t.resp || []).length; if(!e) return reg ? `<span class="sub">registrado ${fmtEst(reg)}, sem estimativa</span>` : '';
+  const pct = Math.round(reg / e * 100), passou = reg > e;
+  return `<span class="est-info${passou ? ' over' : ''}"><span class="est-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}" aria-label="Tempo registrado em relação ao estimado"><i style="width:${Math.min(pct, 100)}%"></i></span>`
+    + `<span>${fmtEst(reg) || '0min'} de ${fmtEst(e)} (${pct}%)${passou ? ' | passou ' + fmtEst(reg - e) + ' do estimado' : reg ? ' | faltam ' + fmtEst(e - reg) : ''}</span></span>`
+    + (sub ? `<span class="sub">tarefa ${fmtEst(+t.estimativa || 0) || '0min'} + subtarefas ${fmtEst(sub)}</span>` : '')
+    + (n > 1 ? `<span class="sub">≈ ${fmtEst(Math.round(e / n))} para cada um dos ${n} responsáveis</span>` : '');
+}
 function fmtClock(ms){ const s = Math.max(0, Math.floor(ms / 1000)); return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); }
 function startTimer(p, t, by){ by = by || me; if(runningOf(t).some(x => x.por === by)) return; sessOf(t).push({id:uid(), por:by, ini:nowISO(), fim:null}); logT(t, 'começou a rastrear o tempo'); }
 /* UX-D1: pausar o cronômetro de uma tarefa do processo. Se ninguém mais estiver rastreando, a tarefa sai de "Em andamento" e volta para "A fazer". */
@@ -10727,8 +10757,8 @@ function planItens(uid){
   const out = [];
   S.procs.forEach(p => { const pr = propById(p.propId) || {}, onde = `${pcod(p)} | ${pr.emp || ''}`;
     (p.tarefas || []).forEach(t => {
-      if(respTem(t.resp, uid)) out.push({ref:`t|${p.id}|${t.id}`, k:'tarefa', titulo:t.titulo, onde, prazo:t.prazo, hora:t.hora || '', feito:t.status === 'concluida', aberto:isOpen(p)});
-      (t.subs || []).forEach(s => { if(s.resp === uid) out.push({ref:`s|${p.id}|${t.id}|${s.id}`, k:'subtarefa', titulo:s.titulo, onde:`${t.titulo} | ${pcod(p)}`, prazo:s.prazo, hora:s.hora || '', feito:!!s.feito, aberto:isOpen(p)}); });
+      if(respTem(t.resp, uid)) out.push({ref:`t|${p.id}|${t.id}`, k:'tarefa', titulo:t.titulo, onde, prazo:t.prazo, hora:t.hora || '', inicio:t.inicio || '', feito:t.status === 'concluida', aberto:isOpen(p)});
+      (t.subs || []).forEach(s => { if(s.resp === uid) out.push({ref:`s|${p.id}|${t.id}|${s.id}`, k:'subtarefa', titulo:s.titulo, onde:`${t.titulo} | ${pcod(p)}`, prazo:s.prazo, hora:s.hora || '', inicio:s.inicio || '', feito:!!s.feito, aberto:isOpen(p)}); });
     }); });
   (S.mats || []).forEach(m => { if((m.resp || []).includes(uid)) out.push({ref:`m|${m.id}`, k:'material', titulo:m.titulo || m.codigo, onde:m.codigo, prazo:m.prazo, feito:m.status === 'entregue', aberto:true}); });
   return out.concat(revisoesDe(uid));
@@ -10740,8 +10770,8 @@ function itemDe(ref){
     const p = procById(a), t = p && taskOf(p, b); return t ? {ref, k:'revisão', titulo:`Revisar: ${t.titulo}`, onde:pcod(p), prazo:(t.aprov || {}).ate || '', feito:!(t.aprov && t.aprov.st === 'pendente')} : null; }
   if(k === 'm'){ const m = matById(a); return m ? {ref, k:'material', titulo:m.titulo || m.codigo, onde:m.codigo, prazo:m.prazo, feito:m.status === 'entregue'} : null; }
   const p = procById(a), t = p && taskOf(p, b); if(!t) return null;
-  if(k === 't') return {ref, k:'tarefa', titulo:t.titulo, onde:pcod(p), prazo:t.prazo, hora:t.hora || '', feito:t.status === 'concluida', p, t};
-  const s = (t.subs || []).find(x => x.id === c); return s ? {ref, k:'subtarefa', titulo:s.titulo, onde:`${t.titulo} | ${pcod(p)}`, prazo:s.prazo, hora:s.hora || '', feito:!!s.feito, p, t, s} : null;
+  if(k === 't') return {ref, k:'tarefa', titulo:t.titulo, onde:pcod(p), prazo:t.prazo, hora:t.hora || '', inicio:t.inicio || '', feito:t.status === 'concluida', p, t};
+  const s = (t.subs || []).find(x => x.id === c); return s ? {ref, k:'subtarefa', titulo:s.titulo, onde:`${t.titulo} | ${pcod(p)}`, prazo:s.prazo, hora:s.hora || '', inicio:s.inicio || '', feito:!!s.feito, p, t, s} : null;
 }
 function abrirItem(ref){ const [k, a, b] = ref.split('|'); if(k === 'm' || k === 'v'){ openMat(a); return; } openTask(a, b); }
 function concluirItem(ref){
@@ -10909,8 +10939,8 @@ const verTodos = (view, txt) => `<button class="dlink" data-view-go="${view}">${
 function minhaSemanaItens(){
   const out = [];
   S.procs.forEach(p => { if(!isOpen(p)) return; (p.tarefas || []).forEach(t => {
-    if(t.status !== 'concluida' && respTem(t.resp, me)) out.push({k:'tarefa', p, t, codigo:pcod(p), titulo:t.titulo, onde:(propById(p.propId) || {}).emp || '', prazo:t.prazo, hora:t.hora || '', run:runningOf(t).some(x => x.por === me), go:`${p.id}|${t.id}`, play:`${p.id}|${t.id}`});
-    (t.subs || []).forEach(s => { if(!s.feito && s.resp === me) out.push({k:'subtarefa', p, t, s, codigo:pcod(p), titulo:s.titulo, onde:t.titulo, prazo:s.prazo, hora:s.hora || '', run:runningOf(t).some(x => x.por === me), go:`${p.id}|${t.id}`, play:`${p.id}|${t.id}`}); });
+    if(t.status !== 'concluida' && respTem(t.resp, me)) out.push({k:'tarefa', p, t, codigo:pcod(p), titulo:t.titulo, onde:(propById(p.propId) || {}).emp || '', prazo:t.prazo, hora:t.hora || '', inicio:t.inicio || '', run:runningOf(t).some(x => x.por === me), go:`${p.id}|${t.id}`, play:`${p.id}|${t.id}`});
+    (t.subs || []).forEach(s => { if(!s.feito && s.resp === me) out.push({k:'subtarefa', p, t, s, codigo:pcod(p), titulo:s.titulo, onde:t.titulo, prazo:s.prazo, hora:s.hora || '', inicio:s.inicio || '', run:runningOf(t).some(x => x.por === me), go:`${p.id}|${t.id}`, play:`${p.id}|${t.id}`}); });
   }); });
   (S.mats || []).forEach(m => { if(m.status !== 'entregue' && (m.resp || []).includes(me)) out.push({k:'material', m, codigo:m.codigo, titulo:m.titulo || m.codigo, onde:'Material técnico', prazo:m.prazo, run:runningOf(m).some(x => x.por === me), mat:m.id, play:`mat|${m.id}`}); });
   return out;
@@ -13135,13 +13165,18 @@ document.addEventListener('change', e => {
     if(tg.dataset.tf){
       const k = tg.dataset.tf, v = tg.value;
       if(k === 'status'){ setTaskStatus(p, t, v); save(); renderTask(); render(); return; }
+      if(k === 'estimativa'){ const mn = lerEstimativa(v); if(mn === null){ toast('Não entendi o tempo. Escreva, por exemplo, 2h 30min, 1,5h, 90min ou 3 (horas).'); tg.value = fmtEst(+t.estimativa || 0); return; }
+        if(mn !== (+t.estimativa || 0)){ t.estimativa = mn; logT(t, mn ? `estimou o tempo em ${fmtEst(mn)}` : 'removeu o tempo estimado'); save(); } tg.blur(); setTimeout(() => { render(); renderTask(); }, 0); return; }
+      if((k === 'inicio' && !datasOk(v, t.prazo)) || (k === 'prazo' && !datasOk(t.inicio, v))){ toast('A data inicial precisa ser igual ou anterior à data final.'); renderTask(); return; }
+      if(k === 'inicio'){ logT(t, v ? `definiu a data inicial para ${fmtD(v)}` : 'removeu a data inicial'); if(!v) t.inicioHora = ''; }
+      if(k === 'inicioHora') logT(t, v ? `definiu o horário de início para ${v}` : 'removeu o horário de início');
       if(k === 'prazo') logT(t, v ? `definiu o prazo para ${fmtD(v)}${horaTxt(t.hora)}` : 'removeu o prazo');
       if(k === 'prazo' && !v) t.hora = '';
       if(k === 'hora') logT(t, v ? `definiu o horário do prazo para ${v}` : 'removeu o horário do prazo');
       if(k === 'prio') logT(t, `mudou a prioridade para ${PRIO[v].l}`);
       if(k === 'titulo') logT(t, `renomeou a tarefa para “${v}”`);
       t[k] = v; save(); render();
-      if(k === 'prazo' || k === 'prio' || k === 'hora') renderTask();
+      if(k === 'prazo' || k === 'prio' || k === 'hora' || k === 'inicio' || k === 'inicioHora') renderTask();
       return;
     }
     if(tg.dataset.sf){
@@ -19140,7 +19175,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     return null; }
   var _pi = planItens;
   planItens = function(u){ var out = _pi.apply(this, arguments);
-    (S.propsDb || []).forEach(function(r){ (r.tarefas || []).forEach(function(t){ if(tem(t.resp, u)) out.push({ref:'pt|' + r.id + '|' + t.id, k:'tarefa', titulo:t.titulo, onde:'Proposta ' + (r.codigo || ''), prazo:t.prazo, hora:t.hora || '', feito:t.status === 'concluida', aberto:true}); }); });
+    (S.propsDb || []).forEach(function(r){ (r.tarefas || []).forEach(function(t){ if(tem(t.resp, u)) out.push({ref:'pt|' + r.id + '|' + t.id, k:'tarefa', titulo:t.titulo, onde:'Proposta ' + (r.codigo || ''), prazo:t.prazo, hora:t.hora || '', inicio:t.inicio || '', feito:t.status === 'concluida', aberto:true}); }); });
     (S.mats || []).forEach(function(m){ (m.checks || []).forEach(function(c){ (c.itens || []).forEach(function(i){ if(i.resp === u && (i.prazo || c.nome === 'Tarefas')) out.push({ref:'mc|' + m.id + '|' + i.id, k:'tarefa', titulo:i.txt, onde:m.codigo || m.titulo || 'Material técnico', prazo:i.prazo || '', feito:!!i.feito, aberto:m.status !== 'entregue'}); }); }); });
     return out; };
   var _id = itemDe;
@@ -22250,7 +22285,7 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
     var linha = function(s, nv){
       var fs = filhos(t, s.id), c = fs.length ? conta(t, s.id) : null, ab = aberto(t, s), nNotas = (typeof ckNorm === 'function' ? ckNorm(s) : (s.notas || [])).length;
       var late = !s.feito && s.prazo && diffDays(s.prazo) < 0;
-      var nv5 = Math.min(nv, 5), dataTxt = s.prazo ? (diffDays(s.prazo) === 0 ? 'Hoje' : fmtD(s.prazo)) + horaTxt(s.hora) : '';
+      var nv5 = Math.min(nv, 5), dataTxt = s.prazo ? (s.inicio ? (s.inicio === TODAY ? 'Hoje' : fmtD(s.inicio)) + ' → ' : '') + (diffDays(s.prazo) === 0 ? 'Hoje' : fmtD(s.prazo)) + horaTxt(s.hora) : '';
       return '<div class="sb-r' + (s.feito ? ' done' : '') + '" data-sub="' + s.id + '" style="--nv:' + nv5 + '">'
         + '<span class="sb-lead">' + (ui.sbSel ? '<input type="checkbox" class="sb-sel" data-sbsel="' + s.id + '"' + (ui.sbSel[s.id] ? ' checked' : '') + ' aria-label="Selecionar ' + esc(s.titulo) + '">' : '') + '<button type="button" class="sb-chev' + (fs.length ? '' : ' vz') + (ab ? '' : ' fech') + '" data-sbtog="' + s.id + '" aria-expanded="' + ab + '" aria-label="' + (ab ? 'Fechar' : 'Abrir') + ' ' + esc(s.titulo) + '"' + (fs.length ? '' : ' tabindex="-1"') + '>' + CHEV + '</button>'
         + '<button type="button" class="sb-ck' + (s.feito ? ' on' : '') + '" data-sbdone="' + s.id + '" role="checkbox" aria-checked="' + !!s.feito + '" aria-label="Concluir: ' + esc(s.titulo) + '"></button></span>'
@@ -22631,7 +22666,9 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
       + '<textarea class="sp-tit" rows="1" data-spf="titulo" aria-label="Título da subtarefa">' + esc(s.titulo || '') + '</textarea>'
       + '<div class="props sp-props"><span class="k">Status</span><span class="sp-st" role="group" aria-label="Status"><button type="button" data-spst="0" class="' + (s.feito ? '' : 'on') + '" aria-pressed="' + !s.feito + '">A fazer</button><button type="button" data-spst="1" class="' + (s.feito ? 'on ok' : '') + '" aria-pressed="' + !!s.feito + '">Concluída</button></span>'
       + '<span class="k">Responsável</span><span><select data-spf="resp" aria-label="Responsável"><option value="">Sem responsável</option>' + USERS.map(function(u){ return '<option value="' + u.id + '"' + (s.resp === u.id ? ' selected' : '') + '>' + esc(u.nome) + '</option>'; }).join('') + '</select></span>'
-      + '<span class="k">Prazo</span><span style="display:flex;gap:8px;align-items:center"><input type="date" data-spf="prazo" value="' + esc(s.prazo || '') + '" aria-label="Prazo"><input type="time" class="pz-hora" data-spf="hora" value="' + esc(s.hora || '') + '" aria-label="Horário do prazo" title="Horário (opcional)"' + (s.prazo ? '' : ' disabled') + '>' + (s.prazo ? dueHtml(s.prazo, s.feito, s.hora) : '') + '</span></div>'
+      + '<span class="k">Data inicial</span><span style="display:flex;gap:8px;align-items:center"><input type="date" data-spf="inicio" value="' + esc(s.inicio || '') + '" max="' + esc(s.prazo || '') + '" aria-label="Data inicial"><input type="time" class="pz-hora" data-spf="inicioHora" value="' + esc(s.inicioHora || '') + '" aria-label="Horário de início" title="Horário (opcional)"' + (s.inicio ? '' : ' disabled') + '></span>'
+      + '<span class="k">Tempo estimado</span><span class="est-row"><label class="est-f">' + ICO_AMP + '<input data-spf="estimativa" value="' + esc(fmtEst(+s.estimativa || 0)) + '" placeholder="ex.: 1h" aria-label="Tempo estimado da subtarefa" title="Escreva 2h 30min, 1,5h, 90min ou só 3 (horas)"></label></span>'
+      + '<span class="k">Data final</span><span style="display:flex;gap:8px;align-items:center"><input type="date" data-spf="prazo" value="' + esc(s.prazo || '') + '" min="' + esc(s.inicio || '') + '" aria-label="Data final (prazo)"><input type="time" class="pz-hora" data-spf="hora" value="' + esc(s.hora || '') + '" aria-label="Horário do prazo" title="Horário (opcional)"' + (s.prazo ? '' : ' disabled') + '>' + (s.prazo ? dueHtml(s.prazo, s.feito, s.hora) : '') + '</span></div>'
       + (s.base ? '<p class="sp-base">Base legal: ' + esc(s.base) + '</p>' : '')
       + '<label class="f sp-obs">Observação / descrição<textarea rows="3" data-spf="obs" placeholder="Detalhes, orientações, links do Drive…">' + esc(s.obs || '') + '</textarea></label>'
       + chkHtml(s, 's|' + s.id)
@@ -22668,7 +22705,11 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   }, true);
   document.addEventListener('change', function(e){ var t = e.target; if(!t.dataset || !t.closest || !t.closest('#layer')) return; var x = tarefa(); if(!x) return;
     if(t.dataset.spf !== undefined){ e.stopPropagation(); var s = subDe(x.t, ui.spSub); if(!s) return; var k = t.dataset.spf, v = t.value;
-      if(k === 'titulo') v = v.replace(/\s+/g, ' ').trim() || s.titulo; s[k] = v; if(k === 'prazo' && !v) s.hora = '';
+      if(k === 'titulo') v = v.replace(/\s+/g, ' ').trim() || s.titulo;
+      if((k === 'inicio' && !datasOk(v, s.prazo)) || (k === 'prazo' && !datasOk(s.inicio, v))){ toast('A data inicial precisa ser igual ou anterior à data final.'); renderTask(); return; }
+      if(k === 'estimativa'){ var mn = lerEstimativa(v); if(mn === null){ toast('Não entendi o tempo. Escreva, por exemplo, 2h 30min, 1,5h, 90min ou 3 (horas).'); t.value = fmtEst(+s.estimativa || 0); return; }
+        if(mn !== (+s.estimativa || 0)){ s.estimativa = mn; logT(x.t, mn ? 'estimou “' + s.titulo + '” em ' + fmtEst(mn) : 'removeu o tempo estimado de “' + s.titulo + '”'); salva(); } t.blur(); setTimeout(function(){ render(); renderTask(); }, 0); return; }
+      s[k] = v; if(k === 'prazo' && !v) s.hora = ''; if(k === 'inicio' && !v) s.inicioHora = '';
       if(k === 'resp' && v && v !== me && typeof notify === 'function') notify(v, 'atribuiu a você a subtarefa “' + esc(s.titulo) + '” em “' + esc(x.t.titulo) + '”', x.p.id, x.t.id);
       salva(); if(k !== 'obs' && k !== 'titulo') renderTask(); return; }
     if(t.dataset.clfd !== undefined){ e.stopPropagation(); var a = t.dataset.clfd.split('|'), campo = a.pop(), id = a.pop(), o = dono(a[0] === 't' ? 't' : 's|' + a[1]), it = o && (o.checklist || []).find(function(i){ return i.id === id; }); if(!it) return; it[campo] = t.value.trim(); salva(); return; }
