@@ -5501,13 +5501,78 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 .pz-lim{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--mu-text,#0B0B1A);border-radius:1px}
 .pz-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
 .pz-cfgl{font-size:12.5px}
-.cg-dlg.pz-dlg{width:min(620px,100%)}
 .pz-cfs{display:flex;flex-direction:column;border:1px solid var(--mu-border);border-radius:10px;overflow:hidden}
 .pz-cf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--mu-border-soft)}
 .pz-cf:first-child{border-top:0}.pz-cf>span{display:flex;flex-direction:column;gap:2px}.pz-cf b{font-size:13.5px}
 .pz-cf input{width:150px;text-align:center}
-.tcx-r.pz-or{grid-template-columns:minmax(0,1fr) 150px}
 .pz-dlg .tcx-in::placeholder{color:var(--mu-text-3,#6B6E8F)}
+.cg-dlg.pz-dlg{width:min(680px,100%);overflow:hidden}
+.pz-dlg>.cg-dh,.pz-dlg>.cg-df{flex:none}
+.pz-scroll{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;margin:0 -6px;padding:0 6px 4px}
+.pz-scroll>*{flex:none}
+.pz-gh{gap:10px}
+.pz-tg{flex:1;display:flex;align-items:center;gap:8px;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.pz-tg:focus-visible{outline:2px solid var(--mu-azul,#0000FF);outline-offset:2px;border-radius:6px}
+.pz-gh .tcx-in{width:150px;height:34px}
+.tcx-r.pz-at{padding-left:32px;background:var(--mu-sunken,#F8F9FC)}
+.tcx-r.pz-at .tcx-nm{color:var(--mu-text-2);font-size:13px}
+.tcx-r.pz-or .tcx-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz-vz{padding:10px 12px}
+.cg-dlg.pz-dlg{width:min(680px,100%);overflow:hidden}
+.pz-dlg>.cg-dh,.pz-dlg>.cg-df{flex:none}
+.pz-scroll{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;margin:0 -6px;padding:0 6px 4px}
+.pz-scroll>*{flex:none}
+.pz-gh{gap:10px}
+.pz-tg{flex:1;display:flex;align-items:center;gap:8px;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.pz-tg:focus-visible{outline:2px solid var(--mu-azul,#0000FF);outline-offset:2px;border-radius:6px}
+.pz-gh .tcx-in{width:150px;height:34px}
+.tcx-r.pz-at{padding-left:32px;background:var(--mu-sunken,#F8F9FC)}
+.tcx-r.pz-at .tcx-nm{color:var(--mu-text-2);font-size:13px}
+.tcx-r.pz-or .tcx-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz-vz{padding:10px 12px}
+.pz-tipo{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;background:var(--mu-sunken,#F1F3F9);color:var(--mu-text-2);font:600 11px/1 var(--font-sans);vertical-align:1px;margin-left:4px}
+.pz-ali{display:block;margin-top:2px;font-size:11.5px;white-space:normal}
+.tcx-r.pz-or{padding-left:calc(12px + var(--nv,0) * 16px)}
+.tcx-r.pz-m .tcx-nm{white-space:normal}
+.pz-ac{display:flex;align-items:center;gap:4px}
+.tcx-r.pz-or{grid-template-columns:minmax(0,1fr) auto}
+.pz-orgz{min-height:30px}
+.pz-sub{padding:8px 12px 4px;font:600 12px var(--font-sans);color:var(--mu-text-3,#6B6E8F);border-top:1px solid var(--mu-border-soft)}
+.pz-addb{display:flex;flex-wrap:wrap;gap:4px;border-top:1px dashed var(--mu-border)}
+.pz-form{margin:8px;padding:12px;border:1px solid var(--mu-azul,#0000FF);border-radius:10px;background:color-mix(in srgb,var(--mu-azul,#0000FF) 5%,var(--mu-surface));display:flex;flex-direction:column;gap:10px}
+.pz-form b{font-size:13.5px}
+.pz-frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.pz-frow label{display:flex;flex-direction:column;gap:4px;font:600 12px var(--font-sans);color:var(--mu-text-2)}
+.pz-frow input,.pz-frow select{height:34px;font-size:13.5px}
+.pz-fat{grid-template-columns:minmax(0,1fr) 150px 30px;align-items:center}
+.pz-fl{font:600 12px var(--font-sans);color:var(--mu-text-2)}
+.pz-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pz-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 4px 0 8px;border-radius:6px;background:var(--mu-surface);border:1px solid var(--mu-border);font:600 12px var(--font-sans)}
+.pz-chip button{border:0;background:none;color:var(--mu-text-3);cursor:pointer;width:20px;height:20px;border-radius:4px}
+.pz-alsel{height:30px;font-size:12.5px;max-width:100%}
+.to-fil{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.to-seg button{white-space:nowrap}
+.bik.to-ok .bik-v{color:#067647}.bik.to-bad .bik-v{color:#B42318}
+.to-hd,.to-r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 80px 96px;gap:12px;align-items:center}
+.to-hd{font:600 12px var(--font-sans);color:var(--mu-text-3,#6B6E8F);padding-bottom:6px}.to-hd span:nth-child(n+3){text-align:right}
+.to-r{padding:10px 0;border-top:1px solid var(--mu-border-soft)}
+.to-who{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.to-who b{font-size:13.5px;font-weight:600}.to-who span{font-size:12px;color:var(--mu-text-3,#6B6E8F)}
+.to-who:hover b{color:var(--mu-azul-text,#0000CC)}.to-who:focus-visible{outline:2px solid var(--mu-azul,#0000FF);outline-offset:2px;border-radius:6px}
+.to-viz{position:relative;height:30px}
+.to-tk{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:var(--mu-sunken,#F1F3F9)}
+.to-re{position:absolute;left:0;top:11px;height:8px;border-radius:4px}
+.to-pv{position:absolute;top:4px;width:2px;height:22px;margin-left:-1px;background:var(--mu-text,#0B0B1A);border-radius:1px}
+.to-pv i{position:absolute;top:-13px;left:4px;font:600 10.5px var(--font-sans);font-style:normal;color:var(--mu-text-2)}
+.to-dt{position:absolute;top:10px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid var(--mu-surface)}
+.to-n{text-align:right;font-variant-numeric:tabular-nums}.to-n b{display:block;font-size:15px}.to-n span{font-size:11.5px;color:var(--mu-text-3,#6B6E8F)}
+.to-det{padding:4px 0 12px;overflow-x:auto}
+.to-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mu-text-3,#6B6E8F);margin-top:10px}
+.to-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.to-leg i.dt{border-radius:50%}.to-leg i.pv{width:2px;height:12px;background:var(--mu-text,#0B0B1A);border-radius:1px}
+@media (max-width:700px){.to-hd .to-hv{display:none}.to-hd,.to-r{grid-template-columns:minmax(0,1fr) 64px 80px}.to-r .to-viz{grid-column:1/-1;order:3}}
+.pz-addb .tcx-add{width:auto;flex:none}
+.pz-ac .tcx-in{width:150px}
+.pz-ib{min-height:30px;width:30px;padding:0;justify-content:center;font-size:14px}
 .est-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.est-f{position:relative;display:inline-flex;align-items:center}.est-f .ic{position:absolute;left:10px;color:var(--mu-muted,#6B6F85);pointer-events:none}.est-f input{--bv-pl:30px;width:150px}
 .est-info{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink)}.est-bar{display:inline-block;width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.est-bar i{display:block;height:100%;background:#0000FF;border-radius:3px}.est-info.over{color:#B42318}.est-info.over .est-bar i{background:#D92D20}
 .est-b{display:inline-flex;align-items:center;gap:3px;margin-right:6px;color:var(--mu-muted,#6B6F85);white-space:nowrap}.est-b.over{color:#B42318}
@@ -15845,7 +15910,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
       + (L.length ? '<div class="bi-tscroll"><table class="bi-tb"><thead><tr><th>Processo</th><th>Categoria › Subtipo</th><th>Status</th><th>Responsável</th><th>Município</th><th>Prazo</th></tr></thead><tbody>' + L.map(function(x){ var pr = propDoProcesso(x.p);
         return '<tr><td><button type="button" class="link" data-biopen="' + x.p.id + '"><b>' + esc(pcod(x.p)) + '</b></button><div class="bi-sub2">' + esc(pr.emp || '') + '</div></td><td>' + esc(x.cat) + (x.sub ? ' › ' + esc(x.sub) : '') + (x.catSug ? ' <em class="bi-sug">sugerido</em>' : '') + '</td><td>' + biPill(x.p.status) + (x.res && !x.aberto ? ' ' + pill(RES[x.res].l, RES[x.res].c) : '') + '</td><td>' + esc(x.resp ? first(x.resp) : '—') + '</td><td>' + esc(x.mun || '—') + '</td><td>' + (x.prazo ? fmtD(x.prazo) : '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="bi-vazio">Nenhum processo.</p>') + '</section>'; }
 
-  var ABAS = [['diretoria', 'Diretoria'], ['coordenacao', 'Coordenação'], ['analista', 'Analista'], ['material', 'Material técnico'], ['desempenho', 'Desempenho'], ['consultoria', 'Consultoria']];
+  var ABAS = [['diretoria', 'Diretoria'], ['coordenacao', 'Coordenação'], ['analista', 'Analista'], ['material', 'Material técnico'], ['desempenho', 'Desempenho'], ['orgaos', 'Tempo nos órgãos'], ['consultoria', 'Consultoria']];
   function abasHtml(){ var u = bUI(); return '<div class="seg bi-abas pp-wrap" role="tablist" aria-label="Painéis">' + ABAS.map(function(a){ return '<button type="button" role="tab" data-bitab="' + a[0] + '" class="' + (u.tab === a[0] ? 'on' : '') + '" aria-selected="' + (u.tab === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>'; }
   function filtrosHtml(R){ var u = bUI(), muns = {}; (S.procs || []).forEach(function(p){ var c = String((p.imovel || {}).cidade || '').trim(); if(c) muns[nrm(c)] = c; });
     var sel = function(k, rot, ops){ return '<label class="cg-sel">' + rot + '<select data-bif="' + k + '">' + ops.map(function(o){ return '<option value="' + esc(o[0]) + '" ' + (u[k] === o[0] ? 'selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
@@ -15854,8 +15919,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
         + sel('mun', 'Município', [['', 'Todos']].concat(Object.keys(muns).sort().map(function(k){ return [muns[k], muns[k]]; }))))
       + sel('resp', u.tab === 'analista' ? 'Pessoa' : 'Responsável', [['', u.tab === 'analista' ? 'Eu' : 'Todos']].concat(USERS.map(function(x){ return [x.id, x.nome]; })))
       + (R.cmp ? '<span class="pp-cmp">' + R.cmp + '</span>' : '') + '</div>'; }
+  window.biAbasHtml = abasHtml;
   function renderBI(){
     var u = bUI(); if(u.tab === 'consultoria') return;
+    if(u.tab === 'orgaos' && typeof window.toRender === 'function'){ $('#view').innerHTML = window.toRender(); var co = document.getElementById('crumbNow'); if(co) co.textContent = 'Indicadores'; return; }
     if(u.tab === 'desempenho' && typeof window.dsRender === 'function'){ /* UX-D37 */
       $('#view').innerHTML = '<div class="pagehead"><div><h1>Indicadores</h1><p>Desempenho da equipe na produção de materiais técnicos e tarefas dos processos.</p></div><span class="spacer"></span>' + window.dsCabecalho() + '</div>' + abasHtml() + window.dsRender();
       var cd = document.getElementById('crumbNow'); if(cd) cd.textContent = 'Indicadores'; return; }
@@ -22592,7 +22659,30 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
 (function(){
   if(typeof S === 'undefined') return;
   var CONTA = ['analise', 'notifdev'];
-  var cfg = function(){ var c = (S.cfg && S.cfg.paradoSetor) || {}; return {limite:+c.limite || 10, aviso:+c.aviso || 8, lembrete:+c.lembrete || 5, orgaos:c.orgaos || {}}; };
+  var cfg = function(){ var c = (S.cfg && S.cfg.paradoSetor) || {}; return {limite:+c.limite || 10, aviso:+c.aviso || 8, lembrete:+c.lembrete || 5, orgaos:c.orgaos || {}, setores:c.setores || {}, estrutura:Array.isArray(c.estrutura) ? c.estrutura : [], orgaosCad:c.orgaosCad || []}; };
+  /* "CÉLULA DE LICENCIAMENTO DA CONSTRUÇÃO - Analista" → setor + ator; "17SEUMA/COURB/CEDUR (Célula ...)" → órgão SEUMA, setor SEUMA/COURB/CEDUR */
+  var ATOR = /^(analista( t[eé]cnico)?|articulador(a)?|gerente|coordenador(a)?|secret[aá]ri[oa]( titular| executiv[oa])?|diretor(a)?|assessor(a)?|supervisor(a)?|t[eé]cnic[oa]|fiscal|chefe|procurador(a)?)$/i;
+  var nrm = function(x){ return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); };
+  function partes(txt, p){
+    var t = String(txt || '').replace(/^\s*\d+\s*/, '').trim(), ator = '', nome = '';
+    var m = / - ([^/()]+)$/.exec(t); if(m && t.indexOf('/') < 0 && ATOR.test(m[1].trim())){ ator = m[1].trim(); t = t.slice(0, m.index).trim(); }
+    var pm = /^(.*?)\s*\((.*)\)\s*\*?$/.exec(t); if(pm){ t = pm[1].replace(/\*$/, '').trim(); nome = pm[2].trim(); }
+    t = t.replace(/\*$/, '').trim();
+    var org = t.indexOf('/') > 0 ? t.split('/')[0].trim().toUpperCase() : ((p && p.orgao && typeof orgaoSigla === 'function') ? orgaoSigla({orgao:p.orgao, tram:[]}) : '') || 'SEUMA';
+    var sig = t.indexOf('/') > 0 ? t.split('/').pop().trim() : t;
+    return {org:org, setor:nrm(t), sig:nrm(sig), rot:sig + (nome && nrm(nome) !== nrm(sig) ? ' | ' + nome.charAt(0) + nome.slice(1).toLowerCase() : ''), ator:ator ? ator.charAt(0).toUpperCase() + ator.slice(1).toLowerCase() : ''};
+  }
+  window.paradoPartes = partes;
+  /* setor cadastrado à mão que corresponde ao nome da tramitação: pelos nomes alternativos, pela sigla ou pelo nome */
+  function acharM(c, pt){ var E = c.estrutura || []; return E.find(function(m){ return (m.ali || []).indexOf(pt.setor) >= 0; })
+    || E.find(function(m){ var sg = nrm(m.sigla); return sg && (sg === pt.sig || sg === pt.setor) && (!pt.org || !m.org || m.org === pt.org); })
+    || E.find(function(m){ return m.nome && nrm(m.nome) === pt.setor; }) || null; }
+  window.paradoSetorCad = function(pt){ return acharM(cfg(), pt); };
+  function limiteDe(c, pt){ var m = acharM(c, pt), ak = nrm(pt.ator);
+    if(m){ var v = +((m.at || {})[ak]) || +m.prev || +(c.setores[pt.setor + '|' + ak]) || +(c.setores[pt.setor]); var pm = m, g = 0; while(!v && pm && pm.pai && g++ < 6){ pm = (c.estrutura || []).find(function(x){ return x.id === pm.pai; }); v = pm ? +pm.prev : 0; }
+      return v || +(c.orgaos[m.org || pt.org]) || c.limite; }
+    return +(c.setores[pt.setor + '|' + ak]) || +(c.setores[pt.setor]) || +(c.orgaos[pt.org]) || c.limite; }
+  window.paradoLimite = function(pt){ return limiteDe(cfg(), pt); };
   var isoDe = function(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   var feriado = function(iso){ try{ return typeof crFeriados === 'function' && crFeriados(+iso.slice(0, 4)).has(iso); }catch(_){ return false; } };
   var util = function(iso){ var w = new Date(iso + 'T12:00').getDay(); return w > 0 && w < 6 && !feriado(iso); };
@@ -22612,9 +22702,9 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
     if(!p || CONTA.indexOf(p.status) < 0 || (typeof isOpen === 'function' && !isOpen(p))) return null;
     var a = typeof tramAtual === 'function' ? tramAtual(p) : null, ds = desdeStatus(p), dt = a && a.desde ? a.desde : '';
     var desde = (dt > ds ? dt : ds) || ''; if(!desde) return null;
-    var c = cfg(), org = (typeof orgaoSigla === 'function' && orgaoSigla(p)) || '', lim = +(c.orgaos[org]) || c.limite, av = Math.min(c.aviso, lim);
+    var c = cfg(), pt = partes(a ? a.setor : (p.orgao || ''), p), org = pt.org, lim = limiteDe(c, pt), av = Math.min(c.aviso, lim);
     var du = diasUteis(desde.slice(0, 10), TODAY), setor = a && dt >= ds ? a.setor.split(' (')[0] : (a ? a.setor.split(' (')[0] : (p.orgao || org || 'órgão'));
-    return {du:du, corridos:Math.max(0, -diffDays(desde.slice(0, 10))), desde:desde, setor:setor, org:org, limite:lim, aviso:av, lembrete:c.lembrete,
+    return {ator:a ? pt.ator : '', du:du, corridos:Math.max(0, -diffDays(desde.slice(0, 10))), desde:desde, setor:setor, org:org, limite:lim, aviso:av, lembrete:c.lembrete,
       nivel:du > lim ? 'parado' : du >= av ? 'atencao' : 'ok', k:p.status + '|' + desde.slice(0, 16) + '|' + setor, porTram:!!(a && dt >= ds)};
   }
   window.paradoInfo = info;
@@ -22629,10 +22719,10 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
     return '<div class="drivebox pz-box" style="margin-bottom:14px"><span class="ico" style="background:' + (TONES[cor] || ['#EBEBFF'])[0] + ';color:' + (TONES[cor] || [0, '#0000B3'])[1] + '">' + ic('relogio') + '</span>'
       + '<div class="pz-c"><div class="sub">Controle de prazo | ' + esc((PS[p.status] || {}).l || '') + '</div>'
       + '<div class="pz-h"><b>' + i.du + ' dia' + (i.du === 1 ? '' : 's') + ' úte' + (i.du === 1 ? 'il' : 'is') + ' em ' + esc(i.setor) + '</b>' + (i.nivel === 'ok' ? '' : pill(falta, cor)) + '</div>'
-      + '<div class="sub">desde ' + fmtD(i.desde.slice(0, 10)) + ' (' + i.corridos + ' corridos) | limite ' + (i.org ? 'de ' + esc(i.org) : '') + ': ' + i.limite + ' dias úteis' + (i.porTram ? '' : ' | contando da última mudança de status') + '</div>'
+      + '<div class="sub">desde ' + fmtD(i.desde.slice(0, 10)) + ' (' + i.corridos + ' corridos) | limite' + (i.ator ? ' do ' + esc(i.ator.toLowerCase()) : '') + ': ' + i.limite + ' dias úteis' + (i.porTram ? '' : ' | contando da última mudança de status') + '</div>'
       + '<div class="pz-bar" role="meter" aria-valuemin="0" aria-valuemax="' + i.limite + '" aria-valuenow="' + i.du + '" aria-label="Dias úteis no setor em relação ao limite"><i style="width:' + pct.toFixed(1) + '%;background:' + cor + '"></i><span class="pz-lim" style="left:' + lp.toFixed(1) + '%" title="Limite: ' + i.limite + ' dias úteis"></span></div>'
       + '<div class="pz-acts"><button type="button" class="btn sm" data-pzcobrar="' + p.id + '">' + ic('mais', 'sm') + ' Criar tarefa de cobrança</button><button type="button" class="btn sm ghost" data-pzcontato="' + p.id + '">Registrar contato com o setor</button>'
-      + (uc ? '<span class="sub">último contato ' + fmtD(uc.em.slice(0, 10)) + ' por ' + esc(first(uc.por)) + '</span>' : '') + '<span class="spacer"></span><button type="button" class="btn sm ghost pz-cfgl" data-pzcfg>Limites por órgão</button></div>'
+      + (uc ? '<span class="sub">último contato ' + fmtD(uc.em.slice(0, 10)) + ' por ' + esc(first(uc.por)) + '</span>' : '') + '<span class="spacer"></span><button type="button" class="btn sm ghost pz-cfgl" data-pzcfg>Limites de prazo</button></div>'
       + '</div></div>'; };
 
   /* ---------- lista do Início ---------- */
@@ -22657,24 +22747,86 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
     save(); render(); if(typeof openTask === 'function') openTask(p.id, t.id); toast('Tarefa de cobrança criada'); }
   function contato(p){ var i = info(p); if(!i) return; logP(p, 'registrou contato com ' + i.setor + ' cobrando andamento (' + i.du + ' dias úteis parado)'); save(); render(); toast('Contato registrado. A contagem continua até o processo andar.'); }
 
-  /* ---------- configuração (sócios) ---------- */
-  var ov = null, rasc = null;
-  function fechar(){ if(ov){ ov.remove(); ov = null; } rasc = null; }
-  function orgaosLista(){ var s = {}; Object.keys(typeof ORG_COR === 'object' ? ORG_COR : {}).forEach(function(k){ s[k] = 1; });
-    S.procs.forEach(function(p){ var o = typeof orgaoSigla === 'function' && orgaoSigla(p); if(o) s[o] = 1; }); Object.keys(cfg().orgaos).forEach(function(k){ s[k] = 1; });
-    return Object.keys(s).sort(function(a, b){ return a.localeCompare(b, 'pt'); }); }
-  function desenha(){ var pode = isSocio(), c = rasc || cfg(), n = function(k, v, l, h){ return '<label class="pz-cf"><span><b>' + l + '</b><span class="sub">' + h + '</span></span>' + (pode ? '<input type="number" min="1" max="120" inputmode="numeric" class="tcx-in" data-pzf="' + k + '" value="' + v + '" aria-label="' + l + '">' : '<span class="kp-nv">' + v + ' d.u.</span>') + '</label>'; };
-    var orgs = orgaosLista();
-    ov.innerHTML = '<div class="cg-dlg pz-dlg" role="dialog" aria-modal="true" aria-labelledby="pzT" tabindex="-1"><div class="cg-dh"><div><div class="cg-eyebrow">Processos</div><h2 id="pzT">Controle de prazo no setor</h2></div><button class="x" data-pzx aria-label="Fechar">✕</button></div>'
-      + '<p class="tcx-hint">Conta dias úteis (sem fins de semana, feriados e recessos do cronograma) enquanto o processo está em <b>Análise</b> ou <b>Notificação devolvida</b>, desde a última tramitação ou a última mudança de status. Ao mudar de setor ou de status, a contagem recomeça. ' + (pode ? '' : 'Só a diretoria altera.') + '</p>'
-      + '<div class="pz-cfs">' + n('limite', c.limite, 'Limite padrão', 'Passou disso: vermelho e aviso para responsáveis e observadores') + n('aviso', c.aviso, 'Atenção a partir de', 'Amarelo e aviso só para o responsável') + n('lembrete', c.lembrete, 'Lembrete a cada', 'Novo aviso enquanto continuar parado') + '</div>'
-      + '<section class="tcx-g"><div class="tcx-gh"><h3>Limite por órgão</h3><span class="tcx-n">' + orgs.length + '</span></div><div class="tcx-rows">'
-      + orgs.map(function(o){ var v = c.orgaos[o] || ''; return '<div class="tcx-r pz-or"><span class="tcx-nm">' + esc(o) + '</span>' + (pode ? '<input type="number" min="1" max="120" inputmode="numeric" class="tcx-in" data-pzo="' + esc(o) + '" value="' + esc(v) + '" placeholder="padrão (' + c.limite + ')" aria-label="Limite de ' + esc(o) + ' em dias úteis">' : '<span class="kp-nv">' + (v || c.limite) + ' d.u.' + (v ? '' : ' (padrão)') + '</span>') + '</div>'; }).join('')
-      + '</div>' + (pode ? '<button type="button" class="tcx-add" data-pzoadd>+ Adicionar órgão</button>' : '') + '</section>'
-      + (pode ? '<div class="cg-df"><span class="spacer"></span><button class="btn" data-pzx>Cancelar</button><button class="btn primary" data-pzsave>Salvar</button></div>' : '<div class="cg-df"><span class="spacer"></span><button class="btn" data-pzx>Fechar</button></div>') + '</div>'; }
-  function abrir(){ fechar(); var c = cfg(); rasc = {limite:c.limite, aviso:c.aviso, lembrete:c.lembrete, orgaos:Object.assign({}, c.orgaos)};
+  /* ---------- configuração (sócios): limites + estrutura cadastrada à mão ----------
+     S.cfg.paradoSetor.estrutura = [{id, org, tipo, sigla, nome, pai, prev, ali:[chaves da tramitação], at:{ATOR:prev}}]; orgaosCad = [SIGLA] */
+  var TIPOS = ['Coordenadoria', 'Célula', 'Assessoria', 'Gerência', 'Gabinete', 'Outro setor'];
+  var ATORES = ['Analista', 'Analista técnico', 'Articulador', 'Gerente', 'Coordenador', 'Assessor', 'Secretário titular', 'Procurador'];
+  var ov = null, rasc = null, abertos = {}, busca = '', form = null;
+  function fechar(){ if(ov){ ov.remove(); ov = null; } rasc = null; form = null; }
+  var rotM = function(m){ return (m.sigla || '') + (m.nome && nrm(m.nome) !== nrm(m.sigla) ? (m.sigla ? ' | ' : '') + m.nome : ''); };
+  function arvore(){ var g = {}, c = rasc || cfg();
+    var add = function(txt, p){ if(!txt || txt === 'Órgão externo') return; var pt = partes(txt, p); if(acharM(c, pt)) return; var o = g[pt.org] = g[pt.org] || {}; var st = o[pt.setor] = o[pt.setor] || {rot:pt.rot, atores:{}}; if(pt.ator) st.atores[nrm(pt.ator)] = pt.ator; };
+    S.procs.forEach(function(p){ (p.tram || []).forEach(function(t){ add(t.de, p); add(t.para, p); }); });
+    Object.keys(typeof ORG_COR === 'object' ? ORG_COR : {}).forEach(function(k){ g[k] = g[k] || {}; });
+    Object.keys(c.orgaos).concat(c.orgaosCad || []).concat((c.estrutura || []).map(function(m){ return m.org; })).forEach(function(k){ if(k) g[k] = g[k] || {}; });
+    Object.keys(c.setores).forEach(function(k){ var a = k.split('|'), o2 = Object.keys(g).find(function(o){ return g[o][a[0]]; });
+      if(!o2){ if(acharM(c, {setor:a[0], sig:a[0]})) return; o2 = 'OUTROS'; g.OUTROS = g.OUTROS || {}; g.OUTROS[a[0]] = {rot:a[0], atores:{}}; } if(a[1]) g[o2][a[0]].atores[a[1]] = g[o2][a[0]].atores[a[1]] || a[1].charAt(0) + a[1].slice(1).toLowerCase(); });
+    return g; }
+  function chavesTram(){ var s = {}; S.procs.forEach(function(p){ (p.tram || []).forEach(function(t){ [t.de, t.para].forEach(function(x){ if(!x || x === 'Órgão externo') return; var pt = partes(x, p); s[pt.setor] = pt.rot; }); }); }); return s; }
+  function desenha(){ var pode = isSocio(), c = rasc || cfg(), g = arvore(), q = nrm(busca), E = c.estrutura || [];
+    var n = function(k, v, l, h){ return '<label class="pz-cf"><span><b>' + l + '</b><span class="sub">' + h + '</span></span>' + (pode ? '<input type="number" min="1" max="400" inputmode="numeric" class="tcx-in" data-pzf="' + k + '" value="' + v + '" aria-label="' + l + '">' : '<span class="kp-nv">' + v + ' d.u.</span>') + '</label>'; };
+    var campo = function(attr, key, v, herda, rot){ return pode ? '<input type="number" min="1" max="400" inputmode="numeric" class="tcx-in" ' + attr + '="' + esc(key) + '" value="' + esc(v || '') + '" placeholder="usa ' + esc(herda) + '" aria-label="Previsto de ' + esc(rot) + ' em dias úteis">' : '<span class="kp-nv">' + esc(v ? v + ' d.u.' : 'usa ' + herda) + '</span>'; };
+    var bt = function(attr, v, rot, txt){ return pode ? '<button type="button" class="btn sm ghost pz-ib" ' + attr + '="' + esc(v) + '" aria-label="' + esc(rot) + '" title="' + esc(rot) + '">' + txt + '</button>' : ''; };
+    var nS = function(o){ return Object.keys(g[o]).length + E.filter(function(m){ return m.org === o; }).length; };
+    var orgs = Object.keys(g).sort(function(a, b){ return (a === 'OUTROS') - (b === 'OUTROS') || (nS(b) > 0) - (nS(a) > 0) || a.localeCompare(b, 'pt'); });
+    var corpo = orgs.map(function(o){ var lo = +c.orgaos[o] || 0, herdaO = lo || c.limite, ms = E.filter(function(m){ return m.org === o; });
+      var bate = function(txt){ return !q || nrm(txt).indexOf(q) >= 0; };
+      var sts = Object.keys(g[o]).filter(function(k){ var st = g[o][k]; return bate(o + ' ' + k + ' ' + st.rot + ' ' + Object.keys(st.atores).join(' ')); }).sort(function(a, b){ return g[o][a].rot.localeCompare(g[o][b].rot, 'pt'); });
+      var msv = ms.filter(function(m){ return bate(o + ' ' + rotM(m) + ' ' + (m.ali || []).join(' ') + ' ' + Object.keys(m.at || {}).join(' ')); });
+      if(q && !sts.length && !msv.length && nrm(o).indexOf(q) < 0) return '';
+      var aberto = q ? true : !!abertos[o] || !!(form && form.org === o);
+      var herdaM = function(m){ var pm = m.pai && E.find(function(x){ return x.id === m.pai; }); var v = 0, guard = 0; while(pm && !v && guard++ < 6){ v = +pm.prev || 0; if(!v) pm = pm.pai && E.find(function(x){ return x.id === pm.pai; }); } return v ? v + ' (' + (pm.sigla || 'acima') + ')' : herdaO + ' (' + (lo ? o : 'padrão') + ')'; };
+      var linhaM = function(m, nv){ var ats = Object.keys(m.at || {}).sort();
+        return '<div class="tcx-r pz-or pz-m" style="--nv:' + nv + '"><span class="tcx-nm"><b>' + esc(rotM(m)) + '</b> <span class="pz-tipo">' + esc(m.tipo || 'Setor') + '</span>' + ((m.ali || []).length ? '<small class="sub pz-ali">também aparece como ' + (m.ali || []).map(function(a){ return '“' + esc(a) + '”'; }).join(', ') + '</small>' : '') + '</span>'
+          + '<span class="pz-ac">' + campo('data-pzm', m.id, m.prev, herdaM(m), rotM(m)) + bt('data-pzed', m.id, 'Editar ' + rotM(m), '✎') + bt('data-pzdel', m.id, 'Excluir ' + rotM(m), '✕') + '</span></div>'
+          + ats.map(function(ak){ return '<div class="tcx-r pz-or pz-at" style="--nv:' + (nv + 1) + '"><span class="tcx-nm">' + esc(ak.charAt(0) + ak.slice(1).toLowerCase()) + '</span><span class="pz-ac">' + campo('data-pzma', m.id + '|' + ak, m.at[ak], (+m.prev ? m.prev + ' (setor)' : herdaM(m)), rotM(m) + ' | ' + ak) + bt('data-pzmad', m.id + '|' + ak, 'Tirar ' + ak, '✕') + '</span></div>'; }).join('')
+          + E.filter(function(x){ return x.pai === m.id && msv.indexOf(x) >= 0; }).map(function(x){ return linhaM(x, nv + 1); }).join(''); };
+      var raiz = msv.filter(function(m){ return !m.pai || !E.some(function(x){ return x.id === m.pai && msv.indexOf(x) >= 0; }); });
+      var auto = sts.map(function(k){ var st = g[o][k], ls = +c.setores[k] || 0, ats = Object.keys(st.atores).sort();
+            return '<div class="tcx-r pz-or" style="--nv:0"><span class="tcx-nm" title="' + esc(k) + '">' + esc(st.rot) + '</span><span class="pz-ac">' + campo('data-pzs', k, c.setores[k], herdaO + ' (' + (lo ? o : 'padrão') + ')', st.rot) + (pode ? '<button type="button" class="btn sm ghost pz-orgz" data-pzorg="' + esc(o + '|' + k) + '" title="Cadastrar este setor com sigla, tipo e nomes alternativos">Organizar</button>' : '') + '</span></div>'
+              + ats.map(function(ak){ return '<div class="tcx-r pz-or pz-at" style="--nv:1"><span class="tcx-nm">' + esc(st.atores[ak]) + '</span><span class="pz-ac">' + campo('data-pzs', k + '|' + ak, c.setores[k + '|' + ak], (ls || herdaO) + ' (' + (ls ? 'setor' : lo ? o : 'padrão') + ')', st.rot + ' | ' + st.atores[ak]) + '</span></div>'; }).join(''); }).join('');
+      return '<section class="tcx-g pz-g"><div class="tcx-gh pz-gh"><button type="button" class="pz-tg" data-pzabre="' + esc(o) + '" aria-expanded="' + aberto + '"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (aberto ? 'M7 10l5 5 5-5z' : 'M10 7l5 5-5 5z') + '"/></svg><h3>' + esc(o) + '</h3><span class="tcx-n">' + nS(o) + ' setor' + (nS(o) === 1 ? '' : 'es') + '</span></button>'
+        + campo('data-pzo', o, c.orgaos[o], c.limite + ' (padrão)', o) + '</div>'
+        + (aberto ? '<div class="tcx-rows">' + raiz.map(function(m){ return linhaM(m, 0); }).join('')
+            + (auto ? (ms.length ? '<div class="pz-sub">Da tramitação, ainda sem cadastro</div>' : '') + auto : (!ms.length ? '<p class="tcx-hint pz-vz">Nenhum setor deste órgão ainda. Cadastre abaixo ou espere aparecer na tramitação.</p>' : ''))
+            + (form && form.org === o ? formHtml(c, g) : pode ? '<div class="pz-addb">' + ['Coordenadoria', 'Célula', 'Outro setor'].map(function(t){ return '<button type="button" class="tcx-add" data-pznovo="' + esc(o + '|' + t) + '">+ ' + t + '</button>'; }).join('') + '</div>' : '')
+          + '</div>' : '') + '</section>'; }).join('');
+    var foco = document.activeElement && ov && ov.contains(document.activeElement) && document.activeElement.matches('[data-pzq]');
+    var sc = ov.querySelector('.pz-scroll'), top = sc ? sc.scrollTop : 0;
+    ov.innerHTML = '<div class="cg-dlg tcx-dlg pz-dlg" role="dialog" aria-modal="true" aria-labelledby="pzT" tabindex="-1"><div class="cg-dh"><div><div class="cg-eyebrow">Processos</div><h2 id="pzT">Controle de prazo no setor</h2></div><button class="x" data-pzx aria-label="Fechar">✕</button></div>'
+      + '<div class="pz-scroll"><p class="tcx-hint">Conta dias úteis (sem fins de semana, feriados e recessos do cronograma) só enquanto o processo está com os servidores do órgão (<b>Análise</b> ou <b>Notificação devolvida</b>), desde a última tramitação ou a última mudança de status. Ao mudar de setor, de ator ou de status, a contagem recomeça. ' + (pode ? 'Campo vazio usa o previsto de cima: ator, setor, coordenadoria, órgão e padrão.' : 'Só a diretoria altera.') + '</p>'
+      + '<div class="pz-cfs">' + n('limite', c.limite, 'Previsto padrão', 'Passou disso: vermelho e aviso para responsáveis e observadores') + n('aviso', c.aviso, 'Atenção a partir de', 'Amarelo e aviso só para o responsável') + n('lembrete', c.lembrete, 'Lembrete a cada', 'Novo aviso enquanto continuar parado') + '</div>'
+      + '<div class="tcx-bar"><span class="tcx-busca"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" data-pzq value="' + esc(busca) + '" placeholder="Buscar órgão, setor ou ator" aria-label="Buscar órgão, setor ou ator"></span>' + (pode ? '<button type="button" class="btn sm" data-pznorg>+ Novo órgão</button>' : '') + '</div>'
+      + '<div class="tcx-body">' + (corpo || '<p class="tcx-hint">Nada encontrado.</p>') + '</div>'
+      + '<datalist id="pzAtores">' + ATORES.map(function(a){ return '<option value="' + a + '">'; }).join('') + '</datalist></div>'
+      + (pode ? '<div class="cg-df"><span class="spacer"></span><button class="btn" data-pzx>Cancelar</button><button class="btn primary" data-pzsave>Salvar</button></div>' : '<div class="cg-df"><span class="spacer"></span><button class="btn" data-pzx>Fechar</button></div>') + '</div>';
+    var sc2 = ov.querySelector('.pz-scroll'); if(sc2) sc2.scrollTop = top;
+    if(foco){ var f = ov.querySelector('[data-pzq]'); if(f){ f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
+    if(form && form.foco){ var ff = ov.querySelector('[data-pzff="' + form.foco + '"]'); form.foco = ''; if(ff){ ff.focus(); ff.scrollIntoView({block:'nearest'}); } }
+  }
+  function formHtml(c, g){ var f = form, E = (c.estrutura || []).filter(function(m){ return m.org === f.org && m.id !== f.id; }), ks = chavesTram();
+    var lv = function(rot, campo, inner){ return '<label>' + rot + inner + '</label>'; };
+    var opAli = Object.keys(ks).filter(function(k){ return f.ali.indexOf(k) < 0; }).sort(function(a, b){ return ks[a].localeCompare(ks[b], 'pt'); });
+    return '<div class="pz-form" role="group" aria-label="' + (f.id ? 'Editar setor' : 'Novo setor') + '"><b>' + (f.id ? 'Editar setor' : 'Novo setor em ' + esc(f.org)) + '</b>'
+      + '<div class="pz-frow">' + lv('Tipo', 'tipo', '<select data-pzff="tipo">' + TIPOS.map(function(t){ return '<option' + (t === f.tipo ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>')
+      + lv('Sigla', 'sigla', '<input data-pzff="sigla" value="' + esc(f.sigla) + '" placeholder="Ex.: CECON">')
+      + lv('Nome', 'nome', '<input data-pzff="nome" value="' + esc(f.nome) + '" placeholder="Ex.: Célula de Licenciamento da Construção">')
+      + lv('Fica dentro de', 'pai', '<select data-pzff="pai"><option value="">Direto no órgão</option>' + E.map(function(m){ return '<option value="' + m.id + '"' + (m.id === f.pai ? ' selected' : '') + '>' + esc(rotM(m)) + '</option>'; }).join('') + '</select>')
+      + lv('Previsto (dias úteis)', 'prev', '<input type="number" min="1" max="400" inputmode="numeric" data-pzff="prev" value="' + esc(f.prev || '') + '" placeholder="usa o de cima">') + '</div>'
+      + '<div class="pz-fl">Nomes que aparecem na tramitação e são este mesmo setor</div><div class="pz-chips">' + f.ali.map(function(a, i){ return '<span class="pz-chip">' + esc(ks[a] || a) + '<button type="button" data-pzalx="' + i + '" aria-label="Tirar ' + esc(ks[a] || a) + '">✕</button></span>'; }).join('')
+      + '<select class="pz-alsel" data-pzalsel aria-label="Escolher nome da tramitação"><option value="">+ escolher da tramitação</option>' + opAli.map(function(k){ return '<option value="' + esc(k) + '">' + esc(ks[k]) + '</option>'; }).join('') + '</select></div>'
+      + '<div class="pz-fl">Atores e previsto de cada um</div>' + f.at.map(function(a, i){ return '<div class="pz-frow pz-fat"><input list="pzAtores" data-pzat="' + i + '|n" value="' + esc(a[0]) + '" placeholder="Ex.: Analista" aria-label="Ator"><input type="number" min="1" max="400" inputmode="numeric" data-pzat="' + i + '|v" value="' + esc(a[1] || '') + '" placeholder="usa o do setor" aria-label="Previsto do ator"><button type="button" class="btn sm ghost pz-ib" data-pzatx="' + i + '" aria-label="Tirar ator">✕</button></div>'; }).join('')
+      + '<button type="button" class="tcx-add" data-pzatadd>+ Ator</button>'
+      + '<div class="cg-df"><button type="button" class="btn" data-pzfx>Cancelar</button><button type="button" class="btn primary" data-pzfok>' + (f.id ? 'Salvar setor' : 'Adicionar setor') + '</button></div></div>'; }
+  function abrir(){ fechar(); var c = cfg(); rasc = JSON.parse(JSON.stringify({limite:c.limite, aviso:c.aviso, lembrete:c.lembrete, orgaos:c.orgaos, setores:c.setores, estrutura:c.estrutura || [], orgaosCad:c.orgaosCad || []})); busca = '';
     ov = document.createElement('div'); ov.className = 'cg-ov'; document.body.appendChild(ov); desenha(); setTimeout(function(){ var d = ov && ov.querySelector('.pz-dlg'); if(d) d.focus(); }, 30); }
   window.pzConfig = abrir;
+  function atoresDe(chave, ats){ Object.keys(rasc.setores).forEach(function(k){ var a = k.split('|'); if(a[0] === chave && a[1] && !ats.some(function(x){ return nrm(x[0]) === a[1]; })) ats.push([a[1].charAt(0) + a[1].slice(1).toLowerCase(), rasc.setores[k]]); });
+    S.procs.forEach(function(p){ (p.tram || []).forEach(function(t){ [t.de, t.para].forEach(function(x){ if(!x) return; var pt = partes(x, p); if(pt.setor === chave && pt.ator && !ats.some(function(a){ return nrm(a[0]) === nrm(pt.ator); })) ats.push([pt.ator, '']); }); }); });
+    return ats.filter(function(a){ return String(a[0]).trim(); }); }
+  function novoForm(org, tipo, chave){ var ks = chavesTram(), rot = chave ? (ks[chave] || chave) : '', sg = rot.split(' | ')[0], nm = rot.indexOf(' | ') > 0 ? rot.split(' | ').slice(1).join(' | ') : '';
+    var ats = chave ? atoresDe(chave, []) : [];
+    form = {org:org, id:'', tipo:tipo || 'Célula', sigla:sg.length <= 12 ? sg : '', nome:sg.length > 12 ? sg.charAt(0) + sg.slice(1).toLowerCase() : nm, pai:'', prev:chave ? (rasc.setores[chave] || '') : '', ali:chave ? [chave] : [], at:ats, foco:'sigla'}; abertos[org] = true; desenha(); }
 
   document.addEventListener('click', function(e){ var tg = e.target; if(!tg.closest) return; var el;
     if((el = tg.closest('[data-pzcobrar]'))){ e.stopPropagation(); cobrar(procById(el.dataset.pzcobrar)); return; }
@@ -22683,16 +22835,109 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
     if(tg.closest('[data-pzver]')){ e.stopPropagation(); ui.view = 'proc'; ui.fAlert = 'parado'; render(); return; }
     if(!ov || !(tg === ov || tg.closest('.pz-dlg'))) return; e.stopPropagation();
     if(tg === ov || tg.closest('[data-pzx]')){ fechar(); return; }
+    if((el = tg.closest('[data-pzabre]'))){ var ko = el.dataset.pzabre; abertos[ko] = !abertos[ko]; desenha(); return; }
     if(!isSocio()) return;
-    if(tg.closest('[data-pzoadd]')){ var o = prompt('Sigla do órgão (ex.: SEMACE, CRI, IPHAN):'); if(!o || !o.trim()) return; o = o.trim().toUpperCase(); if(!(o in rasc.orgaos)) rasc.orgaos[o] = ''; desenha(); var i = ov.querySelector('[data-pzo="' + o + '"]'); if(i) i.focus(); return; }
-    if(tg.closest('[data-pzsave]')){ var lim = Math.max(1, Math.round(+rasc.limite || 10)), avs = Math.max(1, Math.round(+rasc.aviso || 8)), lem = Math.max(1, Math.round(+rasc.lembrete || 5));
-      if(avs > lim){ toast('“Atenção a partir de” precisa ser menor ou igual ao limite padrão.'); return; }
-      var os = {}; Object.keys(rasc.orgaos).forEach(function(k){ var v = Math.round(+rasc.orgaos[k]); if(v > 0) os[k] = v; });
-      S.cfg.paradoSetor = {limite:lim, aviso:avs, lembrete:lem, orgaos:os}; save(); fechar(); render(); toast('Controle de prazo salvo'); return; }
+    if(tg.closest('[data-pznorg]')){ var o = prompt('Sigla do órgão (ex.: SEMACE, CRI, IPHAN):'); if(!o || !o.trim()) return; o = o.trim().toUpperCase(); if(rasc.orgaosCad.indexOf(o) < 0) rasc.orgaosCad.push(o); abertos[o] = true; busca = ''; desenha(); return; }
+    if((el = tg.closest('[data-pznovo]'))){ var a = el.dataset.pznovo.split('|'); novoForm(a[0], a[1] === 'Outro setor' ? 'Outro setor' : a[1]); return; }
+    if((el = tg.closest('[data-pzorg]'))){ var b = el.dataset.pzorg.split('|'); novoForm(b[0], 'Célula', b.slice(1).join('|')); return; }
+    if((el = tg.closest('[data-pzed]'))){ var m = rasc.estrutura.find(function(x){ return x.id === el.dataset.pzed; }); if(!m) return;
+      form = {org:m.org, id:m.id, tipo:m.tipo, sigla:m.sigla, nome:m.nome, pai:m.pai || '', prev:m.prev || '', ali:(m.ali || []).slice(), at:Object.keys(m.at || {}).map(function(k){ return [k.charAt(0) + k.slice(1).toLowerCase(), m.at[k]]; }), foco:'sigla'}; desenha(); return; }
+    if((el = tg.closest('[data-pzdel]'))){ var md = rasc.estrutura.find(function(x){ return x.id === el.dataset.pzdel; }); if(!md || !confirm('Excluir “' + rotM(md) + '” do cadastro? Os nomes da tramitação voltam para a lista automática.')) return;
+      rasc.estrutura = rasc.estrutura.filter(function(x){ return x.id !== md.id; }).map(function(x){ if(x.pai === md.id) x.pai = md.pai || ''; return x; }); desenha(); return; }
+    if((el = tg.closest('[data-pzmad]'))){ var c2 = el.dataset.pzmad.split('|'), m2 = rasc.estrutura.find(function(x){ return x.id === c2[0]; }); if(m2 && m2.at) delete m2.at[c2[1]]; desenha(); return; }
+    if(form){
+      if(tg.closest('[data-pzfx]')){ form = null; desenha(); return; }
+      if((el = tg.closest('[data-pzalx]'))){ form.ali.splice(+el.dataset.pzalx, 1); desenha(); return; }
+      if(tg.closest('[data-pzatadd]')){ form.at.push(['', '']); form.foco = ''; desenha(); var u = ov.querySelectorAll('[data-pzat$="|n"]'); if(u.length) u[u.length - 1].focus(); return; }
+      if((el = tg.closest('[data-pzatx]'))){ form.at.splice(+el.dataset.pzatx, 1); desenha(); return; }
+      if(tg.closest('[data-pzfok]')){ var f = form; if(!String(f.sigla).trim() && !String(f.nome).trim()){ toast('Preencha a sigla ou o nome do setor.'); form.foco = 'sigla'; desenha(); return; }
+        var at = {}; f.at.forEach(function(a){ var k = nrm(a[0]); if(k) at[k] = Math.round(+a[1]) > 0 ? Math.round(+a[1]) : ''; });
+        var reg = {id:f.id || uid(), org:f.org, tipo:f.tipo, sigla:String(f.sigla).trim(), nome:String(f.nome).trim(), pai:f.pai || '', prev:Math.round(+f.prev) > 0 ? Math.round(+f.prev) : '', ali:f.ali.slice(), at:at};
+        var outro = rasc.estrutura.find(function(x){ return x.id !== reg.id && x.ali.some(function(a){ return reg.ali.indexOf(a) >= 0; }); }); if(outro){ toast('Um destes nomes já está em “' + rotM(outro) + '”.'); return; }
+        if(f.id) rasc.estrutura = rasc.estrutura.map(function(x){ return x.id === f.id ? reg : x; }); else rasc.estrutura.push(reg);
+        reg.ali.forEach(function(k){ Object.keys(rasc.setores).forEach(function(s){ if(s === k || s.indexOf(k + '|') === 0) delete rasc.setores[s]; }); });   /* o previsto passa a valer pelo cadastro */
+        form = null; desenha(); toast('Setor ' + (f.id ? 'atualizado' : 'adicionado') + '. Clique em Salvar para gravar.'); return; }
+    }
+    if(tg.closest('[data-pzsave]')){ if(form){ toast('Termine ou cancele o setor que está editando.'); return; }
+      var lim = Math.max(1, Math.round(+rasc.limite || 10)), avs = Math.max(1, Math.round(+rasc.aviso || 8)), lem = Math.max(1, Math.round(+rasc.lembrete || 5));
+      if(avs > lim){ toast('“Atenção a partir de” precisa ser menor ou igual ao previsto padrão.'); return; }
+      var os = {}, ss = {}; Object.keys(rasc.orgaos).forEach(function(k){ var v = Math.round(+rasc.orgaos[k]); if(v > 0) os[k] = v; }); Object.keys(rasc.setores).forEach(function(k){ var v = Math.round(+rasc.setores[k]); if(v > 0) ss[k] = v; });
+      S.cfg.paradoSetor = {limite:lim, aviso:avs, lembrete:lem, orgaos:os, setores:ss, estrutura:rasc.estrutura, orgaosCad:rasc.orgaosCad}; save(); fechar(); render(); toast('Controle de prazo salvo'); return; }
   }, true);
-  document.addEventListener('input', function(e){ var t = e.target; if(!ov || !rasc || !t.closest || !t.closest('.pz-dlg')) return;
-    if(t.dataset.pzf) rasc[t.dataset.pzf] = t.value; if(t.dataset.pzo) rasc.orgaos[t.dataset.pzo] = t.value; });
-  document.addEventListener('keydown', function(e){ if(ov && e.key === 'Escape'){ e.stopPropagation(); fechar(); } }, true);
+  document.addEventListener('input', function(e){ var t = e.target; if(!ov || !rasc || !t.closest || !t.closest('.pz-dlg')) return; var d = t.dataset;
+    if(d.pzf) rasc[d.pzf] = t.value; if(d.pzo) rasc.orgaos[d.pzo] = t.value; if(d.pzs) rasc.setores[d.pzs] = t.value;
+    if(d.pzm){ var m = rasc.estrutura.find(function(x){ return x.id === d.pzm; }); if(m) m.prev = t.value; }
+    if(d.pzma){ var a = d.pzma.split('|'), m2 = rasc.estrutura.find(function(x){ return x.id === a[0]; }); if(m2){ m2.at = m2.at || {}; m2.at[a[1]] = t.value; } }
+    if(form && d.pzff) form[d.pzff] = t.value;
+    if(form && d.pzat){ var b = d.pzat.split('|'); if(form.at[+b[0]]) form.at[+b[0]][b[1] === 'n' ? 0 : 1] = t.value; } });
+  document.addEventListener('change', function(e){ var t = e.target; if(!ov || !form || !t.matches) return;
+    if(t.matches('[data-pzalsel]') && t.value){ form.ali.push(t.value); form.at = atoresDe(t.value, form.at); if(!form.sigla && !form.nome){ var r = (chavesTram()[t.value] || '').split(' | '); form.sigla = r[0].length <= 12 ? r[0] : ''; form.nome = r[1] || (r[0].length > 12 ? r[0] : ''); } desenha(); return; }
+    if(t.matches('select[data-pzff]')) form[t.dataset.pzff] = t.value; }, true);
+  document.addEventListener('input', function(e){ var t = e.target; if(!ov || !t.matches || !t.matches('[data-pzq]')) return; busca = t.value; desenha(); }, true);
+  document.addEventListener('keydown', function(e){ if(ov && e.key === 'Escape'){ e.stopPropagation(); if(form){ form = null; desenha(); } else fechar(); } }, true);
+
+  /* ---------- Indicadores › Tempo nos órgãos: previsto × realizado por setor e ator ----------
+     Passagem = tempo seguido no mesmo setor e ator (despachos seguidos no mesmo lugar viram uma passagem só).
+     Conta só os dias úteis em que o processo estava com os servidores (Análise ou Notificação devolvida). */
+  function eventosStatus(p){ var porRot = {}; PROC_ST.forEach(function(s){ porRot[s.l] = s.k; });
+    return (p.log || []).map(function(l){ if(!l || !l.em) return null; if(l.tipo === 'status' && l.para && PS[l.para]) return {em:l.em.slice(0, 10), st:l.para};
+      var m = /mudou o status(?: do processo)? para “([^”]+)”/.exec(l.txt || ''); return m && porRot[m[1]] ? {em:l.em.slice(0, 10), st:porRot[m[1]]} : null; }).filter(Boolean).sort(function(a, b){ return a.em.localeCompare(b.em); }); }
+  function duServidor(ini, fim, ev){ var n = 0, d = new Date(ini + 'T12:00'), f = new Date(fim + 'T12:00'), g = 0, k = 0, st = null;
+    if(ev.length){ while(k < ev.length && ev[k].em <= ini){ st = ev[k].st; k++; } if(st === null) st = ev[0].st; }
+    while(d < f && g++ < 4000){ d.setDate(d.getDate() + 1); var s = isoDe(d); while(k < ev.length && ev[k].em <= s){ st = ev[k].st; k++; } if(util(s) && (!ev.length || CONTA.indexOf(st) >= 0)) n++; } return n; }
+  function passagens(){ var c = cfg(), out = [];
+    S.procs.forEach(function(p){ var tr = (p.tram || []).filter(function(t){ return t && t.em; }).slice().sort(function(a, b){ return a.em.localeCompare(b.em); }); if(!tr.length) return;
+      var ev = eventosStatus(p), ps = [];
+      tr.forEach(function(t){ var s = t.acao === 'encaminhou' && t.para ? t.para : t.de; if(!s || s === 'Órgão externo') return; var pt = partes(s, p), m = acharM(c, pt);
+        var k = (m ? 'm:' + m.id : (pt.org + ':' + pt.setor)) + '|' + nrm(pt.ator), l = ps[ps.length - 1]; if(l && l.k === k) return;
+        ps.push({k:k, pt:pt, m:m, ini:t.em.slice(0, 10)}); });
+      ps.forEach(function(x, i){ var fim = ps[i + 1] ? ps[i + 1].ini : null, aberto = !fim && (typeof isOpen !== 'function' || isOpen(p)) && CONTA.indexOf(p.status) >= 0;
+        if(!fim && !aberto) return;
+        out.push({p:p, k:x.k, org:x.m ? x.m.org : x.pt.org, setor:x.m ? rotM(x.m) : x.pt.rot, ator:x.pt.ator, ini:x.ini, fim:fim, aberto:aberto, du:duServidor(x.ini, fim || TODAY, ev), prev:limiteDe(c, x.pt)}); }); });
+    return out; }
+  var TO = {per:'12m', org:''};
+  var corDe = function(r, p){ return r <= p ? '#12B76A' : r <= p * 1.5 ? '#E0A800' : '#D92D20'; };
+  var fmtN = function(v){ return String(Math.round(v * 10) / 10).replace('.', ','); };
+  window.toRender = function(){
+    var dias = {'30d':30, '90d':90, '12m':365}[TO.per] || 365, lim = new Date(); lim.setDate(lim.getDate() - dias); var limI = isoDe(lim);
+    var P = passagens().filter(function(x){ return (x.aberto || x.fim >= limI) && (!TO.org || x.org === TO.org); });
+    var orgs = {}; passagens().forEach(function(x){ orgs[x.org] = 1; });
+    var feitos = P.filter(function(x){ return !x.aberto; }), dentro = feitos.filter(function(x){ return x.du <= x.prev; }).length, ab = P.filter(function(x){ return x.aberto; }), acima = ab.filter(function(x){ return x.du > x.prev; }).sort(function(a, b){ return (b.du - b.prev) - (a.du - a.prev); });
+    var maior = ab.slice().sort(function(a, b){ return b.du - a.du; })[0];
+    var G = {}; P.forEach(function(x){ var g = G[x.k] = G[x.k] || {k:x.k, org:x.org, setor:x.setor, ator:x.ator, prev:x.prev, f:[], a:[]}; (x.aberto ? g.a : g.f).push(x); });
+    var linhas = Object.keys(G).map(function(k){ var g = G[k], d = g.f.map(function(x){ return x.du; }).sort(function(a, b){ return a - b; });
+      g.media = d.length ? d.reduce(function(a, b){ return a + b; }, 0) / d.length : null; g.mediana = d.length ? d[Math.floor(d.length / 2)] : null; g.dentro = d.length ? Math.round(d.filter(function(v){ return v <= g.prev; }).length / d.length * 100) : null; return g; })
+      .sort(function(a, b){ var ra = a.media !== null ? a.media / a.prev : Math.max.apply(null, a.a.map(function(x){ return x.du; })) / a.prev, rb = b.media !== null ? b.media / b.prev : Math.max.apply(null, b.a.map(function(x){ return x.du; })) / b.prev; return rb - ra; });
+    var seg = '<div class="seg to-seg" role="group" aria-label="Período">' + [['30d', '30 dias'], ['90d', '90 dias'], ['12m', '12 meses']].map(function(a){ return '<button type="button" data-toper="' + a[0] + '" class="' + (TO.per === a[0] ? 'on' : '') + '" aria-pressed="' + (TO.per === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>'
+      + '<label class="cg-sel">Órgão<select data-toorg><option value="">Todos</option>' + Object.keys(orgs).sort().map(function(o){ return '<option' + (o === TO.org ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label>'
+      + (isSocio() ? '<button type="button" class="btn sm" data-pzcfg>Previstos e setores</button>' : '');
+    var bik = function(t, v, s, cls){ return '<div class="bik sem' + (cls ? ' ' + cls : '') + '"><span class="bik-l">' + t + '</span><span class="bik-v">' + v + '</span><span class="bik-s">' + s + '</span></div>'; };
+    var kp = '<div class="biks to-ks">' + bik('Passagens por setores', P.length, feitos.length + ' concluídas | ' + ab.length + ' em andamento')
+      + bik('Saíram dentro do previsto', feitos.length ? Math.round(dentro / feitos.length * 100) + '%' : '—', feitos.length ? dentro + ' de ' + feitos.length + ' passagens' : 'sem passagens concluídas', feitos.length && dentro / feitos.length >= .8 ? 'to-ok' : feitos.length ? 'to-bad' : '')
+      + bik('Agora acima do previsto', acima.length, acima.length ? 'processos com os servidores' : 'nenhum', acima.length ? 'to-bad' : '')
+      + bik('Maior espera em aberto', maior ? maior.du + ' d.u.' : '—', maior ? esc(maior.org + ' | ' + maior.setor.split(' | ')[0]) : 'nenhum processo com os servidores') + '</div>';
+    var linha = function(g){ var mx = Math.max.apply(null, [g.prev * 2, g.media || 0].concat(g.a.map(function(x){ return x.du; })).concat([1])) * 1.05, cor = g.media !== null ? corDe(g.media, g.prev) : '#9A9DB0', ab2 = TO.ab === g.k;
+      return '<div class="to-r"><button type="button" class="to-who" data-toab="' + esc(g.k) + '" aria-expanded="' + ab2 + '"><b>' + esc(g.org + ' | ' + g.setor) + '</b><span>' + (g.ator ? esc(g.ator) + ' | ' : '') + g.f.length + ' passage' + (g.f.length === 1 ? 'm' : 'ns') + (g.a.length ? ' | ' + g.a.length + ' lá agora' : '') + (g.dentro !== null ? ' | ' + g.dentro + '% no prazo' : '') + '</span></button>'
+        + '<div class="to-viz" aria-hidden="true"><span class="to-tk"></span>' + (g.media !== null ? '<span class="to-re" style="width:' + Math.min(100, g.media / mx * 100).toFixed(1) + '%;background:' + cor + '"></span>' : '') + '<span class="to-pv" style="left:' + (g.prev / mx * 100).toFixed(1) + '%"><i>' + g.prev + '</i></span>'
+        + g.a.map(function(x){ return '<span class="to-dt" style="left:' + Math.min(100, x.du / mx * 100).toFixed(1) + '%;background:' + (x.du > g.prev ? '#D92D20' : '#0000FF') + '" title="' + esc(pcod(x.p)) + ': ' + x.du + ' d.u."></span>'; }).join('') + '</div>'
+        + '<div class="to-n"><b>' + g.prev + '</b><span>previsto</span></div><div class="to-n"><b style="color:' + cor + '">' + (g.media !== null ? fmtN(g.media) : '—') + '</b><span>' + (g.mediana !== null ? 'metade até ' + g.mediana : 'sem concluídas') + '</span></div></div>'
+        + (ab2 ? '<div class="to-det"><table class="bi-tb"><thead><tr><th>Processo</th><th>Entrou</th><th>Saiu</th><th>Dias úteis</th></tr></thead><tbody>' + g.a.concat(g.f.slice().sort(function(a, b){ return b.ini.localeCompare(a.ini); })).map(function(x){ var pr = typeof propDoProcesso === 'function' ? propDoProcesso(x.p) || {} : {};
+            return '<tr><td><button type="button" class="link" data-biopen="' + x.p.id + '"><b>' + esc(pcod(x.p)) + '</b></button><div class="bi-sub2">' + esc(pr.emp || x.p.servico || '') + '</div></td><td>' + fmtD(x.ini) + '</td><td>' + (x.aberto ? '<span class="sub">lá agora</span>' : fmtD(x.fim)) + '</td><td>' + pill(x.du + ' d.u.', x.du > x.prev ? '#D92D20' : '#12B76A') + '</td></tr>'; }).join('') + '</tbody></table></div>' : ''); };
+    var leg = '<div class="to-leg"><span><i style="background:#12B76A"></i>média dentro do previsto</span><span><i style="background:#E0A800"></i>até 50% acima</span><span><i style="background:#D92D20"></i>mais de 50% acima</span><span><i class="dt" style="background:#0000FF"></i>processo lá agora</span><span><i class="pv"></i>previsto</span></div>';
+    return '<div class="pagehead"><div><h1>Indicadores</h1><p>Quanto tempo cada setor e ator do órgão segura os processos, comparado com o previsto de vocês.</p></div><span class="spacer"></span></div>' + (typeof window.biAbasHtml === 'function' ? window.biAbasHtml() : '')
+      + '<div class="bi-fil to-fil">' + seg + '</div>' + kp
+      + '<section class="bi-sec"><div class="bi-sh"><div><h2>Previsto × realizado, por setor e ator</h2><p>Dias úteis de cada passagem, contando só quando o processo estava com os servidores (Análise ou Notificação devolvida). A barra é a média real; a linha é o previsto; os pontos são os processos que estão lá agora. Clique no nome para ver os processos.</p></div></div>'
+      + (linhas.length ? '<div class="to-hd"><span>Setor | ator</span><span class="to-hv">Média real × previsto</span><span>Previsto</span><span>Média real</span></div>' + linhas.map(linha).join('') + leg : '<p class="bi-vazio">Nenhuma passagem por setor no período.</p>') + '</section>'
+      + '<section class="bi-sec"><div class="bi-sh"><div><h2>Parados agora, acima do previsto</h2><p>Processos com os servidores há mais tempo que o previsto do setor ou ator.</p></div></div>'
+      + (acima.length ? '<div class="bi-tscroll"><table class="bi-tb"><thead><tr><th>Processo</th><th>Onde está</th><th>Desde</th><th>Previsto</th><th>Agora</th></tr></thead><tbody>' + acima.map(function(x){ var pr = typeof propDoProcesso === 'function' ? propDoProcesso(x.p) || {} : {};
+          return '<tr><td><button type="button" class="link" data-biopen="' + x.p.id + '"><b>' + esc(pcod(x.p)) + '</b></button><div class="bi-sub2">' + esc(pr.emp || x.p.servico || '') + '</div></td><td>' + esc(x.org + ' | ' + x.setor) + (x.ator ? '<div class="bi-sub2">' + esc(x.ator) + '</div>' : '') + '</td><td>' + fmtD(x.ini) + '</td><td>' + x.prev + ' d.u.</td><td>' + pill(x.du + ' d.u.', '#D92D20') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="bi-vazio">Nenhum processo acima do previsto agora.</p>') + '</section>';
+  };
+  window.toPassagens = passagens;
+  document.addEventListener('click', function(e){ var tg = e.target; if(!tg.closest || ui.view !== 'kpi') return; var el;
+    if((el = tg.closest('[data-toper]'))){ e.stopPropagation(); TO.per = el.dataset.toper; render(); return; }
+    if((el = tg.closest('[data-toab]'))){ e.stopPropagation(); TO.ab = TO.ab === el.dataset.toab ? '' : el.dataset.toab; render(); return; }
+  }, true);
+  document.addEventListener('change', function(e){ var t = e.target; if(!t.matches || !t.matches('[data-toorg]')) return; TO.org = t.value; TO.ab = ''; render(); }, true);
 
   /* ---------- avisos (a partir das 8h; uma vez por nível, guardado no processo) ---------- */
   var ultimo = 0;
