@@ -14577,10 +14577,10 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     if(n.procId && !procById(n.procId)) irPara('p', n.procId);
     if(n.propId && typeof rawProp === 'function' && !rawProp(n.propId)) irPara('r', n.propId);
     if(n.matId && !matById(n.matId) || !n.matId && !n.propId && n.procId && !procById(n.procId)){ render(); toast('Este item foi excluído do CRM. Use Limpar para tirá-lo da caixa.'); return; }
-    if(n.matId){ ui.view = 'mat'; render(); openMat(n.matId); return; }
-    if(n.propId && typeof rawProp === 'function' && rawProp(n.propId)){ ui.view = 'prop'; render(); openDrawer('prop', n.propId, 'aprovacao'); return; }
+    if(n.matId){ render(); openMat(n.matId); return; }
+    if(n.propId && typeof rawProp === 'function' && rawProp(n.propId)){ render(); openDrawer('prop', n.propId, 'aprovacao'); return; }
     if(!procById(n.procId)){ render(); return; }
-    ui.view = 'proc'; openDrawer('proc', n.procId, n.taskId ? 'tarefas' : 'comentarios'); if(n.taskId) openTask(n.procId, n.taskId); render();
+    openDrawer('proc', n.procId, n.taskId ? 'tarefas' : 'comentarios'); if(n.taskId) openTask(n.procId, n.taskId); render();
   }
   function amanha8(){ var d = new Date(); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); return d.toISOString(); }
 
