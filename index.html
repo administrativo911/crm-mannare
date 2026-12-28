@@ -5493,6 +5493,8 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.fx-sug{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.cfr-bn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:var(--sx-r-card,8px);background:#FFF4D9;color:#16182B}.cfr-bn>div{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}.cfr-bn span{font-size:12.5px;color:#6B4700}
 .fc-fil{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.tcx-busca.fc-busca{flex:0 0 100%;max-width:none}.fc-busca input{height:38px}
 .fc-sh{flex-wrap:wrap}.fc-sh .seg{flex-wrap:wrap;overflow:visible;max-width:100%}.fc-por{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 12px var(--font-sans);color:var(--mu-text-3,#6B6E8F)}
 @media (max-width:700px){.fc-fil .cg-sel{width:100%;display:flex;align-items:center;gap:8px}.fc-fil .cg-sel select{flex:1;min-width:0}}
@@ -9826,6 +9828,14 @@ const finDiasAtraso = data => { const d = data ? daysTo(data) : null; return d !
 function finPeriodo(f, getData){
   return o => { const d = String(getData(o) || '').slice(0, 10);
     if(f.mes && d.slice(0, 7) !== f.mes) return false; if(f.de && (!d || d < f.de)) return false; if(f.ate && (!d || d > f.ate)) return false; return true; }; }
+/* sugestões quando o filtro não acha nada: outros status no mesmo período, ou o que foi pago no período */
+function finSugestao(k, f, noPeriodo, pagosNoPer, todosK){
+  const per = f.de || f.ate ? (f.de && f.ate && f.de === f.ate ? 'em ' + fmtDateBR(f.de) : 'nesse período') : f.mes ? 'em ' + fmtMes(f.mes) : 'nesse período', b = [];
+  if(noPeriodo) b.push(`<button type="button" class="btn sm" data-fxsug="${k}||${todosK}">Ver ${noPeriodo} em outros status</button>`);
+  if(f.campo !== 'pag' && pagosNoPer) b.push(`<button type="button" class="btn sm primary" data-fxsug="${k}|pag|pago">Ver ${pagosNoPer} pago${pagosNoPer === 1 ? '' : 's'} ${per}</button>`);
+  return b.length ? `<div class="fx-sug">${b.join('')}</div><div class="sub" style="margin-top:6px">O filtro de período usa a data escolhida ao lado (${esc({prev:'Previsão', pag:'Pagamento', emis:'Emissão da NF', venc:'Vencimento', ped:'Data do pedido'}[f.campo] || f.campo)}). Para ver o que foi pago num dia, escolha <b>Pagamento</b>.</div>` : ''; }
+document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-fxsug]'); if(!el) return; e.stopPropagation(); const [k, campo, st] = el.dataset.fxsug.split('|'), f = k === 'rec' ? ui.finR : (ui.finP || {})[k]; if(!f) return;
+  if(campo){ f.campo = campo; f.mes = f.de || f.ate ? '' : f.mes; } f.st = st; render(); }, true);
 function finPeriodoHtml(k, f, campos, meses){
   return `<div class="fper" role="group" aria-label="Período"><select data-ffcampo="${k}" aria-label="Data usada no período">${campos.map(([v, l]) => `<option value="${v}" ${v === f.campo ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <select data-ffmes="${k}" aria-label="Mês"><option value="">Todos os meses</option>${meses.map(m => `<option value="${m}" ${m === f.mes ? 'selected' : ''}>${fmtMes(m)}</option>`).join('')}</select>
@@ -9872,7 +9882,7 @@ function finReceber(){
           <td>${fmtDateBR(r.previsao) || '—'}${typeof prevTag === 'function' ? prevTag(r) : ''}${finDue(r.previsao, ab)}${lt && !r.previsao ? '<span class="fdue atr">NF atrasada</span>' : ''}</td><td class="num">${brl(numBR(r.valorBruto))}</td><td class="num">${brl(liquidoDe(r))}${(dv => Object.keys(dv.d).length ? `<span class="fdiv-row" title="${esc(DIV_FONTE[dv.fonte])}">${divTxt(dv.d)}</span>` : '<span class="fdiv-row">sem divisão</span>')(divDe(r))}</td>
           <td>${recPill(r)}${r.status === 'pago' ? finPagoInfo(r, r.valorBruto) : ''}</td><td>${re && /^https?:/.test(r.linkNota || '') ? `<a class="link" href="${esc(r.linkNota)}" target="_blank" rel="noopener">${r.numeroND ? 'ND ' + esc(r.numeroND) : 'Nota de débito'} ↗</a>` : esc(r.nf || (r.numeroND ? 'ND ' + r.numeroND : '—'))}${r.emissao ? `<div class="sub">${fmtDateBR(r.emissao)}</div>` : ''}</td>${finAcoes('rec', r, ab)}</tr>`; }).join('')
         + `<tr class="ftot"><td colspan="3">${filtrado ? 'Total filtrado' : 'Total'} (${list.length})</td><td class="num">${brl(sum(list, r => numBR(r.valorBruto)))}</td><td class="num">${brl(sum(list, liquidoDe))}</td><td colspan="3"></td></tr>`
-      : `<tr class="nohover"><td colspan="8" class="empty">${RT.length ? 'Nenhum recebível com esses filtros.' : 'Nenhum recebível ainda. Eles aparecem aqui quando uma proposta é aceita pelo cliente, ou use <b>Recebível avulso</b>.'}</td></tr>`}</tbody></table></div>
+      : `<tr class="nohover"><td colspan="8" class="empty">${RT.length ? 'Nenhum recebível com esses filtros.' + finSugestao('rec', f, R.length, comPer ? RT.filter(r => r.status === 'pago' && finPeriodo(f, x => x.dataPagamento)(r) && passa(r, true)).length : 0, 'todas') : 'Nenhum recebível ainda. Eles aparecem aqui quando uma proposta é aceita pelo cliente, ou use <b>Recebível avulso</b>.'}</td></tr>`}</tbody></table></div>
     <div class="blk fin-tab"><h2 class="h3">Recebido por mês <span class="sub">(pela data de pagamento)</span></h2>${ms.length ? `<table class="atable fin-mes"><thead><tr><th>Mês</th><th class="num">Bruto</th><th class="num">Imposto</th><th class="num">Desembolso</th><th class="num">Líquido</th></tr></thead>
       <tbody>${ms.map(m => `<tr class="nohover"><td>${fmtMes(m)}</td>${linhaRep(pagos.filter(r => r.dataPagamento.slice(0, 7) === m))}</tr>`).join('')}<tr class="ftot"><td>Total</td>${linhaRep(pagos.filter(r => ms.includes(r.dataPagamento.slice(0, 7))))}</tr></tbody></table>` : '<p class="sub fin-vazio">Nenhum pagamento registrado ainda.</p>'}</div>`;
 }
@@ -9911,7 +9921,7 @@ function finPagar(tipo){
         const p = x.propostaId && rawProp(x.propostaId);
         return `<tr data-pag="${x.id}" class="${lt ? 'flate' : ''}"><td><b>${esc(x.descricao || '—')}</b>${x.origemParceria ? ' <span class="ftag">parceiro</span>' : ''}${x.recebivelId && x.descontar !== false ? ' <span class="ftag">desembolso</span>' : ''}<div class="sub">${esc([x.fornecedor, x.empreendimento, x.parcela ? 'parcela ' + x.parcela : ''].filter(Boolean).join(' | '))}</div></td><td>${fmtDateBR(x.dataPedido) || '—'}</td>${venc(x)}<td class="num">${brl(numBR(x.valor))}</td><td>${pagPill(x)}${x.status === 'pago' ? finPagoInfo(x, x.valor) : ''}</td><td>${p ? esc(p.codigo) + `<div class="sub">${esc(String(p.cliente || '').slice(0, 28))}</div>` : '—'}</td>${finAcoes('pag', x, ab)}</tr>`; }).join('')
         + `<tr class="ftot"><td colspan="3">${filtrado ? 'Total filtrado' : 'Total'} (${list.length})</td><td class="num">${brl(sum(list))}</td><td colspan="3"></td></tr>`
-      : `<tr class="nohover"><td colspan="7" class="empty">${all.length || todos.length ? 'Nada com esses filtros.' : forn ? 'Nenhum pedido de fornecedor. Use <b>Novo pedido</b>.' : 'Nenhuma conta lançada. Use <b>Nova conta</b>.'}</td></tr>`}</tbody></table></div>`;
+      : `<tr class="nohover"><td colspan="7" class="empty">${all.length || todos.length ? 'Nada com esses filtros.' + finSugestao(tipo, f, all.length, comPer ? todos.filter(x => x.status === 'pago' && finPeriodo(f, y => y.dataPagamento)(x) && (!f.cat || x.categoria === f.cat)).length : 0, 'todos') : forn ? 'Nenhum pedido de fornecedor. Use <b>Novo pedido</b>.' : 'Nenhuma conta lançada. Use <b>Nova conta</b>.'}</td></tr>`}</tbody></table></div>`;
 }
 /* ---------- baixa e estorno ---------- */
 function baixaModal(k, id){
@@ -10124,7 +10134,7 @@ function finClick(e, tg){
 function finChange(tg){
   if(tg.dataset.frmes !== undefined){ ui.finR.mes = tg.value; render(); return true; }
   { const per = tg.dataset.ffcampo || tg.dataset.ffmes || tg.dataset.ffde || tg.dataset.ffate;
-    if(per){ const f = per === 'rec' ? ui.finR : ui.finP[per]; if(f){ if(tg.dataset.ffcampo){ f.campo = tg.value; f.mes = ''; } else if(tg.dataset.ffmes) f.mes = tg.value; else if(tg.dataset.ffde) f.de = tg.value; else f.ate = tg.value;
+    if(per){ const f = per === 'rec' ? ui.finR : ui.finP[per]; if(f){ if(tg.dataset.ffcampo){ f.campo = tg.value; f.mes = ''; if(tg.value === 'pag' && f.st !== 'todas' && f.st !== 'todos') f.st = 'pago'; } else if(tg.dataset.ffmes) f.mes = tg.value; else if(tg.dataset.ffde) f.de = tg.value; else f.ate = tg.value;
       if(f.de && f.ate && f.de > f.ate){ toast('A data inicial é depois da final'); } render(); } return true; } }
   if(tg.dataset.fpcat){ ui.finP[tg.dataset.fpcat].cat = tg.value; render(); return true; }
   if(tg.dataset.fpmes){ ui.finP[tg.dataset.fpmes].mes = tg.value; render(); return true; }
@@ -12772,7 +12782,7 @@ function finResumoProp(pr){
 
 /* ============ Finalização: conferência final ============ */
 const CF_AUTO = [
-  ['tarefas', 'Todas as tarefas concluídas', p => { const n = p.tarefas.filter(t => t.status !== 'concluida').length; return [!n, n ? `${n} em aberto` : '']; }, 'tarefas'],
+  ['tarefas', 'Todas as tarefas concluídas', p => { const n = p.tarefas.filter(t => t.status !== 'concluida' && !t.confFinal).length; return [!n, n ? `${n} em aberto` : '']; }, 'tarefas'],
   ['notas', 'Notificações e notas devolutivas atendidas', p => { const n = ntPend(p); return [!n, n ? `${n} pendência${n > 1 ? 's' : ''}` : (p.notas || []).length ? '' : 'nenhuma registrada']; }, 'notas'],
   ['lic', 'Licença cadastrada no painel de Licenças', p => [licsOf(p).length > 0 || !!p.semLicenca, p.semLicenca ? 'processo não gera licença' : licsOf(p).length ? licsOf(p).map(l => l.tipo + (l.numero ? ' nº ' + l.numero : '')).join(', ') : 'falta cadastrar'], 'licenca'],
   ['mats', 'Materiais técnicos entregues', p => { const ms = matsDoProc(p), n = ms.filter(m => m.status !== 'entregue').length; return [!n, ms.length ? (n ? `${n} não entregue${n > 1 ? 's' : ''}` : '') : 'nenhum vinculado']; }, 'material'],
@@ -23077,6 +23087,51 @@ html[data-r20card="p"] #view .pk-board .mcard.mc2 :is(.mc-cli,.mc-pc,.mc-av,.mc-
   window.paradoAvisar = function(){ ultimo = 0; avisar(); };
   if(typeof cgRender !== 'undefined' && cgRender.depois) cgRender.depois(function(){ try{ avisar(); }catch(_){} });
   setInterval(function(){ try{ avisar(); }catch(_){} }, 10 * 60000);
+})();
+</script>
+
+<script id="mannare-conferencia-regra">
+/* UX-D75: processo concluído sem a conferência final completa gera a tarefa "Conferência final" para o responsável principal
+   (sem responsável: para a equipe do espaço). Vale para processos concluídos a partir de 23/12/2026, por qualquer caminho
+   (botão, quadro, seletor de status ou robô). A tarefa se conclui sozinha quando todos os itens da conferência estiverem marcados.
+   Campos novos e opcionais: tarefa.confFinal = true; processo.confTarefa = id da tarefa criada. */
+(function(){
+  if(typeof S === 'undefined' || typeof cfConta !== 'function') return;
+  var DESDE = '2026-12-23';
+  function concluidoEm(p){ var best = '';
+    (p.log || []).forEach(function(l){ if(!l || !l.em) return; if((l.tipo === 'status' && l.para === 'concluido') || /mudou o status(?: do processo)? para “Concluído”/.test(l.txt || '')) if(l.em > best) best = l.em; });
+    var c = p.conf || {}; return best || c.fechadoEm || ''; }
+  function proxUtil(iso, n){ var d = new Date(iso + 'T12:00'), k = 0, g = 0; while(k < n && g++ < 60){ d.setDate(d.getDate() + 1); var s = isoOf(d), w = d.getDay(), fer = false; try{ fer = typeof crFeriados === 'function' && crFeriados(+s.slice(0, 4)).has(s); }catch(_){} if(w > 0 && w < 6 && !fer) k++; } return isoOf(d); }
+  function quem(p){ if(p.resp) return [p.resp]; var ex = (p.respExtra || []).filter(Boolean); if(ex.length) return ex;
+    var ob = typeof window.procObservadores === 'function' ? window.procObservadores(p) : []; return ob.length ? ob : (typeof people === 'function' ? people(p) : []); }
+  function avisa(ids, p, txt){ var vis = {}; ids.forEach(function(u){ if(!u || vis[u]) return; vis[u] = 1; S.notifs.unshift({id:uid(), para:u, txt:'<b>Conferência final</b> ' + txt, procId:p.id, taskId:p.confTarefa || null, em:nowISO(), lida:false}); }); }
+  var rodando = false;
+  function verificar(){
+    if(rodando || typeof DB === 'undefined' || !DB.ready || !me) return; rodando = true; var mudou = false;
+    try{ S.procs.forEach(function(p){
+      var t = p.confTarefa ? (p.tarefas || []).find(function(x){ return x.id === p.confTarefa; }) : null, c = cfConta(p);
+      if(t && t.status !== 'concluida' && c.t && c.f >= c.t){ t.status = 'concluida'; (t.log = t.log || []).unshift({em:nowISO(), por:me, txt:'concluiu a tarefa: todos os itens da conferência final foram marcados'}); logP(p, 'concluiu a tarefa “Conferência final” (conferência completa)'); mudou = true; return; }
+      if(p.status !== 'concluido' || p.confTarefa) return;
+      var em = concluidoEm(p); if(!em || em.slice(0, 10) < DESDE) return;
+      if(c.f >= c.t){ p.confTarefa = 'ok'; mudou = true; return; }
+      var resp = quem(p), tk = mkTask('Conferência final', [], {resp:resp, prazo:proxUtil(TODAY, 2), prio:'alta', confFinal:true,
+        desc:'O processo foi concluído com ' + (c.t - c.f) + ' de ' + c.t + ' itens da conferência final em aberto. Abra o processo em Finalização › Conferência final e confira cada item. Esta tarefa se conclui sozinha quando tudo estiver marcado.'});
+      tk.log = [{em:nowISO(), por:me, txt:'criou a tarefa pela regra de conferência final'}];
+      p.tarefas.push(tk); p.confTarefa = tk.id; logP(p, 'abriu a tarefa “Conferência final” para ' + resp.map(first).join(', ') + ' (faltam ' + (c.t - c.f) + ' itens)');
+      avisa(resp, p, esc(pcod(p)) + ' foi concluído e a conferência final está em ' + c.f + '/' + c.t + '. A tarefa de conferência é sua, com prazo em ' + fmtD(tk.prazo) + '.');
+      mudou = true; }); }
+    finally{ rodando = false; }
+    if(mudou){ save(); try{ render(); }catch(_){} }
+  }
+  window.confFinalVerificar = verificar;
+  if(typeof cgRender !== 'undefined' && cgRender.depois) cgRender.depois(function(){ setTimeout(function(){ try{ verificar(); }catch(_){} }, 0); });
+  setInterval(function(){ try{ verificar(); }catch(_){} }, 5 * 60000);
+  /* na tarefa, atalho para a conferência */
+  if(typeof renderTask === 'function') renderTask = (function(base){ return function(){ base.apply(this, arguments);
+    if(!ui.task || document.querySelector('#layer .cfr-bn')) return; var p = procById(ui.task.procId), t = p && taskOf(p, ui.task.taskId); if(!t || !t.confFinal) return;
+    var c = cfConta(p), alvo = document.querySelector('#layer .props'); if(!alvo) return;
+    alvo.insertAdjacentHTML('beforebegin', '<div class="cfr-bn"><div><b>Conferência final: ' + c.f + ' de ' + c.t + ' itens</b><span>Marque os itens em Finalização › Conferência final. A tarefa se conclui sozinha quando tudo estiver conferido.</span></div><button type="button" class="btn sm primary" data-cfrgo="' + p.id + '">Abrir conferência final</button></div>'); }; })(renderTask);
+  document.addEventListener('click', function(e){ var el = e.target.closest && e.target.closest('[data-cfrgo]'); if(!el) return; e.stopPropagation(); var id = el.dataset.cfrgo; try{ closeTask(); }catch(_){} openDrawer('proc', id, 'conferencia'); }, true);
 })();
 </script>
 
