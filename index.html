@@ -5493,6 +5493,8 @@ html.r9-drill #layer .mhead{position:sticky;top:0;z-index:5;background:var(--mu-
 /* ===== UX-T5 | perfil do topo como botão ===== */
 .chip-me{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:transparent}
 .chip-me .nm,.chip-me .em{display:block}
+.dvr-ver{display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:right}.dvr-ver span{font-size:11.5px;color:var(--mu-azul-text,#0000CC);font-weight:600}.dvr-ver:focus-visible{outline:2px solid var(--mu-azul,#0000FF);outline-offset:2px;border-radius:4px}
+.dvr-det>td{background:var(--mu-sunken,#F8F9FC);padding:8px 12px!important}.dvr-tb{width:100%;border-collapse:collapse;font-size:12.5px}.dvr-tb th{text-align:left;font-weight:600;color:var(--mu-text-3,#6B6E8F);padding:6px 8px;font-size:12px}.dvr-tb th.num,.dvr-tb td.num{text-align:right}.dvr-tb td{padding:6px 8px;border-top:1px solid var(--mu-border-soft,#E3E5EC)}
 .fx-sug{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .cfr-bn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:var(--sx-r-card,8px);background:#FFF4D9;color:#16182B}.cfr-bn>div{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}.cfr-bn span{font-size:12.5px;color:#6B4700}
 .fc-fil{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.tcx-busca.fc-busca{flex:0 0 100%;max-width:none}.fc-busca input{height:38px}
@@ -9731,7 +9733,7 @@ function divPropHtml(p){ const E = window.cgEspaco, esp = E ? E.espDe('proposta'
   const nota = propria ? `Divisão própria desta proposta. <a class="link" data-pdivreset>Voltar ${cr ? 'à regra de captação' : 'ao padrão do espaço'}</a>` : pad.fonte === 'captacao' ? `Vem da regra de captação: <b>${esc(cr.nome)}</b>. Se mudar aqui, vale só para esta proposta.` : semCapt ? 'Escolha a <b>captação do cliente</b> na aba Dados para aplicar a divisão combinada.' : pad.fonte === 'espaco' ? 'Vem do padrão do espaço. Se mudar aqui, vale só para esta proposta.' : 'Escolha quem entra e o percentual de cada um. Vale para todos os recebíveis desta proposta.';
   return `<div class="sect dv-sec"><h3>Divisão do líquido${tot ? ` <span>${brl(tot)}</span>` : ''}</h3>${dvHtml('prop', d, tot, nota)}</div>`; }
 // resumo por pessoa (Contas a receber), com filtro de período próprio (UX-D10)
-const DV_PER = [['mes', 'Este mês'], ['mespass', 'Mês passado'], ['tri', 'Últimos 3 meses'], ['ano', 'Este ano'], ['anopass', 'Ano passado'], ['custom', 'Escolher datas']];
+const DV_PER = [['hoje', 'Hoje'], ['lista', 'Igual ao filtro da lista'], ['mes', 'Este mês'], ['mespass', 'Mês passado'], ['tri', 'Últimos 3 meses'], ['ano', 'Este ano'], ['anopass', 'Ano passado'], ['custom', 'Escolher datas']];
 function dvPeriodo(){ const f = ui.dvPer = Object.assign({p:'mes', de:'', ate:''}, ui.dvPer || {}), [y, m] = TODAY.split('-').map(Number), pad = n => String(n).padStart(2, '0');
   const fim = (yy, mm) => `${yy}-${pad(mm)}-${pad(new Date(yy, mm, 0).getDate())}`, ini = (yy, mm) => `${yy}-${pad(mm)}-01`, mv = k => { const d = new Date(y, m - 1 + k, 1); return [d.getFullYear(), d.getMonth() + 1]; };
   if(f.p === 'mespass'){ const [a, b] = mv(-1); return {de:ini(a, b), ate:fim(a, b)}; }
@@ -9739,22 +9741,37 @@ function dvPeriodo(){ const f = ui.dvPer = Object.assign({p:'mes', de:'', ate:''
   if(f.p === 'ano') return {de:`${y}-01-01`, ate:`${y}-12-31`};
   if(f.p === 'anopass') return {de:`${y - 1}-01-01`, ate:`${y - 1}-12-31`};
   if(f.p === 'custom') return {de:f.de || '', ate:f.ate || ''};
+  if(f.p === 'hoje') return {de:TODAY, ate:TODAY};
+  if(f.p === 'lista'){ const r = ui.finR || {}; if(r.campo === 'pag' && (r.de || r.ate)) return {de:r.de || '', ate:r.ate || '', lista:true}; if(r.campo === 'pag' && r.mes){ const [a, b] = r.mes.split('-').map(Number); return {de:ini(a, b), ate:fim(a, b), lista:true}; } return {de:ini(y, m), ate:fim(y, m), semLista:true}; }
   return {de:ini(y, m), ate:fim(y, m)}; }
 function divResumoHtml(){ const RT = (S.recs || []).filter(r => r.tipo !== 'reembolso'), per = dvPeriodo(), f = ui.dvPer;
   const noPer = r => r.status === 'pago' && r.dataPagamento && (!per.de || r.dataPagamento >= per.de) && (!per.ate || r.dataPagamento <= per.ate);
   const soma = arr => { const o = {}; arr.forEach(r => { const pt = partesDe(r), liq = liquidoDe(r), ks = Object.keys(pt); if(!ks.length){ o[''] = round2((o[''] || 0) + liq); return; } ks.forEach(k => { o[k] = round2((o[k] || 0) + pt[k]); }); }); return o; };
-  const P = soma(RT.filter(noPer)), A = soma(RT.filter(recOpen)), L = soma(RT.filter(isLate));
+  const PR = RT.filter(noPer), P = soma(PR), A = soma(RT.filter(recOpen)), L = soma(RT.filter(isLate)), nP = {};
+  PR.forEach(r => { const ks0 = Object.keys(partesDe(r)); (ks0.length ? ks0 : ['']).forEach(k => { nP[k] = (nP[k] || 0) + 1; }); });
   const ks = [...new Set([...Object.keys(P), ...Object.keys(A), ...Object.keys(L)])].filter(k => Math.abs(P[k] || 0) + Math.abs(A[k] || 0) + Math.abs(L[k] || 0) >= 0.005).sort((a, b) => a === '' ? 1 : b === '' ? -1 : nomeSocio(a).localeCompare(nomeSocio(b), 'pt'));
   const tot = o => round2(Object.values(o).reduce((a, v) => a + v, 0));
   return `<div class="blk fdiv-res"><div class="dvr-hd"><h2 class="h3">Divisão do líquido <span class="sub">(valor menos imposto e fornecedor)</span></h2>
       <div class="dvr-per"><label class="dvr-f"><span>Recebido em</span><select class="inp" data-dvper>${DV_PER.map(([k, l]) => `<option value="${k}" ${f.p === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      ${f.p === 'custom' ? `<label class="dvr-f"><span>de</span><input class="inp" type="date" data-dvde value="${esc(f.de || '')}"></label><label class="dvr-f"><span>até</span><input class="inp" type="date" data-dvate value="${esc(f.ate || '')}"></label>` : `<span class="dvr-rot">${per.de ? fmtDateBR(per.de) : '…'} a ${per.ate ? fmtDateBR(per.ate) : '…'}</span>`}</div></div>
+      ${f.p === 'custom' ? `<label class="dvr-f"><span>de</span><input class="inp" type="date" data-dvde value="${esc(f.de || '')}"></label><label class="dvr-f"><span>até</span><input class="inp" type="date" data-dvate value="${esc(f.ate || '')}"></label>` : `<span class="dvr-rot">${per.de && per.de === per.ate ? fmtDateBR(per.de) : (per.de ? fmtDateBR(per.de) : '…') + ' a ' + (per.ate ? fmtDateBR(per.ate) : '…')}${per.semLista ? ' | na lista, escolha <b>Pagamento</b> e as datas' : ''}</span>`}
+      ${PR.length ? '<button type="button" class="btn sm" data-dvcsv>Exportar período (.csv)</button>' : ''}</div></div>
     ${ks.length ? `<table class="atable"><thead><tr><th>Pessoa</th><th class="num">Recebido no período</th><th class="num">A receber</th><th class="num">Atrasado</th></tr></thead><tbody>
-    ${ks.map(k => `<tr class="nohover"><td>${k ? `<span class="fdiv-nm">${U[k] ? av(k, true, true) : ''}<b>${esc(nomeSocio(k))}</b></span>` : '<span class="sub">Sem divisão definida</span>'}</td><td class="num"><b>${brl0(P[k] || 0)}</b></td><td class="num">${brl0(A[k] || 0)}</td><td class="num">${brl0(L[k] || 0)}</td></tr>`).join('')}
+    ${ks.map(k => { const ab = ui.dvAb === k, its = ab ? PR.filter(r => { const pt = partesDe(r), kk = Object.keys(pt); return k ? kk.indexOf(k) >= 0 : !kk.length; }).sort((a, b) => (a.dataPagamento || '').localeCompare(b.dataPagamento || '')) : [];
+      return `<tr class="nohover"><td>${k ? `<span class="fdiv-nm">${U[k] ? av(k, true, true) : ''}<b>${esc(nomeSocio(k))}</b></span>` : '<span class="sub">Sem divisão definida</span>'}</td><td class="num">${nP[k] ? `<button type="button" class="dvr-ver" data-dvab="${esc(k)}" aria-expanded="${ab}" title="Ver os recebimentos"><b>${brl0(P[k] || 0)}</b><span>${nP[k]} recebimento${nP[k] === 1 ? '' : 's'} ${ab ? '▴' : '▾'}</span></button>` : `<b>${brl0(P[k] || 0)}</b>`}</td><td class="num">${brl0(A[k] || 0)}</td><td class="num">${brl0(L[k] || 0)}</td></tr>`
+        + (ab ? `<tr class="nohover dvr-det"><td colspan="4"><table class="dvr-tb"><thead><tr><th>Pago em</th><th>Cliente / serviço</th><th class="num">Líquido da parcela</th><th class="num">Parte de ${esc(k ? nomeSocio(k).split(' ')[0] : 'sem divisão')}</th></tr></thead><tbody>${its.map(r => { const pt = partesDe(r), v = k ? pt[k] || 0 : liquidoDe(r);
+            return `<tr data-rec="${r.id}"><td>${fmtDateBR(r.dataPagamento)}</td><td><b>${esc(r.cliente || '—')}</b><div class="sub">${esc([r.servico, r.empreendimento, r.codigo].filter(Boolean).join(' | '))}${r.parcela ? ' | parcela ' + r.parcela + '/' + (r.deTotal || 1) : ''}</div></td><td class="num">${brl(liquidoDe(r))}</td><td class="num"><b>${brl(v)}</b></td></tr>`; }).join('')}
+            <tr class="ftot"><td colspan="2">Total de ${esc(k ? nomeSocio(k) : 'sem divisão')}</td><td class="num">${brl(round2(its.reduce((a, r) => a + liquidoDe(r), 0)))}</td><td class="num">${brl(P[k] || 0)}</td></tr></tbody></table></td></tr>` : ''); }).join('')}
     <tr class="ftot"><td>Total</td><td class="num">${brl0(tot(P))}</td><td class="num">${brl0(tot(A))}</td><td class="num">${brl0(tot(L))}</td></tr></tbody></table>` : '<p class="sub fin-vazio">Nenhum recebível ainda.</p>'}</div>`; }
 document.addEventListener('change', e => { const t = e.target; if(!t.matches) return;
   if(t.matches('[data-dvper]')){ e.stopPropagation(); ui.dvPer = Object.assign({}, ui.dvPer, {p:t.value}); render(); return; }
   if(t.matches('[data-dvde],[data-dvate]')){ e.stopPropagation(); ui.dvPer = Object.assign({}, ui.dvPer, t.matches('[data-dvde]') ? {de:t.value} : {ate:t.value}); render(); } }, true);
+document.addEventListener('click', e => { const tg = e.target; if(!tg.closest) return; let el;
+  if((el = tg.closest('[data-dvab]'))){ e.stopPropagation(); ui.dvAb = ui.dvAb === el.dataset.dvab ? null : el.dataset.dvab; render(); return; }
+  if(tg.closest('[data-dvcsv]')){ e.stopPropagation(); const per = dvPeriodo(), RS = (S.recs || []).filter(r => r.tipo !== 'reembolso' && r.status === 'pago' && r.dataPagamento && (!per.de || r.dataPagamento >= per.de) && (!per.ate || r.dataPagamento <= per.ate)).sort((a, b) => (a.dataPagamento || '').localeCompare(b.dataPagamento || ''));
+    const PT = RS.map(partesDe), socs = [...new Set(PT.flatMap(o => Object.keys(o)))].sort((a, b) => nomeSocio(a).localeCompare(nomeSocio(b), 'pt'));
+    csvDown(`recebido-por-socio-${per.de || 'inicio'}-a-${per.ate || TODAY}.csv`, ['Pagamento', 'Cliente', 'Serviço', 'Empreendimento', 'Proposta', 'Parcela', 'NF/ND', 'Bruto', 'Líquido', ...socs.map(k => 'Parte ' + nomeSocio(k))],
+      RS.map((r, i) => [fmtDateBR(r.dataPagamento), r.cliente, r.servico, r.empreendimento, r.codigo, `${r.parcela || 1}/${r.deTotal || 1}`, r.nf || r.numeroND, nBR(r.valorBruto), nBR(liquidoDe(r)), ...socs.map(k => nBR(PT[i][k] || 0))]).concat([['Total', '', '', '', '', '', '', nBR(round2(RS.reduce((a, r) => a + numBR(r.valorBruto), 0))), nBR(round2(RS.reduce((a, r) => a + liquidoDe(r), 0))), ...socs.map(k => nBR(round2(PT.reduce((a, o) => a + (o[k] || 0), 0))))]])); return; }
+}, true);
 // CSV de recebíveis com uma coluna por pessoa
 function finCsvRec(){ const RS = (S.recs || []).filter(r => r.tipo !== 'reembolso').sort((a, b) => (a.previsao || '').localeCompare(b.previsao || '')), PT = RS.map(partesDe), socs = [...new Set(PT.flatMap(o => Object.keys(o)))].sort((a, b) => nomeSocio(a).localeCompare(nomeSocio(b), 'pt'));
   csvDown(`recebiveis-${TODAY}.csv`, ['Cliente', 'Serviço', 'Empreendimento', 'Proposta', 'Parcela', 'Condição', 'Previsão', 'Status', 'NF/ND', 'Emissão', 'Pagamento', 'Bruto', 'Imposto %', 'Desembolso', 'Líquido', ...socs.map(k => 'Líquido ' + nomeSocio(k))],
@@ -9835,7 +9852,7 @@ function finSugestao(k, f, noPeriodo, pagosNoPer, todosK){
   if(f.campo !== 'pag' && pagosNoPer) b.push(`<button type="button" class="btn sm primary" data-fxsug="${k}|pag|pago">Ver ${pagosNoPer} pago${pagosNoPer === 1 ? '' : 's'} ${per}</button>`);
   return b.length ? `<div class="fx-sug">${b.join('')}</div><div class="sub" style="margin-top:6px">O filtro de período usa a data escolhida ao lado (${esc({prev:'Previsão', pag:'Pagamento', emis:'Emissão da NF', venc:'Vencimento', ped:'Data do pedido'}[f.campo] || f.campo)}). Para ver o que foi pago num dia, escolha <b>Pagamento</b>.</div>` : ''; }
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-fxsug]'); if(!el) return; e.stopPropagation(); const [k, campo, st] = el.dataset.fxsug.split('|'), f = k === 'rec' ? ui.finR : (ui.finP || {})[k]; if(!f) return;
-  if(campo){ f.campo = campo; f.mes = f.de || f.ate ? '' : f.mes; } f.st = st; render(); }, true);
+  if(campo){ f.campo = campo; f.mes = f.de || f.ate ? '' : f.mes; } f.st = st; if(k === 'rec' && campo === 'pag') ui.dvPer = Object.assign({}, ui.dvPer, {p:'lista'}); render(); }, true);
 function finPeriodoHtml(k, f, campos, meses){
   return `<div class="fper" role="group" aria-label="Período"><select data-ffcampo="${k}" aria-label="Data usada no período">${campos.map(([v, l]) => `<option value="${v}" ${v === f.campo ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <select data-ffmes="${k}" aria-label="Mês"><option value="">Todos os meses</option>${meses.map(m => `<option value="${m}" ${m === f.mes ? 'selected' : ''}>${fmtMes(m)}</option>`).join('')}</select>
@@ -10134,7 +10151,8 @@ function finClick(e, tg){
 function finChange(tg){
   if(tg.dataset.frmes !== undefined){ ui.finR.mes = tg.value; render(); return true; }
   { const per = tg.dataset.ffcampo || tg.dataset.ffmes || tg.dataset.ffde || tg.dataset.ffate;
-    if(per){ const f = per === 'rec' ? ui.finR : ui.finP[per]; if(f){ if(tg.dataset.ffcampo){ f.campo = tg.value; f.mes = ''; if(tg.value === 'pag' && f.st !== 'todas' && f.st !== 'todos') f.st = 'pago'; } else if(tg.dataset.ffmes) f.mes = tg.value; else if(tg.dataset.ffde) f.de = tg.value; else f.ate = tg.value;
+    if(per){ const f = per === 'rec' ? ui.finR : ui.finP[per]; if(f){ if(tg.dataset.ffcampo){ f.campo = tg.value; f.mes = ''; if(tg.value === 'pag' && f.st !== 'todas' && f.st !== 'todos') f.st = 'pago'; }
+        if(per === 'rec' && f.campo === 'pag' && (tg.dataset.ffcampo || tg.dataset.ffde || tg.dataset.ffate || tg.dataset.ffmes)) ui.dvPer = Object.assign({}, ui.dvPer, {p:'lista'}); else if(tg.dataset.ffmes) f.mes = tg.value; else if(tg.dataset.ffde) f.de = tg.value; else f.ate = tg.value;
       if(f.de && f.ate && f.de > f.ate){ toast('A data inicial é depois da final'); } render(); } return true; } }
   if(tg.dataset.fpcat){ ui.finP[tg.dataset.fpcat].cat = tg.value; render(); return true; }
   if(tg.dataset.fpmes){ ui.finP[tg.dataset.fpmes].mes = tg.value; render(); return true; }
