@@ -17573,6 +17573,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   // proposta de espaço com parceiro já vem com quem assina pela Mannare e pelo parceiro (sócio(s) do parceiro; sem sócio definido, só se houver uma pessoa)
   window.cgSigEsp = function(esp, atuais){ var base = Array.isArray(atuais) && atuais.length ? atuais.slice() : (typeof sigPadrao === 'function' ? sigPadrao() : []); if(!esp || esp === 'mannare' || esp === 'todos') return base;
     var ps = E.parceiros(esp).filter(function(x){ return U[x] && E.podeAssinar(x, esp); }), so = ps.filter(function(x){ var r = (S.equipe || []).find(function(q){ return String(q.email || '').toLowerCase() === x; }); return r && (r.papel === 'socio' || r.papel === 'master'); });
+    if(ps.some(function(x){ return base.indexOf(x) >= 0; })) return base;   // o parceiro já está marcado: não acrescenta mais ninguém
+    if(so.length > 1){ var ta = (E.timb(esp) || {}).assin || {}; so = so.filter(function(x){ return (S.assin || {})[x] || ta[x]; }).slice(0, 1); }   // vários sócios do parceiro: só quem tem assinatura cadastrada
     if(!so.length && ps.length === 1) so = ps; so.forEach(function(x){ if(base.indexOf(x) < 0) base.push(x); }); return base; };
   if(typeof novaProposta === 'function') novaProposta = (function(base){ return function(){ var p = base.apply(this, arguments); try{ p.signatarios = window.cgSigEsp(E.ativo(), p.signatarios); }catch(_){} return p; }; })(novaProposta);
 
